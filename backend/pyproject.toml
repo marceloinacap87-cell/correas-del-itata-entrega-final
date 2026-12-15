@@ -1,0 +1,100 @@
+[project]
+name = "correas-itata"
+version = "0.1.0"
+description = "Gestión de pedidos, producción y abastecimiento de Correas del Itata SpA"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "django~=5.2.19",
+    "djangorestframework~=3.18.3",
+    "drf-spectacular~=0.30.0",
+    "django-filter~=26.2",
+    "psycopg[binary,pool]~=3.3.8",
+    "django-allauth[mfa,socialaccount]~=65.21.1",
+    "argon2-cffi~=25.1.0",
+    "rules~=3.5",
+    "django-csp~=4.0",
+    "django-environ~=0.14.0",
+    "celery[redis]~=5.7.0",
+    "redis~=8.1.0",
+    "django-celery-beat~=2.9.0",
+    "django-vite~=3.2.0",
+    "segno~=1.6.6",
+    "weasyprint~=70.0",
+    "openpyxl~=3.1.5",
+    "holidays~=0.108",
+    "transbank-sdk~=6.1.0",
+    "httpx~=0.28.1",
+    "django-storages[s3]~=1.14.6",
+    "django-anymail~=15.2",
+    "gunicorn~=26.2.0",
+    "django-ratelimit==4.1.0",
+    "pillow~=13.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest~=9.2",
+    "pytest-django~=4.14",
+    "pytest-cov~=7.1",
+    "hypothesis~=6.170",
+    "factory-boy~=3.3.3",
+    "time-machine~=3.6",
+    "respx~=0.23.1",
+    "pytest-playwright~=0.10.0",
+    "locust~=2.47",
+    "ruff~=0.17",
+    "mypy~=2.4",
+    "django-stubs~=6.1",
+    "bandit~=1.9",
+    "pip-audit~=2.10",
+    "django-debug-toolbar~=8.0",
+    "pre-commit~=4.7",
+]
+
+[tool.uv]
+# D-35: transbank-sdk 6.1.0 exige marshmallow<=3.26.1, afectada por PYSEC-2026-1605.
+# Se fuerza la corrección 3.26.2 (misma serie 3.26). Quitar cuando el SDK la admita.
+override-dependencies = ["marshmallow==3.26.2"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+python_files = ["test_*.py"]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers -m 'not e2e'"
+markers = ["e2e: pruebas Playwright", "lento: pruebas de carga o concurrencia"]
+
+[tool.coverage.run]
+source = ["apps", "motores"]
+omit = ["*/migrations/*", "*/tests/*"]
+
+[tool.coverage.report]
+fail_under = 80
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+extend-exclude = ["*/migrations/*"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "DJ", "S", "SIM", "C4"]
+ignore = ["S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S105", "S106"]
+# Scripts de la prueba de carga: random no criptográfico para elegir datos y archivos abiertos
+# de una vez desde manage.py shell.
+"tests/carga/**" = ["S105", "S106", "S311", "SIM115"]
+
+[tool.mypy]
+plugins = ["mypy_django_plugin.main"]
+strict_optional = true
+files = ["motores", "apps"]
+exclude = ["migrations/"]
+
+[[tool.mypy.overrides]]
+module = ["allauth.*", "django_celery_beat.*", "rules.*", "environ.*", "csp.*", "django_vite.*", "celery.*", "redis.*", "openpyxl.*", "django_ratelimit.*"]
+ignore_missing_imports = true
+
+[tool.django-stubs]
+django_settings_module = "config.settings.dev"

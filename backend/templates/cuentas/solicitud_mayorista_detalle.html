@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block titulo %}Solicitud mayorista{% endblock %}
+{% block contenido %}
+  <p><a href="{% url 'solicitudes_mayoristas' %}">Volver a las cuentas mayoristas</a></p>
+  <h1 class="mt-3 text-3xl sm:text-4xl">{{ solicitud.razon_social }}</h1>
+  <p class="mt-2"><span class="estado {% if solicitud.estado == 'aprobada' %}estado-ok{% elif solicitud.estado == 'rechazada' %}estado-peligro{% else %}estado-info{% endif %}">{{ solicitud.get_estado_display }}</span></p>
+
+  {% if puede_decidir and solicitud.verificacion.reglas %}
+    {% with ficha=solicitud.verificacion.ficha_demo %}
+      <section class="panel mt-6 p-4 sm:p-5" aria-labelledby="titulo-tributario">
+        <h2 id="titulo-tributario" class="text-xl">Verificación tributaria{% if solicitud.verificacion.fuente == "simulado" %} simulada{% endif %}</h2>
+        {% for regla in solicitud.verificacion.reglas %}
+          {% if not regla.cumple %}<p class="aviso mt-2 bg-peligro-fondo text-peligro">{{ regla.motivo }}</p>{% endif %}
+        {% endfor %}
+        {% if ficha %}
+          <dl class="mt-3 grid gap-3 sm:grid-cols-2">
+            <div><dt class="text-sm text-tinta-suave">Razón social consultada</dt><dd>{{ ficha.data.razon_social }}</dd></div>
+            <div><dt class="text-sm text-tinta-suave">Ciudad</dt><dd>{{ ficha.demo.ciudad }}</dd></div>
+            <div><dt class="text-sm text-tinta-suave">Inicio de actividades</dt><dd>{{ ficha.data.fecha_inicio_actividades|default:"Sin inicio de actividades" }}</dd></div>
+            <div><dt class="text-sm text-tinta-suave">Término de giro</dt><dd>{{ ficha.data.observaciones.termino_giro|yesno:"Sí,No" }}</dd></div>
+            <div><dt class="text-sm text-tinta-suave">Régimen Pro Pyme</dt><dd>{{ ficha.data.pro_pyme|yesno:"Sí,No" }}</dd></div>
+            <div><dt class="text-sm text-tinta-suave">Obligación de emitir DTE</dt><dd>{{ ficha.data.obligacion_dte|yesno:"Sí,No" }}</dd></div>
+            <div><dt class="text-sm text-tinta-suave">Situación financiera ficticia</dt><dd>{{ ficha.demo.situacion_financiera }}</dd></div>
+          </dl>
+        {% endif %}
+        <h3 class="mt-3 font-semibold">Actividades económicas</h3>
+        <ul>
+          {% for codigo, glosa in solicitud.verificacion.actividades %}
+            <li>{{ codigo }} · {{ glosa }}</li>
+          {% empty %}
+            <li>Sin actividades informadas</li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endwith %}
+  {% endif %}
+
+  <div class="mt-6 grid gap-6 md:grid-cols-2">
+    <section class="panel p-4 sm:p-5" aria-labelledby="titulo-datos">
+      <h2 id="titulo-datos" class="text-xl">Datos de la empresa</h2>
+      <dl class="mt-3 space-y-2">
+        <div><dt class="text-sm text-tinta-suave">RUT</dt><dd>{{ solicitud.rut }}</dd></div>
+        <div><dt class="text-sm text-tinta-suave">Giro</dt><dd>{{ solicitud.giro }}</dd></div>
+        <div><dt class="text-sm text-tinta-suave">Tipo de negocio</dt><dd>{{ solicitud.get_tipo_negocio_display|default:"Sin dato" }}{% if solicitud.tipo_negocio_otro %}: {{ solicitud.tipo_negocio_otro }}{% endif %}</dd></div>
+        {% if solicitud.sitio_web %}<div><dt class="text-sm text-tinta-suave">Sitio web</dt><dd class="break-all">{{ solicitud.sitio_web }}</dd></div>{% endif %}
+        {% if solicitud.redes %}<div><dt class="text-sm text-tinta-suave">Redes sociales</dt><dd class="break-all">{{ solicitud.redes }}</dd></div>{% endif %}
+        <div><dt class="text-sm text-tinta-suave">Dirección comercial</dt><dd>{{ solicitud.direccion }}, {{ solicitud.comuna }}, {{ solicitud.get_region_display }}</dd></div>
+        <div><dt class="text-sm text-tinta-suave">Teléfono</dt><dd>{{ solicitud.telefono }}</dd></div>
+        <div><dt class="text-sm text-tinta-suave">Correo de facturación</dt><dd>{{ solicitud.correo_facturacion }}</dd></div>
+        <div><dt class="text-sm text-tinta-suave">Representante o propietario</dt><dd>{{ solicitud.contacto_nombre }}, {{ solicitud.contacto_cargo }}</dd></div>
+        <div><dt class="text-sm text-tinta-suave">Volumen estimado</dt><dd>{{ solicitud.volumen_mensual|intcomma }} correas al mes</dd></div>
+        <div><dt class="text-sm text-tinta-suave">Cuenta</dt><dd>{{ solicitud.usuario.nombre }} ({{ solicitud.usuario.correo }})</dd></div>
+        <div><dt class="text-sm text-tinta-suave">Recibida</dt><dd>{{ solicitud.creada_en|date:"d-m-Y H:i" }}; aceptó términos y privacidad el {{ solicitud.terminos_aceptados_en|date:"d-m-Y H:i" }}</dd></div>
+        {% if solicitud.decidida_en %}
+          <div><dt class="text-sm text-tinta-suave">Decisión</dt><dd>{{ solicitud.get_estado_display }} el {{ solicitud.decidida_en|date:"d-m-Y H:i" }} por {{ solicitud.decidida_por.nombre }}{% if solicitud.motivo %}: {{ solicitud.motivo }}{% endif %}</dd></div>
+          {% if solicitud.cliente %}<div><dt class="text-sm text-tinta-suave">Cliente</dt><dd>{{ solicitud.cliente }}</dd></div>{% endif %}
+        {% endif %}
+      </dl>
+    </section>
+
+    {% if pendiente and puede_decidir %}
+      <div class="space-y-6">
+        <section class="panel p-4 sm:p-5" aria-labelledby="titulo-aprobar">
+          <h2 id="titulo-aprobar" class="text-xl">Aprobar</h2>
+          {% if existente %}
+            <p class="aviso mt-3 bg-info-fondo text-info" role="status">El RUT ya es del cliente <span class="font-semibold">{{ existente }}</span>. Al aprobar, la cuenta se vincula a ese cliente en vez de crear uno nuevo; marca la casilla para confirmarlo.</p>
+          {% else %}
+            <p class="mt-2 text-sm text-tinta-suave">Se creará un cliente empresa con estos datos y la cuenta pasará a cliente empresa.</p>
+          {% endif %}
+          {% if aprobar.non_field_errors %}<div class="aviso mt-3 bg-peligro-fondo text-peligro" role="alert">{% for error in aprobar.non_field_errors %}<p>{{ error }}</p>{% endfor %}</div>{% endif %}
+          <form method="post" class="formulario mt-3 space-y-3">
+            {% csrf_token %}
+            <input type="hidden" name="accion" value="aprobar">
+            {% for campo in aprobar %}
+              {% if campo.name != "vincular" or existente %}
+                <div>
+                  {% if campo.name == "vincular" %}
+                    <label class="flex min-h-11 items-center gap-2" for="{{ campo.id_for_label }}">{{ campo }} {{ campo.label }}</label>
+                  {% else %}
+                    <label class="mb-1 block" for="{{ campo.id_for_label }}">{{ campo.label }}</label>{{ campo }}
+                  {% endif %}
+                  {% if campo.name == "categoria" %}
+                    <div id="ayuda-categoria" class="aviso mt-2 bg-info-fondo text-info">
+                      <p class="font-semibold">Prioridad de los pedidos</p>
+                      <p class="mt-1 text-sm">Si dos pedidos tienen la misma prioridad manual y la misma fecha comprometida, se atiende primero la categoría A, luego la B y después la C.</p>
+                      <p class="mt-1 text-sm">Si también coinciden en categoría, va primero el pedido con el número más bajo.</p>
+                    </div>
+                  {% endif %}
+                  {% for error in campo.errors %}<p class="mt-1 text-sm text-peligro" role="alert">{{ error }}</p>{% endfor %}
+                </div>
+              {% endif %}
+            {% endfor %}
+            <p class="text-sm text-tinta-suave">Los precios especiales del cliente se definen en <a href="{% url 'catalogo:precios' %}">Precios</a> después de aprobar.</p>
+            <button type="submit" class="boton boton-primario">Aprobar cuenta mayorista</button>
+          </form>
+        </section>
+
+        <section class="panel p-4 sm:p-5" aria-labelledby="titulo-rechazar">
+          <h2 id="titulo-rechazar" class="text-xl">Rechazar</h2>
+          {% if rechazar.non_field_errors %}<div class="aviso mt-3 bg-peligro-fondo text-peligro" role="alert">{% for error in rechazar.non_field_errors %}<p>{{ error }}</p>{% endfor %}</div>{% endif %}
+          <form method="post" class="formulario mt-3 space-y-3">
+            {% csrf_token %}
+            <input type="hidden" name="accion" value="rechazar">
+            <div>
+              <label class="mb-1 block" for="{{ rechazar.motivo.id_for_label }}">{{ rechazar.motivo.label }}</label>
+              {{ rechazar.motivo }}
+              {% for error in rechazar.motivo.errors %}<p class="mt-1 text-sm text-peligro" role="alert">{{ error }}</p>{% endfor %}
+            </div>
+            <button type="submit" class="boton boton-secundario">Rechazar solicitud</button>
+          </form>
+        </section>
+      </div>
+    {% elif solicitud.cliente %}
+      <section class="panel p-4 sm:p-5">
+        <h2 class="text-xl">Siguiente paso</h2>
+        <p class="mt-2">Define los precios especiales de {{ solicitud.cliente.razon_social }} en <a href="{% url 'catalogo:precios' %}">Precios</a>.</p>
+      </section>
+    {% endif %}
+  </div>
+  {% if comentarios or comentario %}
+    <section class="panel mt-6 p-4 sm:p-5" aria-labelledby="titulo-comentarios">
+      <h2 id="titulo-comentarios" class="text-xl">Revisión comercial</h2>
+      <ul class="mt-2 space-y-3">
+        {% for entrada in comentarios %}
+          <li>{{ entrada.texto }}<p class="text-sm text-tinta-suave">{{ entrada.usuario.nombre }} · {{ entrada.creado_en|date:"d-m-Y H:i" }}</p></li>
+        {% endfor %}
+      </ul>
+      {% if comentario %}
+        <form method="post" class="formulario mt-4">
+          {% csrf_token %}
+          <input type="hidden" name="accion" value="comentar">
+          {{ comentario.as_p }}
+          <button class="boton boton-secundario" type="submit">Guardar comentario</button>
+        </form>
+      {% endif %}
+    </section>
+  {% endif %}
+  {% if solicitud.verificacion %}
+    <section class="panel mt-6 p-4 sm:p-5" aria-labelledby="titulo-verificacion">
+      <h2 id="titulo-verificacion" class="text-xl">Verificación tributaria</h2>
+      <p class="mt-2">Fuente: {{ solicitud.verificacion.fuente }}.</p>
+      <ul class="mt-2">
+        {% for regla in solicitud.verificacion.reglas %}
+          <li>{{ regla.clave|capfirst }}: {% if regla.cumple %}Cumple{% else %}{{ regla.motivo }}{% endif %}</li>
+        {% endfor %}
+      </ul>
+      {% if solicitud.verificacion.actividades %}
+        <h3 class="mt-4 text-lg">Actividades registradas</h3>
+        <ul>{% for codigo, glosa in solicitud.verificacion.actividades %}<li>{{ codigo }} · {{ glosa }}</li>{% endfor %}</ul>
+      {% endif %}
+    </section>
+  {% endif %}
+{% endblock %}

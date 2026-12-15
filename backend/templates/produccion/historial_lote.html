@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block titulo %}Historia del lote{% endblock %}
+{% block contenido %}
+<a href="{% url 'produccion:detalle' lote.orden.numero %}">Volver a la orden</a>
+<h1 class="mt-3 text-3xl">Historia del lote {{ lote.posicion }}</h1>
+<p class="mt-2"><a href="{% url 'ventas:detalle' lote.orden.pedido.numero %}">Pedido N.º {{ lote.orden.pedido.numero }}</a> · {{ lote.orden.pedido.cliente }} · OT {{ lote.orden.numero }} · {{ lote.linea_pedido.variante }} · {{ lote.cantidad }} correas</p>
+<section class="panel mt-5 p-4"><h2 class="text-xl">Materiales reservados para la línea</h2>
+<ul class="mt-2">{% for material, cantidad in materiales %}<li>{{ material.nombre }} · {{ cantidad }} {{ material.get_unidad_display }}</li>{% empty %}<li>Sin distribución histórica registrada.</li>{% endfor %}</ul></section>
+<section class="panel mt-5 p-4"><h2 class="text-xl">Materiales consumidos en el corte</h2>
+<ul class="mt-2">{% for material, cantidad in consumos %}<li>{{ material.nombre }} · {{ cantidad }} {{ material.get_unidad_display }}</li>{% empty %}<li>Sin consumo de material registrado.</li>{% endfor %}</ul></section>
+<section class="panel mt-5 overflow-x-auto p-4"><h2 class="text-xl">Estaciones</h2>
+<table class="tabla mt-2"><caption class="sr-only">Tiempos del lote por estación</caption>
+<thead><tr><th scope="col">Estación</th><th scope="col">Inicio</th><th scope="col">Término</th><th scope="col">Duración</th><th scope="col">Correas terminadas</th></tr></thead>
+<tbody>{% for fila in estaciones %}<tr><td>{{ fila.estacion }}</td><td>{{ fila.inicio|date:"d-m-Y H:i"|default:"—" }}</td><td>{{ fila.termino|date:"d-m-Y H:i"|default:"—" }}</td><td>{{ fila.duracion|default:"—" }}</td><td>{{ fila.terminadas }}</td></tr>{% empty %}<tr><td colspan="5">Sin avances registrados.</td></tr>{% endfor %}</tbody>
+</table></section>
+<section class="panel mt-5 p-4"><h2 class="text-xl">Avances y defectos</h2>
+<ul class="mt-2 space-y-2">
+{% for avance in avances %}<li>{{ avance.ocurrido_en|date:"d-m-Y H:i" }} · {{ avance.estacion }} · {{ avance.get_tipo_display }} · {{ avance.cantidad }} correas · {{ avance.usuario }}</li>{% empty %}<li>Sin avances registrados.</li>{% endfor %}
+{% for defecto in defectos %}<li>{{ defecto.ocurrido_en|date:"d-m-Y H:i" }} · {{ defecto.estacion }} · Defecto: {{ defecto.cantidad }} correas · {{ defecto.get_resolucion_display }} · {{ defecto.causa }}{% if defecto.movimiento %} · {{ defecto.movimiento.material }}{% endif %}</li>{% endfor %}
+</ul></section>
+<section class="panel mt-5 p-4"><h2 class="text-xl">Retazos</h2>
+<ul class="mt-2">{% for retazo in lote.retazos.all %}<li>{{ retazo.cantidad }} cm² · {{ retazo.destino }}</li>{% empty %}<li>Sin retazos registrados.</li>{% endfor %}</ul></section>
+<section class="panel mt-5 p-4"><h2 class="text-xl">Despachos</h2>
+<ul class="mt-2 space-y-2">{% for linea in despachos %}<li>{{ linea.despacho.fecha|date:"d-m-Y" }} · {{ linea.cantidad }} correas · {{ linea.despacho.get_medio_display }} · {{ linea.despacho.get_estado_display }}{% if linea.despacho.seguimiento %} · Seguimiento {{ linea.despacho.seguimiento }}{% endif %}</li>{% empty %}<li>Sin despachos registrados.</li>{% endfor %}</ul></section>
+{% endblock %}

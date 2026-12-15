@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es-CL">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taller · Talabartería Chillán</title>
+  </head>
+  <body class="tema-interno mx-auto max-w-3xl p-4" data-rol="operario">
+    <main>
+      <h1 class="titulo-panel text-3xl">Taller</h1>
+      <p id="conexion" class="mt-2" role="status">Abriendo Taller…</p>
+      <p id="pendientes" class="mt-2" aria-live="polite"></p>
+      <p class="mt-2">
+        <a href="/cuentas/login/?next=/static/dist/taller.html">Ingresar</a>
+        · <button id="sincronizar-ahora" type="button" class="boton boton-secundario">Sincronizar ahora</button>
+        · <button id="cerrar-taller" type="button" class="boton boton-secundario">Cerrar Taller en este dispositivo</button>
+      </p>
+      <section id="lotes" class="panel mt-4 space-y-3 p-4" hidden aria-label="Buscar lote">
+        <button type="button" class="boton boton-primario" id="abrir-camara">Abrir cámara</button>
+        <video id="vista-camara" class="w-full rounded" playsinline muted hidden></video>
+        <p id="estado-camara" role="status"></p>
+        <form id="buscar-lote" class="formulario space-y-3">
+          <label for="codigo">Código del lote</label>
+          <input name="codigo" id="codigo" required>
+          <button type="submit" class="boton boton-secundario">Buscar lote</button>
+        </form>
+        <label for="seleccionar-lote">Lotes guardados en este dispositivo</label>
+        <select id="seleccionar-lote"></select>
+      </section>
+      <p id="resultado-local" class="mt-3" role="status"></p>
+      <section id="detalle-lote" class="mt-4 space-y-4" aria-label="Avances del lote"></section>
+      <section id="conflictos" class="mt-4" aria-label="Conflictos" hidden>
+        <h2 class="text-xl">Conflictos para revisión</h2>
+        <ul id="lista-conflictos" class="mt-2 space-y-2"></ul>
+      </section>
+    </main>
+    <script type="module" src="/src/taller/app.ts"></script>
+  </body>
+</html>

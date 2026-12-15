@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block titulo %}Cuenta mayorista{% endblock %}
+{% block contenido %}
+  <h1 class="text-3xl sm:text-4xl">Cuenta mayorista</h1>
+  {% if pendiente %}
+    <div class="aviso mt-5 bg-info-fondo text-info" role="status">
+      {% if pendiente.estado == 'pendiente' %}<p class="font-semibold">Tu solicitud está en revisión.</p>
+      {% elif pendiente.estado == 'verificacion_pendiente' %}<p class="font-semibold">Verificación pendiente.</p>
+      <p class="mt-1">Por ahora no pudimos completar la consulta. La solicitud sigue abierta.</p>
+      {% else %}<p class="font-semibold">Estamos verificando tu solicitud.</p>{% endif %}
+      <p class="mt-1">Recibimos la solicitud de {{ pendiente.razon_social }} el {{ pendiente.creada_en|date:"d-m-Y" }}. Mientras tanto puedes comprar al por menor.</p>
+    </div>
+    <p class="mt-5 flex flex-wrap gap-3">
+      <a href="{% url 'tienda:inicio' %}" class="boton boton-primario">Ir a la tienda</a>
+      <a href="{% url 'mi_cuenta' %}" class="boton boton-secundario">Mi cuenta</a>
+    </p>
+  {% else %}
+    <p class="mt-2 max-w-prose text-tinta-suave">Paso 2 de 2: los datos de tu empresa. Revisamos cada solicitud antes de habilitar los precios mayoristas y el pedido en el portal de empresas.</p>
+    {% if rechazada %}
+      <p class="aviso mt-4 bg-alerta-fondo text-alerta" role="status">{% if rechazada.estado == 'no_admitida' %}Tu solicitud anterior quedó no admitida.{% else %}Tu solicitud anterior no se aprobó.{% endif %} Motivo: {{ rechazada.motivo }} Puedes enviar una nueva con los datos corregidos.</p>
+    {% endif %}
+    {% if formulario.non_field_errors %}
+      <div class="aviso mt-4 bg-peligro-fondo text-peligro" role="alert">{% for error in formulario.non_field_errors %}<p>{{ error }}</p>{% endfor %}</div>
+    {% endif %}
+    {% url 'sitio:terminos' as url_terminos %}
+    <form method="post" class="formulario panel mt-5 grid gap-4 p-4 sm:grid-cols-2 sm:p-6" novalidate>
+      {% csrf_token %}
+      {% for campo in formulario %}
+        <div class="{% if campo.name == 'acepta_terminos' or campo.name == 'direccion' %}sm:col-span-2{% endif %}">
+          {% if campo.name == "acepta_terminos" %}
+            <label class="flex min-h-11 items-start gap-2" for="{{ campo.id_for_label }}">{{ campo }} <span>{{ campo.label }}{% if url_terminos %} (<a href="{{ url_terminos }}" target="_blank" rel="noopener">leer los términos</a>){% endif %}</span></label>
+          {% else %}
+            <label class="mb-1 block" for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+            {{ campo }}
+            {% if campo.help_text %}<p class="mt-1 text-sm text-tinta-suave">{{ campo.help_text }}</p>{% endif %}
+          {% endif %}
+          {% for error in campo.errors %}<p class="mt-1 text-sm text-peligro" role="alert">{{ error }}</p>{% endfor %}
+        </div>
+      {% endfor %}
+      <div class="sm:col-span-2"><button type="submit" class="boton boton-primario">Enviar solicitud</button></div>
+    </form>
+  {% endif %}
+{% endblock %}

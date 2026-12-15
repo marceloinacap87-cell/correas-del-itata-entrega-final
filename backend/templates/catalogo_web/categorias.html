@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block titulo %}Categorías del catálogo{% endblock %}
+
+{% block contenido %}
+  <nav class="mb-4" aria-label="Volver"><a href="{% url 'catalogo_web:lista' %}">Volver al catálogo web</a></nav>
+  <h1 class="text-3xl sm:text-4xl">Categorías del catálogo</h1>
+  <p class="mt-2 max-w-prose text-tinta-suave">Las categorías ordenan el catálogo y los filtros del sitio. Una categoría oculta esconde sus productos.</p>
+
+  <div class="panel mt-6 overflow-x-auto">
+    <table class="tabla">
+      <caption class="sr-only">Categorías por orden</caption>
+      <thead><tr><th scope="col" class="cifra">Orden</th><th scope="col">Nombre</th><th scope="col">Dirección</th><th scope="col">Productos</th><th scope="col">Estado</th><th scope="col">Acción</th></tr></thead>
+      <tbody>
+        {% for categoria in categorias %}
+          <tr>
+            <td class="cifra">{{ categoria.orden }}</td>
+            <th scope="row">{{ categoria.nombre }}{% if categoria.es_prueba %} <span class="text-sm text-alerta">(prueba)</span>{% endif %}</th>
+            <td>{{ categoria.slug }}</td>
+            <td>{{ categoria.num }}</td>
+            <td>{% if categoria.activa %}Visible{% else %}Oculta{% endif %}</td>
+            <td><a href="{% url 'catalogo_web:categoria' categoria.pk %}#editar-categoria">Editar <span class="sr-only">{{ categoria.nombre }}</span></a></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6">Aún no hay categorías.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <form id="editar-categoria" method="post" class="formulario panel mt-6 max-w-xl space-y-3 p-4">
+    {% csrf_token %}
+    <h2 class="text-xl">{% if editada %}Editar {{ editada.nombre }}{% else %}Agregar categoría{% endif %}</h2>
+    {% if formulario.non_field_errors %}<div class="aviso bg-peligro-fondo text-peligro" role="alert">{{ formulario.non_field_errors }}</div>{% endif %}
+    {{ formulario.as_div }}
+    <button type="submit" class="boton boton-primario">Guardar categoría</button>
+    {% if editada %}<a href="{% url 'catalogo_web:categorias' %}">Cancelar edición</a>{% endif %}
+  </form>
+{% endblock %}

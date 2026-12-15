@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block titulo %}Plan de corte{% endblock %}
+
+{% block contenido %}
+  {% if lote %}
+    <p><a href="{% url 'produccion:taller_lote' lote.codigo_qr %}">Volver al lote {{ lote.posicion }}</a></p>
+  {% else %}
+    <p><a href="{% url 'produccion:detalle' orden.numero %}">Volver a la orden</a></p>
+  {% endif %}
+  <h1 class="mt-2 text-3xl sm:text-4xl">Plan de corte · OT {{ orden.numero }}</h1>
+  {% if puede_publicar %}
+    <form method="post" class="formulario panel mt-4 max-w-xl space-y-3 p-4">
+      {% csrf_token %}
+      {{ formulario.as_div }}
+      <button class="boton boton-secundario" type="submit" name="accion" value="calcular">Calcular vista previa</button>
+    </form>
+  {% endif %}
+  {% if plan %}
+    <section class="mt-6" aria-labelledby="resultado-corte">
+      <h2 id="resultado-corte" class="text-2xl">{% if ficha %}Vista previa{% else %}Plan publicado{% endif %}</h2>
+      <p class="mt-2">Zona útil: {{ dimensiones.largo_piel_cm }} × {{ dimensiones.ancho_piel_cm }} cm · Extra por tira: {{ dimensiones.extra_tira_cm }} cm.</p>
+      <p class="mt-2">Pieles estimadas con holgura: {{ plan.pieles_estimadas|floatformat:"2g" }} · Retazo geométrico: {{ plan.retazo_pct|floatformat:"2g" }} %.</p>
+      <p class="mt-1 text-tinta-suave">El retazo se estima sobre las pieles necesarias antes de agregar la holgura.</p>
+      {% if ahorros %}
+        <section class="panel mt-4 p-4" aria-labelledby="ahorro-cuero">
+          <h3 id="ahorro-cuero" class="text-xl">Ahorro de cuero frente al corte actual</h3>
+          <div class="mt-3 overflow-x-auto">
+            <table class="tabla">
+              <thead>
+                <tr>
+                  <th scope="col">Correas</th>
+                  <th scope="col">Correas por piel hoy</th>
+                  <th scope="col">Correas por piel con el plan</th>
+                  <th scope="col">Pieles hoy</th>
+                  <th scope="col">Pieles con el plan</th>
+                  <th scope="col">Pieles ahorradas</th>
+                  <th scope="col">Ahorro estimado</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for ahorro in ahorros %}
+                  <tr>
+                    <th scope="row">{{ ahorro.correas }} de {{ ahorro.ancho_cm }} cm · {{ ahorro.color|title }}</th>
+                    <td>{{ ahorro.referencia|floatformat:"1g" }}</td>
+                    <td>{{ ahorro.correas_por_piel|floatformat:"1g" }}</td>
+                    <td>{{ ahorro.pieles_taller|floatformat:"2g" }}</td>
+                    <td>{{ ahorro.pieles_plan|floatformat:"2g" }}</td>
+                    <td><strong>{{ ahorro.ahorro_pieles|floatformat:"2g" }} ({{ ahorro.ahorro_pct|floatformat:"1g" }} %)</strong></td>
+                    <td>{% if ahorro.ahorro_pesos is not None %}<strong>${{ ahorro.ahorro_pesos|floatformat:"0g" }}</strong> <span class="text-tinta-suave">a ${{ ahorro.precio_piel|floatformat:"0g" }} la piel</span>{% else %}—{% endif %}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          <p class="mt-2 text-tinta-suave">«Hoy» usa las 28,6 correas de 4 cm por piel que declaró el dueño (estimación aún sin medir). «Con el plan» es el rendimiento teórico de esta combinación de tiras, antes de holgura. El precio es el del proveedor principal. El ahorro real se confirma midiendo en el taller.</p>
+        </section>
+      {% endif %}
+      {% for grupo, columnas, piel in grupos %}
+        <article class="panel mt-4 p-4">
+          <h3 class="text-xl">{{ grupo.ancho_cm }} cm · {{ grupo.color|title }}</h3>
+          <p class="mt-2">{{ grupo.correas }} correas · {{ grupo.pieles_base }} pieles base · {{ grupo.correas_por_piel|floatformat:"2g" }} correas por piel teóricas.</p>
+          {% if piel %}
+            <figure class="mt-3">
+              <svg viewBox="-2 -2 {{ piel.largo|add:4 }} {{ piel.ancho|add:4 }}" class="w-full max-w-3xl" role="img" aria-labelledby="piel-{{ forloop.counter }}">
+                <title id="piel-{{ forloop.counter }}">Primera piel de {{ grupo.ancho_cm }} cm {{ grupo.color }}: {{ piel.franjas|length }} columnas, {{ piel.uso_pct|floatformat:"0g" }} % de la superficie usada</title>
+                <rect x="0" y="0" width="{{ piel.largo }}" height="{{ piel.ancho }}" rx="3" fill="#f1e6d6" stroke="#8a6a4a" stroke-width="0.6"/>
+                {% for franja in piel.franjas %}
+                  <rect x="0" y="{{ franja.y }}" width="{{ franja.largo_a }}" height="{{ piel.alto_columna }}" fill="#7a4b2a" stroke="#f1e6d6" stroke-width="0.4"/>
+                  {% if franja.largo_b %}<rect x="{{ franja.largo_a }}" y="{{ franja.y }}" width="{{ franja.largo_b }}" height="{{ piel.alto_columna }}" fill="#b07a45" stroke="#f1e6d6" stroke-width="0.4"/>{% endif %}
+                {% endfor %}
+              </svg>
+              <figcaption class="mt-1 text-tinta-suave">Primera piel ({{ piel.largo }} × {{ piel.ancho }} cm): café oscuro = tira A, café claro = tira B que aprovecha el resto de la columna, beige = retazo. Superficie usada: {{ piel.uso_pct|floatformat:"1g" }} %.</figcaption>
+            </figure>
+          {% endif %}
+          <div class="mt-3 overflow-x-auto">
+            <table class="tabla">
+              <thead><tr><th scope="col">Tira A (cm)</th><th scope="col">Tira B (cm)</th><th scope="col">Columnas</th></tr></thead>
+              <tbody>
+                {% for columna in columnas %}
+                  <tr><td>{{ columna.largo_a_cm }}</td><td>{{ columna.largo_b_cm|default_if_none:"—" }}</td><td>{{ columna.cantidad }}</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </article>
+      {% endfor %}
+    </section>
+    {% if ficha %}
+      <form method="post" class="mt-4">
+        {% csrf_token %}
+        <input type="hidden" name="ficha" value="{{ ficha }}">
+        <button class="boton boton-primario" type="submit" name="accion" value="publicar">Publicar plan de corte</button>
+      </form>
+    {% endif %}
+  {% else %}
+    <p class="mt-4 text-tinta-suave">Aún no hay un plan publicado para esta orden.</p>
+  {% endif %}
+{% endblock %}

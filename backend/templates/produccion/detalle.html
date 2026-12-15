@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block titulo %}Orden de trabajo {{ orden.numero }}{% endblock %}
+
+{% block contenido %}
+  <p><a href="{% url 'produccion:bandeja' %}">Volver a Producción</a></p>
+  <h1 class="mt-2 text-3xl sm:text-4xl">Orden de trabajo {{ orden.numero }}</h1>
+  <p class="mt-2"><a href="{% url 'ventas:detalle' orden.pedido.numero %}">Pedido {{ orden.pedido.numero }}</a> · {{ orden.get_estado_display }} · {{ orden.creada_en|date:"d-m-Y H:i" }}</p>
+  <p class="mt-3"><a class="boton boton-secundario" href="{% url 'produccion:corte' orden.numero %}">Plan de corte</a></p>
+  <section class="mt-6" aria-labelledby="lotes-titulo">
+    <h2 id="lotes-titulo" class="text-xl">Lotes de producción</h2>
+    <div class="panel mt-3 overflow-x-auto">
+      <table class="tabla">
+        <thead><tr><th scope="col">Lote</th><th scope="col">Variante</th><th scope="col">Correas</th><th scope="col">Descartadas</th><th scope="col">Estado</th><th scope="col">Etiqueta</th></tr></thead>
+        <tbody>
+          {% for lote in lotes %}
+            <tr>
+              <th scope="row">{{ lote.posicion }}</th><td>{{ lote.linea_pedido.variante }}</td><td>{{ lote.cantidad }}</td><td>{{ lote.descartadas }}</td><td>{{ lote.get_estado_display }}</td>
+              <td>
+                <a class="boton boton-secundario" href="{% url 'produccion:historial_lote' orden.numero lote.posicion %}">Historia del lote {{ lote.posicion }}</a>
+                <form method="post" action="{% url 'produccion:etiqueta' orden.numero lote.posicion %}" target="_blank">
+                  {% csrf_token %}
+                  <button class="boton boton-secundario" type="submit">Etiqueta QR <span class="sr-only">del lote {{ lote.posicion }}, abre en otra pestaña</span></button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endblock %}

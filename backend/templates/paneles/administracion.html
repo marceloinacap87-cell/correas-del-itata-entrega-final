@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block titulo %}Administración{% endblock %}
+
+{% block contenido %}
+  <h1 class="titulo-panel text-3xl sm:text-4xl">Administración</h1>
+  <nav class="mt-6 flex flex-wrap gap-3" aria-label="Administración del sistema">
+    <a class="boton boton-primario" href="{% url 'usuarios:lista' %}">Usuarios y roles</a>
+    <a class="boton boton-secundario" href="{% url 'sitio:configurar' %}">Sitio público</a>
+    <a class="boton boton-secundario" href="{% url 'sitio:preguntas' %}">Preguntas frecuentes</a>
+    <a class="boton boton-secundario" href="{% url 'privacidad:gestion' %}">Privacidad</a>
+    <a class="boton boton-secundario" href="{% url 'cargas:inicio' %}">Carga de datos</a>
+  </nav>
+{% endblock %}

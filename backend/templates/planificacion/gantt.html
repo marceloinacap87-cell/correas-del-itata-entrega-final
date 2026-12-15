@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load django_vite %}
+{% block titulo %}Carga y Gantt del taller{% endblock %}
+{% block contenido %}
+<a href="{% url 'planificacion:configurar' %}">Volver a planificación</a>
+<h1 class="mt-3 text-3xl">Carga y Gantt del taller</h1>
+<p class="mt-2">La carga viene de los avances registrados. El Gantt vuelve a programar el saldo por fabricar y estima su entrega suponiendo materiales disponibles.</p>
+{# Isla React del Gantt (HU-30) con frappe-gantt: pide GET /api/v1/programacion/ y reemplaza este contenido. Sin JavaScript quedan las tablas del servidor. #}
+<div id="isla-gantt" data-url="{% url 'api_programacion' %}">
+{% if limitado %}<p class="mt-3">Se muestran los primeros 30 pedidos por fecha comprometida.</p>{% endif %}
+{% if error %}<p class="aviso mt-3 bg-alerta-fondo text-alerta">{{ error }}</p>{% endif %}
+<h2 class="mt-5 text-2xl">Carga por estación</h2>
+<div class="panel mt-2 overflow-x-auto"><table class="tabla"><thead><tr><th scope="col">Estación</th><th scope="col">Por iniciar</th><th scope="col">En curso</th><th scope="col">Terminadas</th></tr></thead>
+<tbody>{% for estacion,pendientes,en_curso,terminadas in cargas %}<tr><th scope="row">{{ estacion }}</th><td>{{ pendientes }}</td><td>{{ en_curso }}</td><td>{{ terminadas }}</td></tr>{% empty %}<tr><td colspan="4">Sin estaciones activas.</td></tr>{% endfor %}</tbody></table></div>
+<h2 class="mt-5 text-2xl">Próximos 14 días</h2>
+<div class="panel mt-2 overflow-x-auto"><table class="tabla"><thead><tr><th scope="col">Pedido</th><th scope="col">Entrega estimada</th>{% for dia in fechas %}<th scope="col">{{ dia|date:"d/m" }}</th>{% endfor %}</tr></thead>
+<tbody>{% for pedido,fin,riesgo,dias in filas %}<tr><th scope="row"><a href="{% url 'ventas:detalle' pedido.numero %}">{{ pedido.numero }}</a></th><td>{{ fin|date:"d-m-Y" }}{% if riesgo %} · En riesgo{% endif %}</td>
+{% for en_plan in dias %}<td>{% if en_plan %}<span class="rounded-control bg-info-fondo px-2 text-info" title="En plan">●<span class="sr-only"> En plan</span></span>{% else %}—{% endif %}</td>{% endfor %}</tr>{% empty %}<tr><td colspan="16">Sin programación para mostrar.</td></tr>{% endfor %}</tbody></table></div>
+<h2 class="mt-5 text-2xl">Pedidos atrasados</h2>
+<ul class="mt-2">{% for pedido in atrasados %}<li><a href="{% url 'ventas:detalle' pedido.numero %}">Pedido {{ pedido.numero }}</a> · {{ pedido.fecha_comprometida|date:"d-m-Y" }}</li>{% empty %}<li>Sin atrasos en la cola mostrada.</li>{% endfor %}</ul>
+</div>
+{% endblock %}
+{% block islas %}
+  {% vite_asset 'src/gantt/main.tsx' nonce=request.csp_nonce %}
+{% endblock %}

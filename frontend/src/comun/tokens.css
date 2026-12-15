@@ -1,0 +1,177 @@
+/*
+ * Talabartería Chillán (Correas del Itata SpA): tokens de diseño.
+ *
+ * Paleta base (del banco del talabartero):
+ *   Vaqueta   #3E2617  cuero curtido oscuro: cabecera y marca
+ *   Curtido   #7B4321  suela teñida: acción principal (7,9:1 con texto blanco)
+ *   Bronce    #B4893A  hebillas y remaches: pespunte decorativo, solo sobre vaqueta
+ *   Ceniza    #ECEDE8  mesón de trabajo: fondo de página, frío para que el cuero resalte
+ *   Lámina    #FFFFFF  hoja de corte: superficie de lectura
+ *   Tinta     #221B16  texto (17:1 sobre lámina)
+ *
+ * Principios:
+ *   1. Es una herramienta de trabajo: el contenido manda y el cuero queda en el marco.
+ *   2. Un solo gesto memorable: el pespunte de bronce bajo la cabecera. Nada más decora.
+ *   3. Estados semánticos con texto y color (nunca solo color); contraste AA medido:
+ *      texto >= 4,5:1, bordes de campo y foco >= 3:1.
+ *   4. Fuentes del sistema, sin descargas externas (CSP simple y tablet sin señal).
+ *      Títulos en una antigua del sistema, como los catálogos de talabartería;
+ *      cuerpo en la sans del dispositivo, con cifras tabulares para cantidades y montos.
+ */
+
+:root {
+  /* Paleta base */
+  --cuero-vaqueta: #3e2617;
+  --cuero-curtido: #7b4321;
+  --cuero-curtido-hondo: #5f3218;
+  --herraje-bronce: #b4893a;
+  --herraje-bronce-claro: #e0b661;
+  --herraje-bronce-oscuro: #7a5b1e;
+  --mesa-ceniza: #f3efea;
+  --mesa-lamina: #ffffff;
+  --hilo-crudo: #e9d9b8;
+  --tinta: #221b16;
+  --tinta-suave: #5a5049;
+
+  /* Semánticos: superficie, texto y bordes */
+  --superficie-pagina: var(--mesa-ceniza);
+  --superficie-panel: var(--mesa-lamina);
+  --superficie-marca: var(--cuero-vaqueta);
+  --texto: var(--tinta);
+  --texto-suave: var(--tinta-suave); /* 7,8:1 sobre lámina, 6,8:1 sobre ceniza cálida */
+  --texto-sobre-marca: var(--hilo-crudo); /* 10:1 sobre vaqueta */
+  --borde: #d8cfc2; /* separadores cálidos de pergamino/piedra */
+  --borde-campo: #8e877f; /* 3,55:1 sobre lámina */
+  --accion: var(--cuero-curtido);
+  --accion-intensa: var(--cuero-curtido-hondo); /* hover y rótulos con más contraste */
+  --texto-sobre-accion: #ffffff;
+  --foco: var(--herraje-bronce-oscuro); /* 6,3:1 sobre lámina */
+  --foco-sobre-marca: var(--herraje-bronce-claro); /* 7,4:1 sobre vaqueta */
+  --pespunte: var(--herraje-bronce);
+
+  /* Estados: texto sobre su fondo suave, todos >= 6:1 */
+  --ok: #24613a;
+  --ok-fondo: #e3f0e5;
+  --alerta: #7a4d00;
+  --alerta-fondo: #fbefd2;
+  --peligro: #9b2318;
+  --peligro-fondo: #f8e1dd;
+  --info: #23507a;
+  --info-fondo: #e0eaf4;
+  --pendiente: #5b3f8c; /* avance guardado en la tablet, aún sin sincronizar */
+  --pendiente-fondo: #ece5f6;
+
+  /* Identidad de los perfiles internos (HU-103). */
+  --rol-dueno: #775723;
+  --rol-dueno-texto: #fff8eb;
+  --rol-finanzas: #153f37;
+  --rol-finanzas-texto: #f1fffa;
+  --rol-administracion: #455463;
+  --rol-administracion-texto: #f4f8fc;
+  --rol-jefe-produccion: #933f2e;
+  --rol-jefe-produccion-texto: #fff5ef;
+  --rol-jefe-bodega: #345975;
+  --rol-jefe-bodega-texto: #f2faff;
+  --rol-jefe-comercial: #752d48;
+  --rol-jefe-comercial-texto: #fff5f9;
+  --rol-operario: #52301e;
+  --rol-operario-texto: #fff5e9;
+
+  /* Tipografía */
+  --familia-texto:
+    "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, "Noto Sans",
+    "Helvetica Neue", Arial, sans-serif;
+  --familia-titulo:
+    "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", "URW Palladio L",
+    "Noto Serif", Georgia, serif;
+
+  /* Sitio público (diseño del cliente, HU-65). Lo usan el encabezado y el pie comunes, la
+     portada, el catálogo, la tienda y el ingreso; las pantallas internas siguen con lo de arriba.
+     Contraste medido: el oro original (#B59410) da 2,9:1 sobre blanco y queda solo para
+     adornos y para texto sobre carbón (6:1 sobre #1A1A1A); precios y enlaces usan oro-texto. */
+  --publico-carbon-cabecera: #1a1a1a;
+  --publico-carbon: #333333; /* texto y pie; 12,6:1 sobre blanco */
+  --publico-cafe: #4a2c21; /* títulos; 9,6:1 sobre crema */
+  --publico-castana: #5b2e1d; /* degradados y círculos de redes; 11,3:1 con blanco */
+  --publico-taupe: #8a8a8a; /* solo decorativo: 3,5:1 sobre blanco */
+  --publico-texto-suave: #666666; /* descripciones; 5,7:1 sobre blanco */
+  --publico-texto-pie: #b5b5b5; /* 6,2:1 sobre carbón */
+  --publico-blanco-humo: #f8f8f8;
+  --publico-crema: #eae0d5;
+  --publico-taupe-claro: #cfc0ad; /* bordes */
+  --publico-oro: #c8963e; /* bronce de talabartería; texto sobre carbón de cabecera (6,6:1) */
+  --publico-oro-oscuro: #a87624; /* segundo tono de los degradados (4,7:1 con carbón) */
+  --publico-oro-texto: #7d5314; /* precios y enlaces sobre blanco: 6,2:1 (5,8:1 sobre humo) */
+  --publico-oro-claro: #dfb464; /* títulos del pie sobre carbón #333: 6,8:1 */
+  --publico-whatsapp: #1b7d43; /* botón flotante; ícono blanco 5,2:1 */
+  --familia-publico-titulo: "Playfair Display", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --familia-publico-texto: "Lora", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+
+  /* Radios: casi rectos, como un corte a cuchilla */
+  --radio-panel: 4px;
+  --radio-control: 6px;
+}
+
+[data-rol="dueno"] {
+  --rol: var(--rol-dueno);
+  --rol-texto: var(--rol-dueno-texto);
+}
+[data-rol="finanzas"] {
+  --rol: var(--rol-finanzas);
+  --rol-texto: var(--rol-finanzas-texto);
+}
+[data-rol="administracion"] {
+  --rol: var(--rol-administracion);
+  --rol-texto: var(--rol-administracion-texto);
+}
+[data-rol="jefe_produccion"] {
+  --rol: var(--rol-jefe-produccion);
+  --rol-texto: var(--rol-jefe-produccion-texto);
+}
+[data-rol="jefe_bodega"] {
+  --rol: var(--rol-jefe-bodega);
+  --rol-texto: var(--rol-jefe-bodega-texto);
+}
+[data-rol="jefe_comercial"] {
+  --rol: var(--rol-jefe-comercial);
+  --rol-texto: var(--rol-jefe-comercial-texto);
+}
+[data-rol="operario"] {
+  --rol: var(--rol-operario);
+  --rol-texto: var(--rol-operario-texto);
+}
+
+/* Expone los tokens como utilidades de Tailwind (bg-panel, text-tinta, rounded-control...).
+   "inline" hace que la utilidad lea la variable semántica en tiempo de ejecución, en vez
+   de copiar el valor: si cambia un token de :root, cambian también las utilidades. */
+@theme inline {
+  --color-marca: var(--superficie-marca);
+  --color-accion: var(--accion);
+  --color-accion-intensa: var(--accion-intensa);
+  --color-bronce: var(--pespunte); /* solo sobre vaqueta: en fondos claros no llega a 4,5:1 */
+  --color-hilo: var(--texto-sobre-marca);
+  --color-pagina: var(--superficie-pagina);
+  --color-panel: var(--superficie-panel);
+  --color-tinta: var(--texto);
+  --color-tinta-suave: var(--texto-suave);
+  --color-borde: var(--borde);
+  --color-borde-campo: var(--borde-campo);
+  --color-foco: var(--foco);
+
+  --color-ok: var(--ok);
+  --color-ok-fondo: var(--ok-fondo);
+  --color-alerta: var(--alerta);
+  --color-alerta-fondo: var(--alerta-fondo);
+  --color-peligro: var(--peligro);
+  --color-peligro-fondo: var(--peligro-fondo);
+  --color-info: var(--info);
+  --color-info-fondo: var(--info-fondo);
+  --color-pendiente: var(--pendiente);
+  --color-pendiente-fondo: var(--pendiente-fondo);
+
+  --font-sans: var(--familia-texto);
+  --font-titulo: var(--familia-titulo);
+
+  --radius-panel: var(--radio-panel);
+  --radius-control: var(--radio-control);
+}

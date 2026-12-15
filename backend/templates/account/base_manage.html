@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% comment %}
+  Reemplaza el diseño de gestión de cuenta de allauth (correo, contraseña, segundo factor).
+{% endcomment %}
+{% block titulo %}{% block head_title %}Mi cuenta{% endblock head_title %}{% endblock titulo %}
+
+{% block contenido %}
+  <div class="formulario-cuenta max-w-2xl rounded-panel border border-borde bg-panel p-5 sm:p-8">
+    {% block content %}{% endblock content %}
+  </div>
+{% endblock contenido %}
+
+{% block islas %}{% block extra_body %}{% endblock extra_body %}{% endblock islas %}

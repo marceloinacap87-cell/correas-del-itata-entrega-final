@@ -1,0 +1,77 @@
+{
+  "fecha": "2026-11-12",
+  "historia": "HU-82",
+  "backend": {
+    "aprobadas": 1212,
+    "omitidas": 29,
+    "e2e_separadas": 19,
+    "cobertura_general": 93.25217133100735,
+    "cobertura_modulos_nuevos": {
+      "apps\\compras\\disponibilidad.py": 98.83720930232558,
+      "apps\\compras\\views_disponibilidad.py": 100.0,
+      "motores\\disponibilidad.py": 100.0
+    }
+  },
+  "postgresql": {
+    "version": 17,
+    "aprobadas": 231,
+    "contenedor_temporal_retirado": true,
+    "incluye_concurrencia": true
+  },
+  "navegador": {
+    "regresion_completa": 19,
+    "verificacion_visual_final_hu82": 3,
+    "anchos": [
+      390,
+      800,
+      1280
+    ]
+  },
+  "frontend": {
+    "pruebas": 46,
+    "typecheck": true,
+    "eslint": true,
+    "build": true
+  },
+  "checks": [
+    "Ruff",
+    "mypy 238 archivos",
+    "Bandit sin hallazgos medios/altos",
+    "Django check",
+    "Sin migraciones pendientes de generar"
+  ],
+  "demo": {
+    "url": "http://127.0.0.1:8010/compras/disponibilidad/",
+    "pid": 31392,
+    "respaldo": "datos_demo/respaldo_antes_hu82_20261112_162953.sqlite3",
+    "migracion": "compras.0006_evaluacionabastecimiento_aplicacionabastecimiento",
+    "pedidos_evaluados": 6,
+    "materiales": 7,
+    "listas_ausentes": 0,
+    "sin_sesion_http": 302
+  },
+  "dependencias_agregadas": false,
+  "servidor_remoto_modificado": false,
+  "correos_reales_enviados": false,
+  "pendientes": [
+    "Aceptación empresarial de priorización orientativa",
+    "Tablet física",
+    "Estimación y calendario",
+    "Verificación separada de despliegue"
+  ],
+  "auditoria_dependencias": "pip-audit: sin vulnerabilidades conocidas",
+  "informes": [
+    {
+      "informe": 1,
+      "paginas": 73,
+      "tablas": 66,
+      "medios_conservados": true
+    },
+    {
+      "informe": 2,
+      "paginas": 67,
+      "tablas": 58,
+      "medios_conservados": true
+    }
+  ]
+}

@@ -1,0 +1,177 @@
+........................................................................ [  5%]
+........................................................................ [ 11%]
+........................................................................ [ 17%]
+............sss......................................................... [ 23%]
+........................................................................ [ 29%]
+........................................................................ [ 34%]
+........................................................................ [ 40%]
+........................................................................ [ 46%]
+........................................................................ [ 52%]
+............................................sssss....................... [ 58%]
+........................................................................ [ 63%]
+........................................................................ [ 69%]
+........................................................................ [ 75%]
+........................................................................ [ 81%]
+........................................................................ [ 87%]
+....ssssssssssssssss...sssss............................................ [ 92%]
+........................................................................ [ 98%]
+.................                                                        [100%]
+=============================== tests coverage ================================
+______________ coverage: platform win32, python 3.13.15-final-0 _______________
+
+Name                                                                 Stmts   Miss  Cover
+----------------------------------------------------------------------------------------
+apps\catalogo\catalogo_web.py                                          264     15    94%
+apps\catalogo\forms_materiales.py                                       28      1    96%
+apps\catalogo\forms_web.py                                              66      1    98%
+apps\catalogo\models.py                                                231      6    97%
+apps\catalogo\services.py                                              282      8    97%
+apps\catalogo\templatetags\montos.py                                    18      1    94%
+apps\catalogo\views.py                                                  64      3    95%
+apps\catalogo\views_materiales.py                                       70      1    99%
+apps\catalogo\views_web.py                                             161     25    84%
+apps\compras\abastecimiento.py                                          80     12    85%
+apps\compras\cuentas.py                                                 93     20    78%
+apps\compras\disponibilidad.py                                         172      2    99%
+apps\compras\models.py                                                 142      9    94%
+apps\compras\ordenes.py                                                117     15    87%
+apps\compras\proyecciones.py                                            42      2    95%
+apps\compras\tasks.py                                                   68      4    94%
+apps\compras\temporada.py                                               35     10    71%
+apps\compras\views.py                                                   44      2    95%
+apps\compras\views_ordenes.py                                          132     29    78%
+apps\cuentas\adapters.py                                               196     12    94%
+apps\cuentas\forms_registro.py                                          30      2    93%
+apps\cuentas\management\commands\cargar_caso.py                        155      1    99%
+apps\cuentas\management\commands\comprobar_google.py                    16     16     0%
+apps\cuentas\mayoristas.py                                             140     16    89%
+apps\cuentas\models.py                                                 155      1    99%
+apps\cuentas\paneles.py                                                235      5    98%
+apps\cuentas\signals.py                                                 57      1    98%
+apps\cuentas\views.py                                                   76      5    93%
+apps\cuentas\views_bitacora.py                                          16      1    94%
+apps\cuentas\views_ingreso.py                                          124      2    98%
+apps\cuentas\views_mayoristas.py                                        74      4    95%
+apps\cuentas\views_usuarios.py                                         116      7    94%
+apps\facturacion\documentos.py                                         246     29    88%
+apps\facturacion\exportaciones.py                                       49      5    90%
+apps\facturacion\models.py                                              60      2    97%
+apps\facturacion\openfactura.py                                         66     15    77%
+apps\facturacion\tasks.py                                               36      1    97%
+apps\facturacion\views.py                                               78     14    82%
+apps\indicadores\comparaciones.py                                      110     12    89%
+apps\indicadores\models.py                                              22      2    91%
+apps\indicadores\operacion.py                                          192     22    89%
+apps\indicadores\views.py                                               49      2    96%
+apps\inventario\cargas.py                                              284     20    93%
+apps\inventario\models.py                                               97      5    95%
+apps\inventario\movimientos.py                                         126      4    97%
+apps\inventario\reservas.py                                            172      6    97%
+apps\inventario\services.py                                            161     11    93%
+apps\inventario\views.py                                               106      2    98%
+apps\inventario\views_movimientos.py                                    80      6    92%
+apps\notificaciones\management\commands\procesar_notificaciones.py      20      6    70%
+apps\notificaciones\models.py                                          118      7    94%
+apps\notificaciones\services.py                                        239     34    86%
+apps\notificaciones\views.py                                           132     15    89%
+apps\planificacion\alternativas.py                                      89      6    93%
+apps\planificacion\estaciones.py                                        60      2    97%
+apps\planificacion\evaluacion.py                                       135      9    93%
+apps\planificacion\forms.py                                             44      5    89%
+apps\planificacion\models.py                                            81      9    89%
+apps\planificacion\seguimiento.py                                      132     10    92%
+apps\planificacion\services.py                                          72      2    97%
+apps\planificacion\views.py                                             89      8    91%
+apps\portal\carro.py                                                    60      1    98%
+apps\portal\estados.py                                                  28      1    96%
+apps\portal\views.py                                                   133      1    99%
+apps\privacidad\admin.py                                                19      2    89%
+apps\privacidad\avisos.py                                               23      1    96%
+apps\privacidad\management\commands\reconciliar_privacidad.py           77      5    94%
+apps\privacidad\management\commands\reenviar_avisos_cierre.py           11     11     0%
+apps\privacidad\models.py                                              159     11    93%
+apps\privacidad\services.py                                            186      7    96%
+apps\privacidad\views.py                                               133     11    92%
+apps\produccion\avances.py                                              88      5    94%
+apps\produccion\consumo.py                                             103      3    97%
+apps\produccion\corte.py                                                44      5    89%
+apps\produccion\defectos.py                                             60      1    98%
+apps\produccion\etiquetas.py                                            18      2    89%
+apps\produccion\models.py                                              120      9    92%
+apps\produccion\retazos.py                                              52      6    88%
+apps\produccion\services.py                                             61      6    90%
+apps\produccion\tiempos_reales.py                                       58      5    91%
+apps\produccion\views.py                                                87      3    97%
+apps\produccion\views_corte.py                                          74      9    88%
+apps\produccion\views_taller.py                                         92      4    96%
+apps\sitio\archivos.py                                                  93      3    97%
+apps\sitio\formato.py                                                   26      1    96%
+apps\sitio\forms.py                                                     47      1    98%
+apps\sitio\historico_demo.py                                           149      5    97%
+apps\sitio\management\commands\cargar_historico_demo.py                 20      2    90%
+apps\sitio\management\commands\preparar_demo.py                         52     37    29%
+apps\sitio\menu.py                                                      63      1    98%
+apps\sitio\models.py                                                    75      3    96%
+apps\sitio\publico.py                                                  126      2    98%
+apps\sitio\services.py                                                  83      3    96%
+apps\sitio\templatetags\sitio.py                                        30      2    93%
+apps\sitio\views.py                                                     34      1    97%
+apps\tienda\admin.py                                                    15      2    87%
+apps\tienda\checkout.py                                                276     12    96%
+apps\tienda\models.py                                                   44      2    95%
+apps\tienda\tasks.py                                                    34      5    85%
+apps\tienda\views.py                                                   109      2    98%
+apps\tienda\views_conciliacion.py                                       30      4    87%
+apps\tienda\views_pago.py                                              160     18    89%
+apps\tienda\webpay.py                                                   42      5    88%
+apps\ventas\aprobaciones.py                                             84     13    85%
+apps\ventas\avisos.py                                                   63     10    84%
+apps\ventas\cambios.py                                                  73     22    70%
+apps\ventas\cobranza.py                                                 68      5    93%
+apps\ventas\courier_api.py                                              63      8    87%
+apps\ventas\datos_personales.py                                         60      7    88%
+apps\ventas\despachos.py                                               113     16    86%
+apps\ventas\models.py                                                  205      9    96%
+apps\ventas\postventa.py                                               103     25    76%
+apps\ventas\services.py                                                159     12    92%
+apps\ventas\views.py                                                   157     20    87%
+apps\ventas\views_despachos.py                                          68      6    91%
+motores\capacidad.py                                                   153      5    97%
+motores\comparacion.py                                                 137      9    93%
+motores\corte.py                                                        85      4    95%
+motores\promesa.py                                                     140      7    95%
+motores\reorden.py                                                      50      1    98%
+----------------------------------------------------------------------------------------
+TOTAL                                                                13471    909    93%
+
+118 files skipped due to complete coverage.
+Coverage JSON written to file evidencia/hu82/cobertura.json
+Required test coverage of 80.0% reached. Total coverage: 93.25%
+=========================== short test summary info ===========================
+SKIPPED [1] tests\cuentas\test_bitacora_trigger.py:26: El trigger solo existe en PostgreSQL
+SKIPPED [1] tests\cuentas\test_bitacora_trigger.py:36: El trigger solo existe en PostgreSQL
+SKIPPED [1] tests\cuentas\test_bitacora_trigger.py:46: El trigger solo existe en PostgreSQL
+SKIPPED [1] tests\produccion\test_etiqueta_pdf.py:92: WeasyPrint no puede cargar sus bibliotecas gr�ficas (Pango) en este equipo.
+SKIPPED [3] tests\produccion\test_etiqueta_pdf.py:119: WeasyPrint no puede cargar sus bibliotecas gr�ficas (Pango) en este equipo.
+SKIPPED [1] tests\produccion\test_etiqueta_pdf.py:134: WeasyPrint no puede cargar sus bibliotecas gr�ficas (Pango) en este equipo.
+SKIPPED [1] tests\catalogo\test_gestion_precios_revision.py:210: Requiere bloqueo de filas real
+SKIPPED [1] tests\catalogo\test_gestion_precios_revision.py:223: Requiere bloqueo de filas real
+SKIPPED [1] tests\catalogo\test_listas_materiales.py:190: Requiere bloqueo de filas real
+SKIPPED [1] tests\catalogo\test_listas_materiales.py:511: Requiere bloqueo de filas real
+SKIPPED [2] tests\compras\test_disponibilidad_concurrencia.py:21: Requiere bloqueo de filas PostgreSQL
+SKIPPED [1] tests\cuentas\test_bitacora_trigger.py:50: El trigger solo existe en PostgreSQL
+SKIPPED [1] tests\inventario\test_movimientos.py:127: Requiere bloqueo de filas real
+SKIPPED [1] tests\inventario\test_reservas.py:206: Requiere bloqueo de filas real
+SKIPPED [1] tests\notificaciones\test_concurrencia.py:15: El bloqueo concurrente de la bandeja requiere PostgreSQL real
+SKIPPED [1] tests\portal\test_portal_revision.py:125: Requiere bloqueo de filas real
+SKIPPED [1] tests\produccion\test_merma_reserva.py:307: Requiere bloqueo de filas real
+SKIPPED [1] tests\produccion\test_ordenes.py:399: Requiere bloqueo de filas real
+SKIPPED [1] tests\produccion\test_ordenes.py:442: Requiere bloqueo de filas real
+SKIPPED [1] tests\produccion\test_revision_hallazgos.py:108: Requiere bloqueo de filas real
+SKIPPED [1] tests\produccion\test_revision_hallazgos.py:125: Requiere bloqueo de filas real
+SKIPPED [1] tests\tienda\test_robustez_pago.py:227: Requiere bloqueo de filas real
+SKIPPED [1] tests\tienda\test_topes_y_reserva.py:175: Requiere bloqueo de filas real
+SKIPPED [1] tests\ventas\test_registrar_pedido.py:131: Requiere bloqueo de filas real
+SKIPPED [1] tests\ventas\test_registrar_pedido.py:243: Requiere bloqueo de filas real
+SKIPPED [1] tests\ventas\test_registrar_pedido.py:312: Requiere bloqueo de filas real
+1212 passed, 29 skipped, 19 deselected in 107.85s (0:01:47)

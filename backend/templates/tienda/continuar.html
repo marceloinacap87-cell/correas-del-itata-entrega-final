@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block titulo %}Pago pendiente{% endblock %}
+{% block contenido %}
+  <section class="pago-tarjeta mt-6" aria-labelledby="titulo-pendiente">
+    <div class="pago-estado-icono pago-estado-info" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+    </div>
+    <h1 id="titulo-pendiente" class="mt-4 text-center text-2xl sm:text-3xl">Pago pendiente</h1>
+    <p class="mt-2 text-center text-tinta-suave">
+      Tu encargo <strong class="text-tinta">N.º {{ encargo.pago.pedido.numero }}</strong> está listo para completar el pago de
+      <strong class="text-tinta">${{ encargo.pago.monto|floatformat:"0g" }}</strong>.
+    </p>
+    {% if error %}
+      <p class="aviso mt-4 bg-alerta-fondo text-alerta" role="alert">{{ error }}</p>
+    {% endif %}
+    <form method="post" class="pago-acciones mt-6">
+      {% csrf_token %}
+      <button class="boton boton-primario pago-boton-ancho" type="submit">Continuar con el pago</button>
+      <a class="boton boton-secundario pago-boton-ancho" href="{% url 'tienda:inicio' %}">Volver al carro</a>
+    </form>
+  </section>
+{% endblock %}

@@ -1,0 +1,60 @@
+# Secretos y configuración local (.env.example sí se versiona)
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.python-version
+db.sqlite3
+db.sqlite3-journal
+
+# Caches de herramientas
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+/backend/.pytest-*/
+.hypothesis/
+
+# Cobertura
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+coverage/
+
+# Django: build de Vite, estáticos recopilados y archivos subidos
+backend/static/dist/
+backend/staticfiles/
+media/
+backend/media/
+
+# Node
+node_modules/
+frontend/dist/
+frontend/dev-dist/
+npm-debug.log*
+
+# Playwright
+test-results/
+playwright-report/
+playwright/.cache/
+blob-report/
+
+# Editores y sistema
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Base y archivos de la demostración local aislada
+/backend/datos_demo/
+/.despliegue/

@@ -1,0 +1,57 @@
+{% load l10n static %}<!doctype html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <title>Trazabilidad · Pedido N° {{ pedido.numero|unlocalize }}</title>
+  {% if vista_impresion %}<link rel="stylesheet" href="{% static 'flujo/trazabilidad.css' %}">{% endif %}
+</head>
+<body>
+  <h1>Trazabilidad del Pedido N° {{ pedido.numero|unlocalize }}</h1>
+  <p class="meta">
+    {{ nombre_sitio }} ({{ razon_social }}) · Cliente: {{ pedido.cliente.razon_social }}
+    · Estado: {{ pedido.get_estado_display }}
+    {% if puede_ver_importes and total_neto %} · Neto: {{ total_neto }}{% endif %}
+    · Generado el {{ generado_en|date:"d-m-Y H:i" }}
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th>Etapa</th>
+        <th>Estado</th>
+        <th>Sección</th>
+        <th>Responsable y rol activo</th>
+        <th>Fecha y hora</th>
+        <th>Detalle</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for hito in hitos %}
+        <tr>
+          <td><strong>{{ hito.etapa }}</strong></td>
+          <td>
+            {% if hito.estado == "completado" %}
+              <span class="ok">Completado</span>
+            {% elif hito.estado == "no_aplica" %}
+              <span class="neutro">No aplica</span>
+            {% else %}
+              <span class="pendiente">Pendiente</span>
+            {% endif %}
+          </td>
+          <td>{{ hito.seccion }}</td>
+          <td>
+            {% if hito.responsable %}
+              {{ hito.responsable }}
+              {% if hito.rol_activo %}<span class="rol">{{ hito.rol_activo }}</span>{% endif %}
+            {% else %}
+              —
+            {% endif %}
+          </td>
+          <td>{% if hito.ocurrido_en %}{{ hito.ocurrido_en|date:"d-m-Y H:i" }}{% else %}—{% endif %}</td>
+          <td>{{ hito.detalle }}{% if hito.referencia %} ({{ hito.referencia }}){% endif %}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="pie">Evidencia generada desde la bitácora inmutable y los registros operativos vigentes.</p>
+</body>
+</html>

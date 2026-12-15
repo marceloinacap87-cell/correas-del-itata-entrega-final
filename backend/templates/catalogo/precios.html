@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+{% load l10n humanize %}
+
+{% block titulo %}Precios{% endblock %}
+
+{% block contenido %}
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <h1 class="text-3xl sm:text-4xl">Precios</h1>
+      <p class="mt-2 max-w-prose text-tinta-suave">
+        Cada pedido toma el precio vigente del día en que se registra y lo conserva aunque el precio cambie después.
+      </p>
+    </div>
+    {% if puede_gestionar %}
+      <a href="{% url 'catalogo:nuevo' %}" class="boton boton-primario">Registrar precio nuevo</a>
+    {% endif %}
+  </div>
+
+  <section aria-labelledby="vigentes-titulo" class="mt-8">
+    <h2 id="vigentes-titulo" class="text-2xl">Vigentes hoy</h2>
+    <p class="mt-1 max-w-prose text-sm text-tinta-suave">
+      Precios generales de cada canal. Si un canal no tiene precio vigente, sus pedidos necesitan un precio escrito a mano.
+    </p>
+
+    {% if filas %}
+      <div class="panel mt-3">
+        <table class="tabla tabla-precios tabla-apilable">
+          <caption class="sr-only">Precios vigentes hoy por producto y canal, con los precios programados y los especiales de clientes</caption>
+          <thead>
+            <tr>
+              <th scope="col">Producto</th>
+              <th scope="col" class="cifra">Empresa, neto</th>
+              <th scope="col" class="cifra">Persona, neto</th>
+              <th scope="col" class="cifra">Persona, con IVA</th>
+            </tr>
+          </thead>
+          {% for fila in filas %}
+            <tbody class="grupo-precio">
+              <tr>
+                <th scope="row">
+                  <span class="font-semibold">{{ fila.producto.nombre }}</span>
+                  <span class="block text-sm text-tinta-suave">{{ fila.producto.codigo }}</span>
+                </th>
+                <td class="cifra" data-etiqueta="Empresa, neto">
+                  {% if fila.empresa %}
+                    <span class="monto">${{ fila.empresa.precio_neto|floatformat:"0g" }}</span>
+                    <span class="block text-sm text-tinta-suave">desde {{ fila.empresa.vigente_desde|date:"d-m-Y" }}</span>
+                  {% elif fila.empresa_por_defecto is not None %}
+                    <span class="monto">${{ fila.empresa_por_defecto|floatformat:"0g" }}</span>
+                    <span class="block text-sm text-tinta-suave">10 % bajo el neto minorista</span>
+                  {% else %}
+                    <span class="estado estado-alerta">Sin precio vigente</span>
+                  {% endif %}
+                </td>
+                <td class="cifra" data-etiqueta="Persona, neto">
+                  {% if fila.consumidor %}
+                    <span class="monto">${{ fila.consumidor.precio_neto|floatformat:"0g" }}</span>
+                    <span class="block text-sm text-tinta-suave">desde {{ fila.consumidor.vigente_desde|date:"d-m-Y" }}</span>
+                  {% else %}
+                    <span class="estado estado-alerta">Sin precio vigente</span>
+                  {% endif %}
+                </td>
+                <td class="cifra" data-etiqueta="Persona, con IVA">
+                  {% if fila.consumidor_con_iva is not None %}
+                    <span class="monto">${{ fila.consumidor_con_iva|floatformat:"0g" }}</span>
+                    <span class="block text-sm text-tinta-suave">precio en tienda</span>
+                  {% else %}
+                    <span class="text-tinta-suave">Sin precio</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% if fila.proximos or fila.especiales %}
+                <tr class="fila-detalle">
+                  <td colspan="4">
+                    <div class="grid gap-2 sm:grid-cols-2 sm:gap-6">
+                      {% if fila.proximos %}
+                        <div>
+                          <p class="font-semibold text-info">Programados</p>
+                          <ul class="lista-detalle">
+                            {% for proximo in fila.proximos %}
+                              <li>
+                                {{ proximo.get_canal_display }}{% if proximo.cliente %}, {{ proximo.cliente }}{% endif %}:
+                                <span class="font-semibold text-tinta">${{ proximo.precio_neto|floatformat:"0g" }}</span> neto
+                                desde {{ proximo.vigente_desde|date:"d-m-Y" }}
+                              </li>
+                            {% endfor %}
+                          </ul>
+                        </div>
+                      {% endif %}
+                      {% if fila.especiales %}
+                        <div>
+                          <p class="font-semibold text-tinta">Especiales de clientes</p>
+                          <ul class="lista-detalle">
+                            {% for especial in fila.especiales %}
+                              <li>{{ especial.cliente }}: <span class="font-semibold text-tinta">${{ especial.precio_neto|floatformat:"0g" }}</span> neto</li>
+                            {% endfor %}
+                          </ul>
+                        </div>
+                      {% endif %}
+                    </div>
+                  </td>
+                </tr>
+              {% endif %}
+            </tbody>
+          {% endfor %}
+        </table>
+      </div>
+    {% else %}
+      <div class="panel mt-3 px-5 py-8">
+        <h3 class="text-xl">No hay productos activos</h3>
+        <p class="mt-2 text-tinta-suave">Cuando haya productos activos en el catálogo, sus precios aparecerán aquí.</p>
+      </div>
+    {% endif %}
+  </section>
+
+  <section id="historial" aria-labelledby="historial-titulo" class="mt-10" tabindex="-1">
+    <h2 id="historial-titulo" class="text-2xl">Historial de precios</h2>
+    <p class="mt-1 max-w-prose text-sm text-tinta-suave">
+      Todos los precios registrados, incluidos los anulados. Solo se anula un precio que aún no se aplica a ningún pedido.
+    </p>
+
+    <form method="get" action="{% url 'catalogo:precios' %}#historial" role="search" aria-label="Filtrar historial de precios" class="formulario panel mt-3 grid gap-4 p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+      <div>
+        <label for="{{ filtros.producto.id_for_label }}" class="mb-1 block">Producto</label>
+        {{ filtros.producto }}
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <button type="submit" class="boton boton-primario">Filtrar</button>
+        {% if filtros.producto.value %}
+          <a href="{% url 'catalogo:precios' %}#historial" class="inline-flex min-h-11 items-center">Quitar filtro</a>
+        {% endif %}
+      </div>
+    </form>
+
+    {% if historial %}
+      <p class="mt-4 text-sm text-tinta-suave">{{ page_obj.paginator.count|intcomma }} precio{{ page_obj.paginator.count|pluralize }} registrado{{ page_obj.paginator.count|pluralize }}{% if filtros.producto.value %} para este producto{% endif %}</p>
+
+      <div class="panel mt-2">
+        <table class="tabla tabla-apilable">
+          <caption class="sr-only">Historial de precios, con quién y cuándo registró cada uno</caption>
+          <thead>
+            <tr>
+              <th scope="col">Precio</th>
+              <th scope="col" class="cifra">Neto</th>
+              <th scope="col">Desde</th>
+              <th scope="col">Motivo</th>
+              <th scope="col">Registrado</th>
+              {% if puede_gestionar %}<th scope="col"><span class="sr-only">Acciones</span></th>{% endif %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for precio in historial %}
+              <tr{% if precio.anulado %} class="fila-anulada"{% endif %}>
+                <td>
+                  <span class="font-semibold">{{ precio.producto.codigo }}</span>
+                  <span class="block text-sm">{{ precio.get_canal_display }}, {% if precio.cliente %}{{ precio.cliente }}{% else %}General{% endif %}</span>
+                  {% if precio.anulado %}<span class="estado estado-peligro mt-1">Anulado</span>{% endif %}
+                </td>
+                <td class="cifra" data-etiqueta="Neto">
+                  <span class="font-semibold{% if precio.anulado %} monto-anulado{% endif %}">${{ precio.precio_neto|floatformat:"0g" }}</span>
+                </td>
+                <td data-etiqueta="Desde"><span class="whitespace-nowrap">{{ precio.vigente_desde|date:"d-m-Y" }}</span></td>
+                <td data-etiqueta="Motivo">
+                  {{ precio.motivo|default:"Sin motivo registrado" }}
+                  {% if precio.anulado and precio.motivo_anulacion %}
+                    <span class="mt-1 block text-sm text-peligro">Motivo de la anulación: {{ precio.motivo_anulacion }}</span>
+                  {% endif %}
+                </td>
+                <td data-etiqueta="Registrado">
+                  {% if precio.creado_por %}{{ precio.creado_por.nombre }}{% else %}Carga inicial{% endif %}
+                  <span class="block text-sm text-tinta-suave">{{ precio.creado_en|date:"d-m-Y H:i" }}</span>
+                </td>
+                {% if puede_gestionar %}
+                  <td>
+                    {% if precio.puede_anularse %}
+                      <a href="{% url 'catalogo:anular' precio.pk %}" class="inline-flex min-h-11 items-center">Anular<span class="sr-only"> el precio de {{ precio.producto.codigo }} desde {{ precio.vigente_desde|date:"d-m-Y" }}</span></a>
+                    {% endif %}
+                  </td>
+                {% endif %}
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {% include "sitio/parciales/_paginacion.html" with pagina=page_obj etiqueta="Páginas del historial" botones=True ancla="historial" %}
+    {% else %}
+      <div class="panel mt-4 px-5 py-8">
+        {% if filtros.producto.value %}
+          <h3 class="text-xl">Este producto aún no tiene precios registrados</h3>
+          <p class="mt-4"><a href="{% url 'catalogo:precios' %}#historial" class="boton boton-secundario">Quitar filtro</a></p>
+        {% else %}
+          <h3 class="text-xl">Aún no hay precios registrados</h3>
+          <p class="mt-2 text-tinta-suave">Cada precio que se registre quedará aquí, con su fecha, su motivo y quién lo registró.</p>
+        {% endif %}
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

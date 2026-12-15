@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block titulo %}Usuarios{% endblock %}
+
+{% block contenido %}
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <h1 class="text-3xl sm:text-4xl">Usuarios</h1>
+      <p class="mt-2 max-w-prose text-tinta-suave">
+        Quién entra al sistema y qué puede hacer. Cada cambio queda en la bitácora con tu nombre y el motivo. Operarios y clientes nunca ven costos ni márgenes.
+      </p>
+    </div>
+    <a href="{% url 'usuarios:nuevo' %}" class="boton boton-primario">Crear usuario</a>
+  </div>
+
+  <form method="get" action="{% url 'usuarios:lista' %}" role="search" aria-label="Filtrar usuarios" class="formulario panel mt-6 grid grid-cols-2 gap-4 p-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
+    <div>
+      <label for="{{ filtros.rol.id_for_label }}" class="mb-1 block">Rol</label>
+      {{ filtros.rol }}
+    </div>
+    <div>
+      <label for="{{ filtros.estado.id_for_label }}" class="mb-1 block">Acceso</label>
+      {{ filtros.estado }}
+    </div>
+    <div class="col-span-2 flex flex-wrap items-center gap-3 sm:col-span-1">
+      <button type="submit" class="boton boton-primario">Filtrar</button>
+      {% if filtros.rol.value or filtros.estado.value %}
+        <a href="{% url 'usuarios:lista' %}" class="inline-flex min-h-11 items-center">Quitar filtros</a>
+      {% endif %}
+    </div>
+  </form>
+
+  {% if usuarios %}
+    <p class="mt-6 text-sm text-tinta-suave">{{ usuarios|length }} usuario{{ usuarios|length|pluralize }}{% if filtros.rol.value or filtros.estado.value %} con estos filtros{% endif %}</p>
+
+    <div class="panel mt-2">
+      {# Los role explícitos devuelven la semántica de tabla cuando, en el teléfono, .tabla-apilable la muestra con display block (ver la bandeja de pedidos). #}
+      <table class="tabla tabla-apilable tabla-usuarios" role="table">
+        <caption class="sr-only">Usuarios del sistema, con su rol, su acceso y su último ingreso</caption>
+        <thead role="rowgroup">
+          <tr role="row">
+            <th scope="col" role="columnheader">Nombre y correo</th>
+            <th scope="col" role="columnheader">Rol</th>
+            <th scope="col" role="columnheader">Cliente</th>
+            <th scope="col" role="columnheader">Acceso</th>
+            <th scope="col" role="columnheader">Último ingreso</th>
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          {% for usuario in usuarios %}
+            <tr role="row">
+              <td role="cell">
+                {# Único enlace de la fila: su ::after cubre la fila completa (.tabla-usuarios en estilos.css) #}
+                <a href="{% url 'usuarios:detalle' usuario.pk %}" class="enlace-fila">{{ usuario.nombre|default:usuario.correo }}</a>
+                <span class="correo block text-sm text-tinta-suave">{{ usuario.correo }}</span>
+              </td>
+              <td role="cell" data-etiqueta="Rol">{{ usuario.get_rol_display }}</td>
+              <td role="cell" data-etiqueta="Cliente">
+                {% if usuario.cliente %}{{ usuario.cliente }}{% else %}<span class="text-tinta-suave">Sin cliente</span>{% endif %}
+              </td>
+              <td role="cell" data-etiqueta="Acceso">
+                <span class="insignias">
+                  {% if usuario.is_active %}
+                    <span class="estado estado-ok">Activo</span>
+                  {% else %}
+                    <span class="estado estado-peligro">Desactivado</span>
+                  {% endif %}
+                  {# El segundo factor se exige si algún rol vigente lo requiere #}
+                  {% if usuario.requiere_segundo_factor %}
+                    {% if segundo_factor_correo %}
+                      <span class="estado estado-ok">Código por correo</span>
+                    {% elif not usuario.tiene_segundo_factor %}
+                      <span class="estado estado-alerta">Sin segundo factor</span>
+                    {% endif %}
+                  {% endif %}
+                </span>
+              </td>
+              <td role="cell" data-etiqueta="Último ingreso">
+                {% if usuario.last_login %}
+                  <span class="whitespace-nowrap">{{ usuario.last_login|date:"d-m-Y H:i" }}</span>
+                {% else %}
+                  <span class="text-tinta-suave">Nunca</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="panel mt-6 px-5 py-8">
+      {% if filtros.rol.value or filtros.estado.value %}
+        <h2 class="text-xl">No hay usuarios con estos filtros</h2>
+        <p class="mt-2 text-tinta-suave">Elige otro rol o muestra todos los accesos.</p>
+        <p class="mt-4"><a href="{% url 'usuarios:lista' %}" class="boton boton-secundario">Quitar filtros</a></p>
+      {% else %}
+        <h2 class="text-xl">Aún no hay usuarios registrados</h2>
+        <p class="mt-2 text-tinta-suave">Crea el primero y elige su rol: así ve solo lo que le corresponde.</p>
+        <p class="mt-4"><a href="{% url 'usuarios:nuevo' %}" class="boton boton-primario">Crear usuario</a></p>
+      {% endif %}
+    </div>
+  {% endif %}
+{% endblock %}

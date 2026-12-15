@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block titulo %}Configurar notificaciones{% endblock %}
+{% block contenido %}
+<p><a href="{% url 'notificaciones:centro' %}">← Centro de notificaciones</a></p>
+<h1 class="mt-2 text-3xl sm:text-4xl">Configurar notificaciones</h1>
+<p class="mt-2 text-tinta-suave">La bandeja utiliza eventos internos. Estos parámetros no activan correo ni otros canales externos.</p>
+<form method="post" class="panel formulario centro-configuracion mt-4 p-4 sm:p-5">{% csrf_token %}{{ formulario.as_p }}<button type="submit" class="boton boton-primario mt-3">Guardar configuración</button></form>
+<p class="centro-ayuda mt-4">La conservación registra el acuerdo operativo; no elimina registros ni modifica la bitácora. La prioridad de un faltante confirmado es urgente. Sin umbral de merma configurado, los defectos requieren revisión sin clasificarse automáticamente como críticos.</p>
+{% endblock %}

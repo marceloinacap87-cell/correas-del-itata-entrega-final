@@ -1,0 +1,126 @@
+.pronostico-dashboard {
+  --plan-tinta: #183337;
+  --plan-suave: #50676a;
+  --plan-borde: #d2dfdc;
+  --plan-fondo: #f0f5f3;
+  --plan-verde: #116b63;
+  --plan-alerta: #96451f;
+  max-width: 76rem;
+  margin-inline: auto;
+  padding: clamp(.75rem, 2vw, 1.75rem);
+  background: var(--plan-fondo);
+  color: var(--plan-tinta);
+  font-family: system-ui, sans-serif;
+}
+
+.pronostico-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: clamp(1.1rem, 3vw, 2rem);
+  border-radius: 16px 16px 5px 5px;
+  background: var(--plan-tinta);
+  color: #fff;
+}
+
+.pronostico-cabecera h1 {
+  margin: 0;
+  color: inherit;
+  font: 700 clamp(1.55rem, 3vw, 2.55rem)/1.12 system-ui, sans-serif;
+  letter-spacing: -.035em;
+}
+
+.pronostico-cabecera p { margin: .5rem 0 0; color: #d6ebe6; overflow-wrap: anywhere; }
+.pronostico-accion {
+  display: inline-block;
+  padding: .65rem .95rem;
+  border-radius: 7px;
+  background: #e0f3ed;
+  color: #183337;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.pronostico-kpis, .pronostico-operacion { display: grid; gap: .9rem; margin-top: .9rem; }
+.pronostico-kpis { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+.pronostico-operacion { grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); }
+
+.pronostico-kpi, .pronostico-panel, .pronostico-plegable {
+  background: #fff;
+  border: 1px solid var(--plan-borde);
+  border-radius: 9px;
+  min-width: 0;
+}
+
+.pronostico-kpi {
+  display: grid;
+  align-content: start;
+  gap: .25rem;
+  padding: 1rem 1.2rem;
+  color: inherit;
+  text-decoration: none;
+  border-top: 3px solid var(--plan-verde);
+}
+
+.pronostico-kpi:hover { background: #f8fffc; }
+.pronostico-kpi > span { font-weight: 650; }
+.pronostico-kpi > strong { font-size: clamp(1.8rem, 4vw, 2.55rem); line-height: 1.2; font-variant-numeric: tabular-nums; }
+.pronostico-kpi small { color: var(--plan-suave); font-size: .88rem; }
+.pronostico-alerta { color: var(--plan-alerta); }
+
+.pronostico-panel { padding: 1rem clamp(.8rem, 2vw, 1.35rem); }
+.pronostico-kpis + .pronostico-panel { margin-top: .9rem; }
+.pronostico-panel h2 {
+  margin: 0 0 .75rem;
+  color: inherit;
+  font: 700 1.2rem/1.2 system-ui, sans-serif;
+}
+.pronostico-panel .analisis-lienzo { height: clamp(13rem, 27vw, 17.5rem); }
+#demanda .analisis-lienzo { height: clamp(15rem, 31vw, 22rem); }
+
+.pronostico-meses {
+  display: flex;
+  gap: .4rem;
+  flex-wrap: wrap;
+  padding: 0;
+  list-style: none;
+}
+
+.pronostico-meses li {
+  background: #fff0e6;
+  color: #803a1c;
+  border-radius: 5px;
+  padding: .25rem .55rem;
+  font-size: .85rem;
+  font-weight: 650;
+}
+
+.pronostico-plegable { margin-top: .85rem; padding: .75rem 1rem; }
+.pronostico-plegable > summary, .pronostico-detalle > summary { cursor: pointer; font-weight: 650; }
+.pronostico-detalle { margin-top: .85rem; border-top: 1px solid var(--plan-borde); padding-top: .65rem; }
+.pronostico-detalle > summary { color: var(--plan-verde); font-size: .9rem; }
+.pronostico-plegable[open] > summary { margin-bottom: .75rem; }
+.pronostico-dashboard :is(a, summary, select):focus-visible { outline: 2px solid #147c73; outline-offset: 4px; }
+
+@media (max-width: 40rem) {
+  .pronostico-kpis { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: .55rem; }
+  .pronostico-kpi { padding: .75rem; }
+}
+
+.pronostico-insumos {
+  list-style: none;
+  margin: 0 0 .85rem;
+  padding: 0;
+}
+.pronostico-insumos li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .25rem 1rem;
+  padding: .4rem 0;
+  border-bottom: 1px solid var(--plan-borde);
+  font-size: .9rem;
+}
+.pronostico-insumos span { color: var(--plan-alerta); }

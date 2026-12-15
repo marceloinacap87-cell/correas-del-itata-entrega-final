@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block titulo %}Planificación del taller{% endblock %}
+
+{% block contenido %}
+  <nav class="mb-4 flex flex-wrap gap-2" aria-label="Seguimiento del taller">
+    <a class="boton boton-secundario" href="{% url 'planificacion:gantt' %}">Carga y Gantt</a>
+    <a class="boton boton-secundario" href="{% url 'planificacion:recalibracion' %}">Recalibrar tiempos</a>
+  </nav>
+  <h1 class="text-3xl sm:text-4xl">Planificación del taller</h1>
+  <p class="mt-2 max-w-prose text-tinta-suave">Configura los datos que usa el taller al volver a evaluar un pedido.</p>
+
+  <section class="mt-8" aria-labelledby="estaciones-titulo">
+    <h2 id="estaciones-titulo" class="text-2xl">Estaciones</h2>
+    <div class="panel mt-3 overflow-x-auto">
+      <table class="tabla">
+        <thead><tr><th scope="col">Estación</th><th scope="col">Responsable</th><th scope="col">Estado</th><th scope="col">Acción</th></tr></thead>
+        <tbody>
+          {% for estacion in estaciones %}
+            <tr>
+              <th scope="row">{{ estacion }}</th>
+              <td>{% if estacion.responsable %}{{ estacion.responsable.nombre|default:estacion.responsable.correo }}{% else %}Sin asignar{% endif %}</td>
+              <td>{% if estacion.activa %}Activa{% else %}Inactiva{% endif %}</td>
+              <td><a href="{% url 'planificacion:estacion' estacion.pk %}#editar-estacion">Editar <span class="sr-only">{{ estacion.nombre }}</span></a></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4">Aún no hay estaciones.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <form id="editar-estacion" method="post" class="formulario panel mt-4 max-w-xl space-y-3 p-4">
+      {% csrf_token %}
+      <input type="hidden" name="accion" value="estacion">
+      <h3 class="text-xl">{% if estacion_editada %}Editar {{ estacion_editada.nombre }}{% else %}Agregar estación{% endif %}</h3>
+      {{ estacion_form.as_div }}
+      <button class="boton boton-primario" type="submit">Guardar estación</button>
+      {% if estacion_editada %}<a href="{% url 'planificacion:configurar' %}#editar-estacion">Cancelar edición</a>{% endif %}
+    </form>
+  </section>
+
+  <section class="mt-8" aria-labelledby="tiempos-titulo">
+    <h2 id="tiempos-titulo" class="text-2xl">Tiempos estándar</h2>
+    <p class="mt-2 max-w-prose text-tinta-suave">Selecciona estación, producto y fecha. Si ya existe un tiempo para esa fecha, se actualiza y queda registro en la bitácora.</p>
+    <form method="post" class="formulario panel mt-3 max-w-xl space-y-3 p-4">
+      {% csrf_token %}
+      <input type="hidden" name="accion" value="tiempo">
+      {{ tiempo_form.as_div }}
+      <button class="boton boton-primario" type="submit">Guardar tiempo estándar</button>
+    </form>
+    <div class="panel mt-3 overflow-x-auto">
+      <table class="tabla">
+        <caption class="sr-only">Hasta 60 registros recientes de tiempos estándar</caption>
+        <thead><tr><th scope="col">Estación</th><th scope="col">Producto</th><th scope="col">Vigente desde</th><th scope="col">Min/100</th><th scope="col">Preparación</th></tr></thead>
+        <tbody>
+          {% for tiempo in tiempos %}
+            <tr>
+              <th scope="row">{{ tiempo.estacion.nombre }}</th><td>{{ tiempo.producto.codigo }}</td>
+              <td>{{ tiempo.vigente_desde|date:"d-m-Y" }}{% if tiempo.vigente_desde > hoy %} · Programado{% endif %}</td>
+              <td>{{ tiempo.minutos_100u }}</td><td>{{ tiempo.preparacion_min }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5">Aún no hay tiempos estándar.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="mt-8" aria-labelledby="calendario-titulo">
+    <h2 id="calendario-titulo" class="text-2xl">Calendario del taller</h2>
+    <p class="mt-2 max-w-prose text-tinta-suave">Los feriados de Chile se descuentan automáticamente. Si varias estaciones comparten responsable, se usa la jornada más corta configurada para esa persona.</p>
+    <form method="post" class="formulario panel mt-3 max-w-xl space-y-3 p-4">
+      {% csrf_token %}
+      <input type="hidden" name="accion" value="calendario">
+      {{ calendario_form.as_div }}
+      <button class="boton boton-primario" type="submit">Guardar excepción</button>
+    </form>
+    <ul class="mt-4 space-y-2" aria-label="Próximas excepciones">
+      {% for excepcion in excepciones %}
+        <li class="panel flex flex-wrap items-center justify-between gap-3 p-4">
+          <div>
+            <p class="font-semibold">{{ excepcion.fecha|date:"d-m-Y" }} · {{ excepcion.estacion.nombre|default:"Todo el taller" }}</p>
+            <p>{{ excepcion.minutos_disponibles }} min · {{ excepcion.motivo }}</p>
+          </div>
+          <form method="post" action="{% url 'planificacion:quitar_excepcion' excepcion.pk %}">
+            {% csrf_token %}
+            <button class="boton boton-secundario" type="submit">Quitar excepción <span class="sr-only">{{ excepcion.fecha|date:"d-m-Y" }} de {{ excepcion.estacion.nombre|default:"todo el taller" }}</span></button>
+          </form>
+        </li>
+      {% empty %}
+        <li class="text-tinta-suave">Aún no hay excepciones programadas.</li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endblock %}

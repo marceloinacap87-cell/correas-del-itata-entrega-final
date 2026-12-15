@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block titulo %}Colores de cuero{% endblock %}
+
+{% block contenido %}
+  <nav class="mb-4" aria-label="Volver"><a href="{% url 'catalogo_web:lista' %}">Volver al catálogo web</a></nav>
+  <h1 class="text-3xl sm:text-4xl">Colores de cuero</h1>
+  <p class="mt-2 max-w-prose text-tinta-suave">Un color nuevo queda disponible para crear variantes. Los colores no se borran: si dejas de ofrecer uno, desmárcalo y las variantes que ya lo usan lo conservan.</p>
+
+  <div class="panel mt-6 overflow-x-auto">
+    <table class="tabla">
+      <caption class="sr-only">Colores de cuero</caption>
+      <thead><tr><th scope="col" class="cifra">Orden</th><th scope="col">Nombre</th><th scope="col">Código</th><th scope="col">Variantes</th><th scope="col">Estado</th><th scope="col">Acción</th></tr></thead>
+      <tbody>
+        {% for color, usos in colores %}
+          <tr>
+            <td class="cifra">{{ color.orden }}</td>
+            <th scope="row">{{ color.nombre }}</th>
+            <td>{{ color.codigo }}</td>
+            <td>{{ usos }}</td>
+            <td>{% if color.activo %}Disponible{% else %}No disponible para variantes nuevas{% endif %}</td>
+            <td><a href="{% url 'catalogo_web:color' color.pk %}#editar-color">Editar <span class="sr-only">{{ color.nombre }}</span></a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <form id="editar-color" method="post" class="formulario panel mt-6 max-w-xl space-y-3 p-4">
+    {% csrf_token %}
+    <h2 class="text-xl">{% if editado %}Editar {{ editado.nombre }}{% else %}Agregar color{% endif %}</h2>
+    {% if formulario.non_field_errors %}<div class="aviso bg-peligro-fondo text-peligro" role="alert">{{ formulario.non_field_errors }}</div>{% endif %}
+    {{ formulario.as_div }}
+    <p class="text-sm text-tinta-suave">Recuerda registrar también el cuero de ese color como material, para armar sus listas de materiales.</p>
+    <button type="submit" class="boton boton-primario">Guardar color</button>
+    {% if editado %}<a href="{% url 'catalogo_web:colores' %}">Cancelar edición</a>{% endif %}
+  </form>
+{% endblock %}

@@ -1,0 +1,33 @@
+{
+  "version": "historico-demo-v1",
+  "inicio": "2024-11-01",
+  "fin": "2026-10-31",
+  "porcentaje_consumidor": 15,
+  "maximo_empresa": 150,
+  "maximo_consumidor": 4,
+  "factores_precio": {"2024": "0.90", "2025": "0.95", "2026": "1.00"},
+  "campanas": {
+    "1": [["Turismo y temporada de campo", 15]],
+    "2": [["San Valentín", 14]],
+    "3": [["Retorno laboral y temporada ecuestre", 15]],
+    "4": [["Reposición de vestuario de trabajo", 15]],
+    "5": [["Día de la Madre", 10]],
+    "6": [["Día del Padre", 20]],
+    "7": [["Reposición de invierno", 15]],
+    "8": [["Preparación de Fiestas Patrias", 25]],
+    "9": [["Fiestas Patrias", 18]],
+    "10": [["CyberMonday", 6]],
+    "11": [["Black Friday", 28]],
+    "12": [["Navidad", 25]]
+  },
+  "fechas_por_ano": {
+    "2024-11": [["Black Friday", 29]],
+    "2025-05": [["Día de la Madre", 11]],
+    "2025-06": [["CyberDay", 2], ["Día del Padre", 15]],
+    "2025-10": [["CyberMonday", 6]],
+    "2025-11": [["Black Friday", 28]],
+    "2026-05": [["Día de la Madre", 10]],
+    "2026-06": [["CyberDay", 1], ["Día del Padre", 21]],
+    "2026-10": [["CyberMonday", 5]]
+  }
+}

@@ -1,0 +1,77 @@
+{% extends "flujo/_doc_base.html" %}
+{% load l10n %}
+
+{% block url_pdf %}{% url 'flujo:doc_ficha_trabajo' pedido.numero %}{% endblock %}
+
+{% block documento %}
+    <header class="doc-encabezado">
+      <div>
+        <p class="doc-marca">{{ nombre_sitio }}</p>
+        <p class="doc-submarca">{{ razon_social }} · {{ dominio_sitio }}</p>
+      </div>
+      <div>
+        <strong>Ficha de trabajo</strong><br>
+        Pedido N° {{ pedido.numero|unlocalize }}
+      </div>
+    </header>
+
+    <div class="doc-aviso-interno">{{ leyenda_no_tributaria }}</div>
+
+    <section class="doc-grid">
+      <div class="doc-campo"><strong>Cliente</strong>{{ cliente_nombre }}</div>
+      <div class="doc-campo"><strong>Fecha comprometida</strong>{% if pedido.fecha_comprometida %}{{ pedido.fecha_comprometida|date:"d-m-Y" }}{% else %}Sin definir{% endif %}</div>
+      <div class="doc-campo"><strong>Estado</strong>{{ pedido.get_estado_display }}</div>
+      <div class="doc-campo"><strong>Total unidades</strong>{{ total_correas }} correas</div>
+      {% if orden %}
+        <div class="doc-campo"><strong>Orden de trabajo</strong>OT N° {{ orden.numero|unlocalize }} ({{ orden.get_estado_display }})</div>
+      {% endif %}
+      {% if pedido.limitante %}
+        <div class="doc-campo"><strong>Observación operativa</strong>{{ pedido.limitante }}</div>
+      {% endif %}
+    </section>
+
+    <h2>Productos, variantes y cantidades</h2>
+    <table class="doc-tabla">
+      <thead>
+        <tr>
+          <th>Producto / Variante</th>
+          <th class="doc-num">Cantidad</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for linea in lineas %}
+          <tr>
+            <td>{{ linea.variante }}</td>
+            <td class="doc-num">{{ linea.cantidad }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    {% if fases %}
+      <h2>Fases de producción disponibles</h2>
+      <table class="doc-tabla">
+        <thead>
+          <tr>
+            <th>Orden</th>
+            <th>Estación / Fase</th>
+            <th class="doc-num">Terminadas</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for fase in fases %}
+            <tr>
+              <td>{{ fase.orden }}</td>
+              <td>{{ fase.nombre }}</td>
+              <td class="doc-num">{{ fase.terminadas }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% endif %}
+
+    {% if plan_corte %}
+      <h2>Instrucciones de corte</h2>
+      <p>Pieles estimadas: {{ plan_corte.pieles_estimadas }} · Retazo estimado: {{ plan_corte.retazo_pct }} %</p>
+    {% endif %}
+{% endblock %}

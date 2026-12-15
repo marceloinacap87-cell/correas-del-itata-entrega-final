@@ -1,0 +1,13 @@
+# Tareas I17
+
+Orden de ejecución. HU-112 → HU-113 → HU-114. Cerrado localmente (verificado en SQLite, PostgreSQL 17, WeasyPrint Docker Linux y E2E Edge; publicado en la demo HTTPS el 21-11-2026).
+
+- [x] **T17.1 / HU-112** Definir y probar el permiso y alcance de consulta por perfil y por pedido, separado de `ventas.consultar_pedidos_internos`. Cubrir Operario (trabajos de sus estaciones con cliente, productos y cantidades, sin valores ni envío), Administración sin datos sensibles, portal cliente propio y actualización de `tests/cuentas/matriz_roles.py`. CA-112.4.
+- [x] **T17.2 / HU-112** Implementar listado paginado sin N+1 (reutilizando `_etapas_en_lote()`), filtros inclusivos por las 4 fechas con `Exists` y enlaces a la ficha desde las vistas internas. Verificar límites, resultados sin duplicar y navegación. CA-112.1 y 112.2.
+- [x] **T17.3 / HU-112** Unificar la ficha y enlazar acciones y trazabilidad. Probar edición válida, transición válida, rechazo por rol o estado y registro del rol activo. CA-112.3 y 112.4.
+- [x] **T17.4 / HU-113** Implementar contextos y permisos de ficha de trabajo (sin importes), boleta operativa por pedido (importes según `ventas.ver_importes` y rótulo sin validez tributaria) y datos de envío por despacho (desde cuenta cliente/mayorista o retiro + despacho, restringido a Dueño, Comercial y Bodega). Probar entregas parciales y acceso directo. CA-113.1 a 113.4.
+- [x] **T17.5 / HU-113** Añadir vista previa, impresión y PDF reutilizando `generar_pdf`, con fallback controlado si falta Pango en Windows y prueba de bytes PDF en Linux/Docker. Comprobar contenido, paginación impresa, ausencia de datos restringidos y que la boleta operativa no llama al emisor DTE. CA-113.4.
+- [x] **T17.6 / HU-114** Agregar consulta inclusiva `Desde/Hasta` por entrega confirmada (conservando modo mensual HU-92) y vista previa por cliente que detecte cruces de mes y presente grupos separados por mes calendario conforme al SII. CA-114.1, 114.2 y 114.4.
+- [x] **T17.7 / HU-114** Implementar emisión agrupada por mes compatible con HU-92, `DocumentoTributario.periodo`, IVA, vínculos desde cada pedido, resumen mensual, BI y portal mayorista. Probar idempotencia, cliente ajeno y concurrencia en PostgreSQL. CA-114.3 y 114.4.
+- [x] **T17.8 / HU-114** Definir y registrar el alcance de rectificación después de emitir, incluyendo el impacto técnico en `dte_despacho_o_periodo_valido` y `DocumentoDespacho` para una historia posterior (`rectificacion_alcance.md`). CA-114.5.
+- [x] **T17.9 / Cierre** Ejecutar regresión, `ruff`, `mypy`, `bandit` y cobertura (`CLAUDE.md`), y registrar evidencia y pendientes explícitos (PostgreSQL concurrencia, PDF real en Linux/Docker y E2E en navegador) en la bitácora.

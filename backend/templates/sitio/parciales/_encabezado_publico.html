@@ -1,0 +1,57 @@
+{# Encabezado del sitio público, la tienda, el ingreso y Mi cuenta (visitantes y clientes). #}
+{% with actual=request.resolver_match.view_name %}
+<header class="encabezado" data-encabezado>
+  <div class="encabezado-interior">
+    <a href="{% url 'inicio' %}" class="logo">{% include "sitio/parciales/_logo.html" %}<span>{{ nombre_sitio }}</span></a>
+    {% if request.resolver_match.url_name != 'ingreso_trabajadores' and carrito_url %}
+      <a
+        href="{{ carrito_url }}"
+        class="enlace-carrito"
+        aria-label="Carrito de compras{% if carrito_cantidad %} ({{ carrito_cantidad }} {% if carrito_cantidad == 1 %}producto{% else %}productos{% endif %}){% else %} (vacío){% endif %}"
+        title="Ver carrito"
+        {% if actual == 'tienda:inicio' or actual == 'tienda:checkout' or actual == 'portal:solicitar' %}aria-current="page"{% endif %}
+        data-carrito-enlace
+      >
+        {% include "sitio/iconos/carrito.svg" %}
+        {% if carrito_cantidad %}
+          <span class="carrito-contador" aria-hidden="true" data-carrito-contador>{{ carrito_cantidad }}</span>
+        {% endif %}
+      </a>
+    {% endif %}
+    {% include "sitio/parciales/_boton_menu.html" %}
+    <div id="menu-principal" class="menu-principal" data-menu>
+      <nav aria-label="Principal">
+        <ul class="menu-enlaces">
+          <li><a href="{% url 'inicio' %}" class="enlace-menu" {% if actual == 'inicio' %}aria-current="page"{% endif %}>Inicio</a></li>
+          <li><a href="{% url 'sitio:catalogo' %}" class="enlace-menu" {% if actual == 'sitio:catalogo' %}aria-current="page"{% endif %}>Catálogo</a></li>
+          <li><a href="{% url 'sitio:nosotros' %}" class="enlace-menu" {% if actual == 'sitio:nosotros' %}aria-current="page"{% endif %}>Nosotros</a></li>
+          <li><a href="{% url 'sitio:contacto' %}" class="enlace-menu" {% if actual == 'sitio:contacto' %}aria-current="page"{% endif %}>Contacto</a></li>
+          <li><a href="{% url 'tienda:inicio' %}" class="enlace-menu" {% if request.resolver_match.app_name == 'tienda' %}aria-current="page"{% endif %}>Tienda</a></li>
+        </ul>
+      </nav>
+      <div class="menu-cuenta">
+        {% if request.user.is_authenticated %}
+          <p class="menu-usuario">{{ request.user.nombre|default:request.user.correo }}</p>
+          {% if request.user.es_cliente %}<a href="{% url 'privacidad:centro' %}" class="enlace-menu">Mis datos y derechos</a>{% endif %}
+          <a href="{% url 'mi_cuenta' %}" class="enlace-menu" {% if actual == 'mi_cuenta' or actual == 'mi_encargo' %}aria-current="page"{% endif %}>Mi cuenta</a>
+          {% if request.user.rol == 'cliente_empresa' and perms.ventas.solicitar_pedido %}
+            <a href="{% url 'portal:solicitar' %}" class="enlace-menu" {% if actual == 'portal:solicitar' %}aria-current="page"{% endif %}>Tu carro de pedido</a>
+            {% if perms.ventas.ver_mis_pedidos %}
+              <a href="{% url 'portal:mis_pedidos' %}" class="enlace-menu" {% if actual == 'portal:mis_pedidos' or actual == 'portal:solicitud' %}aria-current="page"{% endif %}>Mis pedidos</a>
+              <a href="{% url 'portal:facturas' %}" class="enlace-menu" {% if actual == 'portal:facturas' %}aria-current="page"{% endif %}>Facturas</a>
+            {% endif %}
+          {% endif %}
+          <form method="post" action="{% url 'account_logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="boton-oro boton-contorno">Salir</button>
+          </form>
+        {% elif request.resolver_match.url_name != 'ingreso_trabajadores' %}
+          {# En el acceso del equipo no se ofrece la cuenta de cliente (D-47). #}
+          <a href="{% url 'ingreso_clientes' %}{% if actual == 'inicio' or request.resolver_match.app_name == 'sitio' or request.resolver_match.app_name == 'tienda' %}?next={{ request.get_full_path|urlencode:"" }}{% endif %}" class="boton-oro">Ingresar</a>
+          <a href="{% url 'crear_cuenta' %}" class="boton-oro boton-contorno">Crear cuenta</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</header>
+{% endwith %}

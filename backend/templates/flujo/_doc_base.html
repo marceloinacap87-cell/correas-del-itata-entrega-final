@@ -1,0 +1,32 @@
+{% load static %}<!DOCTYPE html>
+{# Base común de los documentos operativos (HU-113): ficha de trabajo, boleta operativa y datos de envío. #}
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ titulo_documento }} | {{ nombre_sitio }}</title>
+  {% if not es_pdf %}
+    <link rel="stylesheet" href="{% static 'flujo/documento_operativo.css' %}">
+    <script src="{% static 'flujo/imprimir.js' %}?v=20261204" defer></script>
+  {% endif %}
+</head>
+<body>
+  <div class="doc-contenedor">
+    {% if not es_pdf %}
+      <div class="doc-barra-acciones no-imprimir">
+        <a href="{% url 'flujo:trabajo_detalle' pedido.numero %}" data-cerrar-pestana>← Volver a la ficha del trabajo</a>
+        <div>
+          <a href="{% block url_pdf %}{% endblock %}?formato=pdf">Descargar PDF</a>
+          <button type="button" data-imprimir>Imprimir</button>
+        </div>
+      </div>
+    {% endif %}
+
+{% block documento %}{% endblock %}
+
+    <footer class="doc-pie">
+      {{ nombre_sitio }} ({{ razon_social }}) · {{ leyenda_no_tributaria }}
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,7 @@
+Se solicitó el ingreso de {{ usuario.nombre }}.
+
+Abre este enlace en el mismo navegador donde iniciaste sesión:
+
+{{ enlace }}
+
+El enlace vence en cinco minutos. Si no solicitaste este ingreso, ignora el correo.

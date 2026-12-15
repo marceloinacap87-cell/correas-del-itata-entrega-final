@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% load l10n humanize %}
+
+{% block titulo %}Pedidos{% endblock %}
+
+{% block contenido %}
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <h1 class="text-3xl sm:text-4xl">Pedidos</h1>
+      <p class="mt-2 max-w-prose text-tinta-suave">Todos los canales en una sola bandeja: portal, tienda, teléfono, WhatsApp y venta presencial.</p>
+    </div>
+    {% if puede_registrar %}
+      <a href="{% url 'ventas:nuevo' %}" class="boton boton-primario">Registrar pedido</a>
+    {% endif %}
+  </div>
+
+  {% if por_conciliar %}
+    <div class="panel mt-6 flex flex-wrap items-center justify-between gap-3 px-5 py-4" role="status">
+      <p class="font-semibold">{{ por_conciliar|intcomma }} pago{{ por_conciliar|pluralize }} de Webpay por conciliar</p>
+      {% if conciliar %}
+        <a href="{% url 'ventas:bandeja' %}" class="inline-flex min-h-11 items-center">Ver todos los pedidos</a>
+      {% else %}
+        <a href="{% url 'ventas:bandeja' %}?conciliar=1" class="boton boton-secundario">Ver pedidos por conciliar</a>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  {% if sin_material_pendientes %}
+    <div class="panel mt-6 flex flex-wrap items-center justify-between gap-3 px-5 py-4" role="status">
+      <p class="font-semibold">{{ sin_material_pendientes|intcomma }} pedido{{ sin_material_pendientes|pluralize }} de la tienda pagado{{ sin_material_pendientes|pluralize }} sin material reservado</p>
+      {% if sin_material %}
+        <a href="{% url 'ventas:bandeja' %}" class="inline-flex min-h-11 items-center">Ver todos los pedidos</a>
+      {% else %}
+        <a href="{% url 'ventas:bandeja' %}?sin_material=1" class="boton boton-secundario">Ver pedidos sin material</a>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  <form method="get" action="{% url 'ventas:bandeja' %}" role="search" aria-label="Filtrar pedidos" class="formulario panel mt-6 grid grid-cols-2 gap-4 p-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
+    {% if conciliar %}<input type="hidden" name="conciliar" value="1">{% endif %}
+    {% if sin_material %}<input type="hidden" name="sin_material" value="1">{% endif %}
+    <div class="col-span-2 sm:col-span-1">
+      <label for="{{ filtros.buscar.id_for_label }}" class="mb-1 block">Buscar por N° o cliente</label>
+      {{ filtros.buscar }}
+    </div>
+    <div>
+      <label for="{{ filtros.canal.id_for_label }}" class="mb-1 block">Canal</label>
+      {{ filtros.canal }}
+    </div>
+    <div>
+      <label for="{{ filtros.estado.id_for_label }}" class="mb-1 block">Estado</label>
+      {{ filtros.estado }}
+    </div>
+    <div class="col-span-2 flex flex-wrap items-center gap-3 sm:col-span-1">
+      <button type="submit" class="boton boton-primario">Filtrar</button>
+      {% if conciliar or sin_material or filtros.buscar.value or filtros.canal.value or filtros.estado.value %}
+        <a href="{% url 'ventas:bandeja' %}" class="inline-flex min-h-11 items-center">Quitar filtros</a>
+      {% endif %}
+    </div>
+  </form>
+
+  {% if pedidos %}
+    <p class="mt-6 text-sm text-tinta-suave">{{ page_obj.paginator.count|intcomma }} pedido{{ page_obj.paginator.count|pluralize }}{% if conciliar or sin_material or filtros.buscar.value or filtros.canal.value or filtros.estado.value %} con estos filtros{% endif %}</p>
+
+    <div class="panel mt-2 overflow-x-auto">
+      {# Los role explícitos (table, rowgroup, row, columnheader y cell) no sobran: en el teléfono la tabla se muestra con display grid o block, y algunos navegadores pierden entonces la semántica de tabla. Los role se la devuelven a los lectores de pantalla. #}
+      <table class="tabla tabla-pedidos" role="table">
+        <caption class="sr-only">Pedidos registrados, del más reciente al más antiguo</caption>
+        <thead role="rowgroup">
+          <tr role="row">
+            <th scope="col" role="columnheader">N°</th>
+            <th scope="col" role="columnheader">Cliente</th>
+            <th scope="col" role="columnheader">Canal</th>
+            <th scope="col" role="columnheader">Estado</th>
+            <th scope="col" role="columnheader" class="cifra">Correas</th>
+            <th scope="col" role="columnheader">Solicitada</th>
+            <th scope="col" role="columnheader">Registrado</th>
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          {% for pedido in pedidos %}
+            <tr role="row">
+              <td role="cell" class="celda-numero">
+                <a href="{% url 'ventas:detalle' pedido.numero %}" class="enlace-fila numero-pedido"><span class="sr-only">Pedido N° </span>{{ pedido.numero|unlocalize }}</a>
+              </td>
+              <td role="cell" class="celda-cliente">
+                <span class="font-semibold">{{ pedido.cliente.razon_social }}</span>
+                {% if pedido.cliente.codigo %}<span class="block text-sm text-tinta-suave">{{ pedido.cliente.codigo }}</span>{% endif %}
+              </td>
+              <td role="cell" class="celda-canal" data-etiqueta="Canal">{{ pedido.get_canal_display }}</td>
+              <td role="cell" class="celda-estado"><span class="estado estado-{{ pedido.estado }}">{{ pedido.get_estado_display }}</span></td>
+              <td role="cell" class="cifra celda-correas" data-etiqueta="Correas">{{ pedido.total_correas|default:0|intcomma }}</td>
+              <td role="cell" class="celda-solicitada" data-etiqueta="Solicitada">{% if pedido.fecha_solicitada %}{{ pedido.fecha_solicitada|date:"d-m-Y" }}{% else %}<span class="text-tinta-suave">Sin fecha</span>{% endif %}</td>
+              <td role="cell" class="celda-registrado" data-etiqueta="Registrado"><span class="whitespace-nowrap">{{ pedido.creado_en|date:"d-m-Y" }}</span> <span class="text-sm text-tinta-suave sm:block">{{ pedido.creado_en|date:"H:i" }}</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% include "sitio/parciales/_paginacion.html" with pagina=page_obj etiqueta="Páginas de la bandeja" botones=True %}
+  {% else %}
+    <div class="panel mt-6 px-5 py-8">
+      {% if conciliar or sin_material or filtros.buscar.value or filtros.canal.value or filtros.estado.value %}
+        <h2 class="text-xl">No hay pedidos con estos filtros</h2>
+        <p class="mt-2 text-tinta-suave">Revisa el número o el cliente buscado, o elige otro canal o estado.</p>
+        <p class="mt-4"><a href="{% url 'ventas:bandeja' %}" class="boton boton-secundario">Quitar filtros</a></p>
+      {% elif puede_registrar %}
+        <h2 class="text-xl">Aún no hay pedidos registrados</h2>
+        <p class="mt-2 max-w-prose text-tinta-suave">Registra el primero: llegue por teléfono, WhatsApp o en la tienda, queda aquí con su número para seguirlo hasta el despacho.</p>
+        <p class="mt-4"><a href="{% url 'ventas:nuevo' %}" class="boton boton-primario">Registrar pedido</a></p>
+      {% else %}
+        <h2 class="text-xl">Aún no hay pedidos registrados</h2>
+        <p class="mt-2 text-tinta-suave">Cuando se registre un pedido aparecerá en esta bandeja.</p>
+      {% endif %}
+    </div>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block titulo %}Resultado del pago{% endblock %}
+{% block contenido %}
+  <section class="pago-tarjeta mt-6" aria-labelledby="titulo-resultado">
+    {% if encargo.pago.estado == "autorizado" %}
+      <div class="pago-estado-icono pago-estado-ok" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" focusable="false"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.2 2.4 2.4 4.8-5"/></svg>
+      </div>
+      <h1 id="titulo-resultado" class="mt-4 text-center text-2xl sm:text-3xl">Encargo confirmado</h1>
+      <p class="mt-2 text-center text-tinta-suave">
+        Recibimos <strong class="text-tinta">${{ encargo.pago.monto|floatformat:"0g" }}</strong> por tu encargo N.º {{ encargo.pago.pedido.numero }}.
+      </p>
+      <dl class="pago-comprobante mt-5 space-y-2 text-sm">
+        <div class="flex justify-between gap-4 border-b border-borde pb-2">
+          <dt class="text-tinta-suave">Número de encargo</dt>
+          <dd class="font-semibold text-tinta">N.º {{ encargo.pago.pedido.numero }}</dd>
+        </div>
+        <div class="flex justify-between gap-4 border-b border-borde pb-2">
+          <dt class="text-tinta-suave">Medio de pago</dt>
+          <dd class="font-semibold text-tinta">{{ encargo.pago.get_medio_display }}</dd>
+        </div>
+        <div class="flex justify-between gap-4">
+          <dt class="text-tinta-suave">Fecha comprometida</dt>
+          <dd class="font-semibold text-tinta">{{ encargo.pago.pedido.fecha_comprometida|date:"d-m-Y" }}</dd>
+        </div>
+      </dl>
+    {% elif encargo.pago.estado == "rechazado" %}
+      <div class="pago-estado-icono pago-estado-peligro" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" focusable="false"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></svg>
+      </div>
+      <h1 id="titulo-resultado" class="mt-4 text-center text-2xl sm:text-3xl">Pago sin autorización</h1>
+      <p class="mt-2 text-center text-tinta-suave">Puedes volver al carro y preparar un nuevo pago con el mismo u otro medio.</p>
+    {% elif encargo %}
+      <div class="pago-estado-icono pago-estado-info" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      </div>
+      <h1 id="titulo-resultado" class="mt-4 text-center text-2xl sm:text-3xl">Pago por verificar</h1>
+      <p class="mt-2 text-center text-tinta-suave">El encargo N.º {{ encargo.pago.pedido.numero }} sigue pendiente de confirmación por la pasarela.</p>
+    {% else %}
+      <div class="pago-estado-icono pago-estado-alerta" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+      </div>
+      <h1 id="titulo-resultado" class="mt-4 text-center text-2xl sm:text-3xl">Resultado no disponible</h1>
+      <p class="mt-2 text-center text-tinta-suave">Vuelve a tu carro para consultar el encargo.</p>
+    {% endif %}
+
+    <div class="pago-acciones mt-6">
+      {% if request.user.is_authenticated and encargo and encargo.pago.estado == "autorizado" %}
+        <a class="boton boton-primario pago-boton-ancho" href="{% url 'mi_cuenta' %}">Ver mis encargos</a>
+      {% endif %}
+      <a class="boton boton-secundario pago-boton-ancho" href="{% url 'tienda:inicio' %}">Volver a la tienda</a>
+    </div>
+  </section>
+{% endblock %}

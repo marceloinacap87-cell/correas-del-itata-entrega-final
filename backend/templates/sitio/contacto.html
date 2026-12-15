@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block titulo %}Contacto{% endblock %}
+{% block descripcion %}Contacta a {{ nombre_sitio }} por WhatsApp, teléfono o correo para consultar o cotizar.{% endblock %}
+{% block og_titulo %}Contacto | {{ nombre_sitio }}{% endblock %}
+{% block robots %}index, follow{% endblock %}
+
+{% block pagina %}
+  <section class="seccion-publica" aria-labelledby="titulo-contacto">
+    {% include "sitio/parciales/_mensajes.html" %}
+    <h1 id="titulo-contacto" class="titulo-seccion">Conéctate con nosotros</h1>
+    <p class="intro-seccion">Consulta por un producto, una medida o un encargo especial.</p>
+    {% include "sitio/parciales/_contacto.html" with con_horario=True %}
+  </section>
+{% endblock pagina %}

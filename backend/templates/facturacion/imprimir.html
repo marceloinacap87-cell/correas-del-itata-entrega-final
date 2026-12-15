@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load l10n %}
+{% block titulo %}{{ documento.get_tipo_display }} N.º {{ factura.folio|unlocalize }}{% endblock %}
+{% block pagina %}
+  <div class="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
+    <div class="no-imprimir">{% include "sitio/parciales/_mensajes.html" %}</div>
+    <div class="factura-acciones no-imprimir">
+      {% if vista_cliente %}
+        <a href="{% url 'portal:facturas' %}" class="boton boton-secundario" data-cerrar-pestana>Volver a mis facturas</a>
+      {% elif factura.pedido %}
+        <a href="{% url 'ventas:documentos' factura.pedido %}" class="boton boton-secundario" data-cerrar-pestana>Volver a los documentos del pedido N.º {{ factura.pedido|unlocalize }}</a>
+      {% else %}
+        <a href="{% url 'factura_periodo' %}" class="boton boton-secundario" data-cerrar-pestana>Volver a facturación por período</a>
+      {% endif %}
+      <div class="flex flex-wrap gap-3">
+        {% if envio %}
+          <form method="post" action="{% url 'enviar_documento_correo' documento.pk %}">
+            {% csrf_token %}
+            <input type="hidden" name="clave" value="{{ envio.clave }}">
+            {% if envio.destino %}
+              <button type="submit" class="boton boton-secundario">Enviar por correo</button>
+            {% else %}
+              <button type="submit" class="boton boton-secundario" disabled aria-describedby="sin-correo">Enviar por correo</button>
+            {% endif %}
+          </form>
+        {% endif %}
+        <button type="button" class="boton boton-primario" data-imprimir>Imprimir o guardar en PDF</button>
+      </div>
+    </div>
+    {% if envio %}
+      <p class="no-imprimir mb-4 text-sm text-tinta-suave" id="sin-correo">
+        {% if envio.destino %}«Enviar por correo» lo manda a {{ envio.destino }}, con el documento en PDF.{% else %}El cliente no tiene un correo de contacto registrado: agrégalo en su ficha para poder enviar el documento.{% endif %}
+        {% if envio.ultimo %} Último envío: {{ envio.ultimo|date:"d-m-Y H:i" }}.{% endif %}
+      </p>
+    {% endif %}
+
+    {% include "facturacion/_factura.html" %}
+  </div>
+{% endblock pagina %}

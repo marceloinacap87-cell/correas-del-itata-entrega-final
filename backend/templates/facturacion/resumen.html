@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% load l10n %}
+
+{% block titulo %}Resumen de facturación{% endblock %}
+
+{% block contenido %}
+  <div class="flex flex-wrap items-baseline justify-between gap-3">
+    <div>
+      <p><a href="{% url 'finanzas' %}" class="inline-flex min-h-11 items-center">Volver a Finanzas</a></p>
+      <h1 class="titulo-panel mt-1 text-3xl sm:text-4xl">Resumen de facturación</h1>
+      <p class="mt-2 text-tinta-suave">Período {{ periodo|date:"m-Y" }} · Totales por cliente en pesos chilenos (con IVA).</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <a class="boton boton-primario" href="?ano={{ periodo.year|unlocalize }}&amp;mes={{ periodo.month|unlocalize }}&amp;formato=csv">Descargar CSV</a>
+      {% if perms.cuentas.ver_costos %}
+        <a class="boton boton-secundario" href="{% url 'exportar_contabilidad' %}?ano={{ periodo.year|unlocalize }}&amp;mes={{ periodo.month|unlocalize }}">Exportar libro contable</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <form method="get" class="formulario panel mt-5 flex flex-wrap items-end gap-4 p-4">
+    <div>
+      <label for="id_ano">Año</label>
+      {{ formulario.ano }}
+    </div>
+    <div>
+      <label for="id_mes">Mes</label>
+      {{ formulario.mes }}
+    </div>
+    <button type="submit" class="boton boton-secundario">Consultar período</button>
+  </form>
+
+  <section class="panel mt-6 overflow-x-auto" aria-labelledby="resumen-tabla-titulo">
+    <h2 id="resumen-tabla-titulo" class="sr-only">Facturación y cobranza por cliente</h2>
+    <table class="tabla min-w-[40rem]">
+      <thead>
+        <tr>
+          <th scope="col">Cliente</th>
+          <th scope="col" class="cifra">Facturado</th>
+          <th scope="col" class="cifra">Pendiente de facturar</th>
+          <th scope="col" class="cifra">Cobrado</th>
+          <th scope="col" class="cifra">Vencido</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for fila in resumen.filas %}
+          <tr>
+            <th scope="row">
+              {{ fila.cliente.razon_social }}
+              {% if fila.cliente.rut %}<span class="block text-sm font-normal text-tinta-suave">{{ fila.cliente.rut }}</span>{% endif %}
+            </th>
+            <td class="cifra">${{ fila.facturado|floatformat:"0g" }}</td>
+            <td class="cifra">${{ fila.pendiente_facturar|floatformat:"0g" }}</td>
+            <td class="cifra">${{ fila.cobrado|floatformat:"0g" }}</td>
+            <td class="cifra">${{ fila.vencido|floatformat:"0g" }}</td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="5" class="text-tinta-suave">No hay documentos, despachos por facturar ni pagos registrados en este período.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr>
+          <th scope="row" class="text-left">Totales</th>
+          <td class="cifra font-semibold">${{ resumen.total_facturado|floatformat:"0g" }}</td>
+          <td class="cifra font-semibold">${{ resumen.total_pendiente|floatformat:"0g" }}</td>
+          <td class="cifra font-semibold">${{ resumen.total_cobrado|floatformat:"0g" }}</td>
+          <td class="cifra font-semibold">${{ resumen.total_vencido|floatformat:"0g" }}</td>
+        </tr>
+      </tfoot>
+    </table>
+  </section>
+{% endblock %}

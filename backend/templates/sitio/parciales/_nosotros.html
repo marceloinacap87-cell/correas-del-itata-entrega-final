@@ -1,0 +1,14 @@
+{# Sección Nosotros: texto con formato simple e imagen con su texto alternativo o emblema de respaldo. #}
+<div class="nosotros-contenido">
+  <div class="nosotros-texto prosa">{{ sitio.nosotros_html }}</div>
+  <div class="nosotros-imagen">
+    {% if sitio.nosotros_imagen_url %}
+      <img src="{{ sitio.nosotros_imagen_url }}" alt="{{ sitio.nosotros_imagen_alt }}" decoding="async">
+    {% else %}
+      <div class="nosotros-emblema" aria-hidden="true">
+        {% include "sitio/parciales/_logo.html" %}
+        <span class="nosotros-emblema-leyenda">Talabartería Chillán · Oficio en cuero</span>
+      </div>
+    {% endif %}
+  </div>
+</div>

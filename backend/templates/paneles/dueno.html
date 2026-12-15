@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block titulo %}Panel del dueño{% endblock %}
+
+{% block contenido %}
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h1 class="titulo-panel text-3xl sm:text-4xl">Panel del dueño</h1>
+    <a href="{% url 'flujo:por_atender' %}" class="boton boton-secundario">Bandeja por atender</a>
+  </div>
+  {% include "paneles/_traspasos.html" %}
+  {% if secciones_sin_persona %}
+    <div class="aviso mt-4 bg-alerta-fondo text-alerta" role="status">
+      <p>
+        Secciones sin persona asignada: <strong>{{ secciones_sin_persona|join:", " }}</strong>.
+        Sus tareas se atienden desde <a href="{% url 'flujo:por_atender' %}">Por atender</a>.
+      </p>
+    </div>
+  {% endif %}
+
+  <section id="decisiones" class="mt-6 scroll-mt-20" aria-labelledby="decisiones-titulo">
+    <h2 id="decisiones-titulo" class="mb-4 text-2xl">Por decidir</h2>
+    <ul class="panel p-0" role="list" aria-label="Resumen de decisiones pendientes">
+      {% for tarjeta in decisiones %}
+        <li data-resumen="{{ tarjeta.clave }}"{% if not forloop.last %} class="border-b border-borde"{% endif %}>
+          <a href="{% url 'decisiones' %}#tarjeta-{{ tarjeta.clave }}" class="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1 px-5 py-3">
+            <span>{{ tarjeta.titulo }}</span>
+            <span class="flex items-center gap-3">
+              <span class="font-titulo text-2xl font-semibold leading-none">{{ tarjeta.mostrado }}</span>
+              <span class="estado estado-{{ tarjeta.estado|default:'neutro' }}"><span aria-hidden="true">{% if tarjeta.estado == 'ok' %}✓{% elif tarjeta.estado == 'peligro' %}!{% elif tarjeta.estado == 'alerta' %}●{% else %}·{% endif %}</span> {{ tarjeta.texto_estado }}</span>
+            </span>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+    <p class="mt-4"><a href="{% url 'decisiones' %}" class="boton boton-primario">Ver y resolver decisiones</a></p>
+  </section>
+
+  <section class="mt-10" aria-labelledby="indicadores-titulo">
+    <h2 id="indicadores-titulo" class="mb-4 text-2xl">Indicadores del mes</h2>
+    <p class="mb-4 text-tinta-suave">Acumulado hasta el {{ hoy|date:"d-m-Y" }}, comparado con el mismo tramo del mes anterior.</p>
+    {% include "paneles/_tarjetas.html" with tarjetas=indicadores %}
+    <p class="mt-4 flex flex-wrap gap-3"><a href="{% url 'bi:panel' %}" class="boton boton-primario">Abrir BI</a><a href="{% url 'analisis' %}" class="boton boton-secundario">Gráficos y análisis</a><a href="{% url 'motor_predictivo' %}" class="boton boton-secundario">Pronóstico y planificación</a></p>
+  </section>
+{% endblock %}
+
+{% block islas %}
+  <script src="{% static 'flujo/traspasos.js' %}" defer></script>
+{% endblock %}

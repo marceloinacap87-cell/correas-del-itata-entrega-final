@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block titulo %}Decisiones pendientes{% endblock %}
+
+{% block contenido %}
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <p><a href="{% url 'inicio' %}" class="inline-flex min-h-11 items-center">Volver al panel</a></p>
+      <h1 class="titulo-panel mt-1 text-3xl sm:text-4xl">Decisiones pendientes</h1>
+    </div>
+    <a href="{% url 'flujo:por_atender' %}" class="boton boton-secundario">Bandeja por atender</a>
+  </div>
+  {% if secciones_sin_persona %}
+    <div class="aviso mt-4 bg-alerta-fondo text-alerta" role="status">
+      <p>
+        Secciones sin persona asignada: <strong>{{ secciones_sin_persona|join:", " }}</strong>.
+        Sus tareas se atienden desde <a href="{% url 'flujo:por_atender' %}">Por atender</a>.
+      </p>
+    </div>
+  {% endif %}
+
+  <section class="mt-6" aria-labelledby="pendientes-titulo">
+    <h2 id="pendientes-titulo" class="mb-4 text-2xl">Esperan tu decisión ({{ pendientes|length }})</h2>
+    {% if pendientes %}
+      {% include "paneles/_tarjetas.html" with tarjetas=pendientes %}
+    {% else %}
+      <p class="panel p-5"><span class="estado estado-ok"><span aria-hidden="true">✓</span> Nada pendiente</span> No hay decisiones esperando por ahora.</p>
+    {% endif %}
+  </section>
+
+  {% if al_dia %}
+    <section class="mt-10" aria-labelledby="al-dia-titulo">
+      <h2 id="al-dia-titulo" class="mb-4 text-2xl">Al día</h2>
+      {% include "paneles/_tarjetas.html" with tarjetas=al_dia %}
+    </section>
+  {% endif %}
+{% endblock %}

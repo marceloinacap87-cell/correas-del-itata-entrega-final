@@ -1,0 +1,460 @@
+{
+  "version": "defensa-postgres-v1",
+  "naturaleza": "Diseño de carga para la aplicación existente. Los estados objetivo se alcanzan mediante los servicios de negocio.",
+  "destino": {
+    "motor": "postgresql",
+    "base": "Por identificar de forma explícita antes de aplicar",
+    "schema": "Esquema Django existente",
+    "integraciones": "Datos de evaluación identificables; documentos externos solo en certificación o simulación autorizada."
+  },
+  "referencias": [
+    "05_DATOS_SEMILLA.md",
+    "../backend/apps/sitio/demo/historico.json",
+    "../backend/apps/sitio/historico_demo.py",
+    "../backend/apps/flujo/etapas.py",
+    "../backend/apps/flujo/bandejas.py",
+    "../backend/apps/facturacion/facturable.py",
+    "../backend/tests/e2e/test_flujo_integrado.py",
+    "../backend/tests/indicadores/test_predictivo.py",
+    "../backend/tests/compras/test_proyeccion.py"
+  ],
+  "historico": {
+    "origen": "Totales mensuales del caso y operaciones sintéticas reconstruidas por fecha de entrega",
+    "empresas": "10 clientes del caso, con identidad de evaluación separada de terceros existentes",
+    "canal": "15 % de unidades consumidor truncado por mes; máximo 4 unidades por pedido consumidor y 150 por pedido empresa",
+    "totales": {
+      "meses": 24,
+      "unidades_entregadas": 27035,
+      "pedidos_entregados": 1187,
+      "cancelaciones": 24
+    },
+    "meses": [
+      {
+        "mes": "2024-11",
+        "unidades_entregadas": 675,
+        "pedidos_empresa": 4,
+        "pedidos_consumidor": 26,
+        "cancelaciones": 1
+      },
+      {
+        "mes": "2024-12",
+        "unidades_entregadas": 950,
+        "pedidos_empresa": 6,
+        "pedidos_consumidor": 36,
+        "cancelaciones": 1
+      },
+      {
+        "mes": "2025-01",
+        "unidades_entregadas": 760,
+        "pedidos_empresa": 5,
+        "pedidos_consumidor": 29,
+        "cancelaciones": 1
+      },
+      {
+        "mes": "2025-02",
+        "unidades_entregadas": 640,
+        "pedidos_empresa": 4,
+        "pedidos_consumidor": 24,
+        "cancelaciones": 1
+      },
+      {
+        "mes": "2025-03",
+        "unidades_entregadas": 785,
+        "pedidos_empresa": 5,
+        "pedidos_consumidor": 30,
+        "cancelaciones": 1
+      },
+      {
+        "mes": "2025-04",
+        "unidades_entregadas": 820,
+        "pedidos_empresa": 5,
+        "pedidos_consumidor": 31,
+        "cancelaciones": 1
+      },
+      {
+        "mes": "2025-05",
+        "unidades_entregadas": 910,
+        "pedidos_empresa": 6,
+        "pedidos_consumidor": 34,
+        "cancelaciones": 1
+      },
+      {
+        "mes": "2025-06",
+        "unidades_entregadas": 730,
+        "pedidos_empresa": 5,
+        "pedidos_consumidor": 28,
+        "cancelaciones": 1
+      },
+      {
+        "mes": "2025-07",
+        "unidades_entregadas": 720,
+        "pedidos_empresa": 5,
+        "pedidos_consumidor": 27,
+        "cancelaciones": 1
+      },
+      {
+        "mes": "2025-08",
+        "unidades_entregadas": 1065,
+        "pedidos_empresa": 7,
+        "pedidos_consumidor": 40,
+        "cancelaciones": 1
+      },
+      {
+        "mes": "2025-09",
+        "unidades_entregadas": 1725,
+        "pedidos_empresa": 10,
+        "pedidos_consumidor": 65,
+        "cancelaciones": 1
+      },
+      {
+        "mes": "2025-10",
+        "unidades_entregadas": 1085,
+        "pedidos_empresa": 7,
+        "pedidos_consumidor": 41,
+        "cancelaciones": 1
+      },
+      {
+        "mes": "2025-11",
+        "unidades_entregadas": 1240,
+        "pedidos_empresa": 8,
+        "pedidos_consumidor": 47,
+        "cancelaciones": 1
+      },
+      {
+        "mes": "2025-12",
+        "unidades_entregadas": 1610,
+        "pedidos_empresa": 10,
+        "pedidos_consumidor": 61,
+        "cancelaciones": 1
+      },
+      {
+        "mes": "2026-01",
+        "unidades_entregadas": 1220,
+        "pedidos_empresa": 7,
+        "pedidos_consumidor": 46,
+        "cancelaciones": 1
+      },
+      {
+        "mes": "2026-02",
+        "unidades_entregadas": 980,
+        "pedidos_empresa": 6,
+        "pedidos_consumidor": 37,
+        "cancelaciones": 1
+      },
+      {
+        "mes": "2026-03",
+        "unidades_entregadas": 1280,
+        "pedidos_empresa": 8,
+        "pedidos_consumidor": 48,
+        "cancelaciones": 1
+      },
+      {
+        "mes": "2026-04",
+        "unidades_entregadas": 1280,
+        "pedidos_empresa": 8,
+        "pedidos_consumidor": 48,
+        "cancelaciones": 1
+      },
+      {
+        "mes": "2026-05",
+        "unidades_entregadas": 1340,
+        "pedidos_empresa": 8,
+        "pedidos_consumidor": 51,
+        "cancelaciones": 1
+      },
+      {
+        "mes": "2026-06",
+        "unidades_entregadas": 1040,
+        "pedidos_empresa": 6,
+        "pedidos_consumidor": 39,
+        "cancelaciones": 1
+      },
+      {
+        "mes": "2026-07",
+        "unidades_entregadas": 1040,
+        "pedidos_empresa": 6,
+        "pedidos_consumidor": 39,
+        "cancelaciones": 1
+      },
+      {
+        "mes": "2026-08",
+        "unidades_entregadas": 1520,
+        "pedidos_empresa": 9,
+        "pedidos_consumidor": 57,
+        "cancelaciones": 1
+      },
+      {
+        "mes": "2026-09",
+        "unidades_entregadas": 2220,
+        "pedidos_empresa": 13,
+        "pedidos_consumidor": 84,
+        "cancelaciones": 1
+      },
+      {
+        "mes": "2026-10",
+        "unidades_entregadas": 1400,
+        "pedidos_empresa": 8,
+        "pedidos_consumidor": 53,
+        "cancelaciones": 1
+      }
+    ]
+  },
+  "catalogo": {
+    "productos": [
+      "C3-L",
+      "C4-L",
+      "C4-D",
+      "C4-F"
+    ],
+    "largos_cm": [
+      90,
+      100,
+      110,
+      120
+    ],
+    "variantes": 48,
+    "precondiciones": [
+      "Precios empresa y consumidor vigentes",
+      "Recetas y tiempos estándar vigentes",
+      "Estaciones activas y asignaciones",
+      "Proveedores principal y alternativo, precio, plazo y lote",
+      "Stock inicial respaldado con movimientos y reservas conciliadas",
+      "Tarifas vigentes para indicadores de costos"
+    ]
+  },
+  "pedidos": [
+    {
+      "id": "DEF-01",
+      "caso": "Evaluación",
+      "cantidad": 100,
+      "estado_objetivo": "pendiente_revision",
+      "precondicion": "C4-L negro; 15/35/30/20 por largo; solicitud registrada y evaluación pendiente",
+      "rol": "jefe_comercial",
+      "verificacion": "La solicitud aparece para evaluar"
+    },
+    {
+      "id": "DEF-02",
+      "caso": "Visto bueno de materiales",
+      "cantidad": 100,
+      "estado_objetivo": "evaluado",
+      "precondicion": "100 C4-L negras de 100 cm; revisión pendiente",
+      "rol": "jefe_bodega",
+      "verificacion": "La revisión calcula disponibilidad antes de aprobar"
+    },
+    {
+      "id": "DEF-03",
+      "caso": "Aprobación",
+      "cantidad": 50,
+      "estado_objetivo": "evaluado",
+      "precondicion": "Revisión de materiales favorable; aprobación pendiente",
+      "rol": "dueno",
+      "verificacion": "El dueño puede aprobar y se registra la reserva"
+    },
+    {
+      "id": "DEF-04",
+      "caso": "Confirmación",
+      "cantidad": 50,
+      "estado_objetivo": "aprobado",
+      "precondicion": "Fecha propuesta y reserva según el servicio",
+      "rol": "dueno",
+      "verificacion": "El dueño puede registrar la aceptación del cliente; el cliente vinculado puede consultar el pedido"
+    },
+    {
+      "id": "DEF-05",
+      "caso": "Orden de trabajo",
+      "cantidad": 80,
+      "estado_objetivo": "confirmado",
+      "precondicion": "Reserva completa y fecha aceptada",
+      "rol": "jefe_produccion",
+      "verificacion": "Producción puede generar la orden y sus lotes"
+    },
+    {
+      "id": "DEF-06",
+      "caso": "Fabricación",
+      "cantidad": 90,
+      "estado_objetivo": "en_produccion",
+      "precondicion": "Orden generada y lote asignado al operario; avance pendiente",
+      "rol": "operario",
+      "verificacion": "El operario puede registrar su avance"
+    },
+    {
+      "id": "DEF-07",
+      "caso": "Recepción",
+      "cantidad": 50,
+      "estado_objetivo": "en_produccion",
+      "precondicion": "Producción terminada; 50 unidades pendientes de recepción",
+      "rol": "jefe_bodega",
+      "verificacion": "Bodega registra unidades conformes y el actor queda en bitácora"
+    },
+    {
+      "id": "DEF-08",
+      "caso": "Despacho",
+      "cantidad": 70,
+      "estado_objetivo": "en_produccion",
+      "precondicion": "70 unidades recibidas conformes; sin despacho",
+      "rol": "jefe_comercial",
+      "verificacion": "Comercial puede preparar el despacho por las unidades elegibles"
+    },
+    {
+      "id": "DEF-09",
+      "caso": "Entrega",
+      "cantidad": 60,
+      "estado_objetivo": "despachado",
+      "precondicion": "Despacho validado pendiente de confirmación de entrega",
+      "rol": "jefe_comercial",
+      "verificacion": "Tras confirmar entrega el despacho aparece en Finanzas"
+    },
+    {
+      "id": "DEF-10",
+      "caso": "Facturación",
+      "cantidad": 55,
+      "estado_objetivo": "entregado",
+      "precondicion": "Despacho validado y entregado; sin documento base",
+      "rol": "finanzas",
+      "verificacion": "El despacho es facturable una sola vez como documento base"
+    },
+    {
+      "id": "DEF-11",
+      "caso": "Cerrado",
+      "cantidad": 50,
+      "estado_objetivo": "entregado",
+      "precondicion": "40 fabricadas, recibidas y entregadas; documento vinculado al despacho",
+      "rol": "dueno",
+      "verificacion": "Cantidades y montos concilian de extremo a extremo"
+    },
+    {
+      "id": "DEF-12",
+      "caso": "Faltante",
+      "cantidad": 120,
+      "estado_objetivo": "evaluado",
+      "precondicion": "120 C4-F negras de 100 cm; la hebilla de fragua HEB-FRA es el único faltante",
+      "rol": "jefe_bodega",
+      "verificacion": "Bodega registra el faltante calculado y la reposición estimada, sin reducir existencias artificialmente"
+    },
+    {
+      "id": "DEF-13",
+      "caso": "Diferencia de recepción",
+      "cantidad": 50,
+      "estado_objetivo": "en_produccion",
+      "precondicion": "50 fabricadas; recepción de 48 conformes y 2 de diferencia con motivo",
+      "rol": "jefe_bodega",
+      "verificacion": "La recepción conserva la diferencia y limita las unidades elegibles"
+    },
+    {
+      "id": "DEF-14",
+      "caso": "Entrega parcial",
+      "cantidad": 100,
+      "estado_objetivo": "parcialmente_despachado",
+      "precondicion": "Despacho entregado de 60 y 40 unidades pendientes de despachar",
+      "rol": "jefe_comercial",
+      "verificacion": "Se identifican las 40 pendientes y facturación considera las 60 entregadas"
+    },
+    {
+      "id": "DEF-15",
+      "caso": "Cancelación",
+      "cantidad": 50,
+      "estado_objetivo": "cancelado",
+      "precondicion": "Cancelar antes del despacho con motivo por el flujo normal",
+      "rol": "jefe_comercial",
+      "verificacion": "Se conserva bitácora y el pedido aporta cero unidades entregadas"
+    },
+    {
+      "id": "DEF-16",
+      "caso": "Rechazo de propuesta",
+      "cantidad": 50,
+      "estado_objetivo": "rechazado",
+      "precondicion": "Cliente rechaza fecha propuesta por el flujo normal",
+      "rol": "dueno",
+      "verificacion": "El historial conserva el rechazo y verifica el tratamiento de la reserva"
+    }
+  ],
+  "motor": [
+    {
+      "id": "M-01",
+      "entrada": "24 meses cerrados, horizonte 6, sin ajuste, comparar fuente del caso y fuente por entregas",
+      "verificacion": "Conciliar las 24 cifras de entrada, comparar los tres métodos y comprobar que el seleccionado minimiza MAE."
+    },
+    {
+      "id": "M-02",
+      "entrada": "Mismo corte y horizonte, diciembre +20 %, motivo campaña Navidad",
+      "verificacion": "Mostrar base y escenario y conservar versiones consultables, sin cambios operativos."
+    },
+    {
+      "id": "M-03",
+      "entrada": "Mes actual con entregas y pedidos firmes que cubran parte de la previsión; otro mes con firmes por encima de la previsión",
+      "verificacion": "Cuadrar el adicional; llega a cero cuando entregado más firme cubre la previsión."
+    },
+    {
+      "id": "M-04",
+      "entrada": "Un mes cuya demanda supere la capacidad calculada con la jornada, estaciones y tiempos vigentes; otro dentro de capacidad",
+      "verificacion": "Mostrar los dos resultados de capacidad y conservar los parámetros de entrada."
+    },
+    {
+      "id": "M-05",
+      "entrada": "HEB-EST con reserva activa, orden de compra pendiente, lote proveedor 100 y proveedor alternativo",
+      "verificacion": "Conciliar stock libre, necesidades y pendiente de compra; comprobar redondeo al lote con el resultado del servicio."
+    },
+    {
+      "id": "M-06",
+      "entrada": "Pedidos firmes atrasados y sin fecha; ejecución con corte antiguo",
+      "verificacion": "Verificar su tratamiento y diferenciar la ejecución histórica del plan vigente."
+    },
+    {
+      "id": "M-07",
+      "entrada": "En base de validación, un mes ausente y luego un cero con revisión vigente",
+      "verificacion": "El mes ausente no se rellena automáticamente y el cero requiere evidencia."
+    },
+    {
+      "id": "M-08",
+      "entrada": "En base de validación, faltan recetas o tiempos para parte de la mezcla",
+      "verificacion": "El motor muestra la limitación y no presenta el resultado como completo."
+    }
+  ],
+  "compras": [
+    {
+      "id": "C-01",
+      "estado": "Compra pendiente",
+      "verificacion": "Aparece como pendiente y ajusta la recomendación."
+    },
+    {
+      "id": "C-02",
+      "estado": "Recepción parcial de compra",
+      "verificacion": "Se registra el ingreso y solo el saldo sigue pendiente."
+    },
+    {
+      "id": "C-03",
+      "estado": "Recepción completa de compra",
+      "verificacion": "El saldo pendiente llega a cero y el stock concilia con los movimientos."
+    }
+  ],
+  "orden_carga": [
+    "Verificar destino, migraciones, perfiles, datos maestros existentes y criterio de selección de entregas del motor.",
+    "Previsualizar altas, conflictos de claves y efecto en totales y bandejas; si hay entregas reales concurrentes, definir segmentación antes de la carga.",
+    "Preparar catálogo, clientes, roles, estaciones, tarifas, recetas y proveedores mediante los mecanismos del proyecto.",
+    "Importar el histórico como legado identificado sin disparar integraciones ni consumir stock operativo.",
+    "Registrar inventario y compras; crear estados operativos por servicios de Django y conservar bitácora.",
+    "Ejecutar escenarios en la aplicación y comparar bandejas, serie mensual, inventario, cantidades, documentos y permisos; repetir la carga y comprobar que no duplica ni retrocede pedidos."
+  ],
+  "cargador": {
+    "vista_previa": "python manage.py cargar_defensa_postgres --crear-perfiles --flujo --stock-evaluacion --asignar-estaciones",
+    "aplicacion": "python manage.py cargar_defensa_postgres --aplicar --base NOMBRE_EXACTO --crear-perfiles --flujo --stock-evaluacion --asignar-estaciones",
+    "implementado": "Histórico sintético, referencia mensual del caso, cuentas por rol, DEF-01 a DEF-16, C-01 a C-03 y ejecuciones M-01 y M-02. DEF-11 requiere --facturacion-simulada.",
+    "perfiles": {
+      "dominio": "defensa.correas-itata.test",
+      "alias": ["dueno", "administracion", "operario", "operario2", "comercial", "bodega", "produccion", "finanzas", "cliente"],
+      "claves": "Con --clave-compartida, las nueve cuentas de evaluación usan la clave compartida de demostración (entregada al docente; variable CLAVE_DEMO), incluso si ya existían. Sin esa opción, definir una clave distinta en DEFENSA_CLAVE_<ALIAS_EN_MAYUSCULAS> para cada alta nueva; el cargador conserva las claves existentes.",
+      "equipo": "/equipo/ingresar/",
+      "cliente": "/ingresar/",
+      "segundo_factor": "Dueño, Administración y Finanzas deben completar la configuración normal de segundo factor."
+    },
+    "opciones": {
+      "stock_evaluacion": "Agrega movimientos identificados al stock físico. Usar en una base preparada para la defensa.",
+      "asignar_estaciones": "Asigna las primeras cinco estaciones activas al operario de corte y las restantes al de terminación. Omitir para preservar responsables existentes.",
+      "actor": "Opcional con --crear-perfiles. Si se omite, Dueño de evaluación registra DEF-01 y el histórico.",
+      "facturacion_simulada": "Requiere --flujo y simulación OpenFactura en modo falso. Agrega los datos ficticios del receptor de DEF-E01 y emite el documento de DEF-11 con el simulador."
+    },
+    "fuente_motor": "Referencia mensual del caso. Entregas registradas conserva la exclusión de datos sintéticos fuera de la demo.",
+    "precondiciones": "Ejecutar desde backend con la configuración del PostgreSQL destino, migraciones aplicadas, las 48 variantes, precio C4-L vigente, recetas, estaciones, tiempos y oferta de hebillas que no requiera confirmación de cupo. El flujo requiere correo sin entrega externa. En una base nueva de evaluación, cargar_caso prepara estos datos maestros.",
+    "pendiente": "Validar desde la interfaz la operación del destino y comprobar las variantes M-03 a M-08 con los datos y permisos del ambiente de evaluación."
+  }
+}

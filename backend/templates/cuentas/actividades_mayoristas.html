@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block titulo %}Actividades admitidas{% endblock %}
+
+{% block contenido %}
+  <p><a href="{% url 'solicitudes_mayoristas' %}">Volver a cuentas mayoristas</a></p>
+  <h1 class="mt-3 text-3xl sm:text-4xl">Actividades admitidas</h1>
+  <form method="post" class="formulario panel mt-5 max-w-2xl p-5">
+    {% csrf_token %}
+    <h2 class="text-xl">{% if actividad %}Editar actividad{% else %}Agregar actividad{% endif %}</h2>
+    {{ formulario.as_p }}
+    <button class="boton boton-primario" type="submit">Guardar actividad</button>
+  </form>
+  <div class="panel mt-6 overflow-x-auto">
+    <table class="tabla">
+      <thead><tr><th scope="col">Código</th><th scope="col">Actividad</th><th scope="col">Estado</th></tr></thead>
+      <tbody>
+        {% for fila in actividades %}
+          <tr>
+            <th scope="row"><a href="{% url 'actividad_mayorista' fila.codigo %}">{{ fila.codigo }}</a></th>
+            <td>{{ fila.glosa }}</td>
+            <td>{% if fila.activa %}Habilitada{% else %}Deshabilitada{% endif %}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="3">No hay actividades registradas.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock contenido %}

@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% load l10n %}
+
+{% block titulo %}Tienda{% endblock %}
+{% block robots %}index, follow{% endblock %}
+
+{% block contenido %}
+  <h1 class="text-3xl sm:text-5xl">Correas de cuero a pedido</h1>
+  <p class="mt-3 max-w-xl text-lg text-tinta-suave">Elige el modelo, el color y el largo. El carro te muestra el precio con IVA y el primer plazo disponible del taller.</p>
+
+  <div class="carro-disposicion mt-7">
+    <div class="carro-principal space-y-7">
+      <section aria-labelledby="catalogo-tienda">
+        <h2 id="catalogo-tienda" class="text-2xl">Elige tu correa</h2>
+        {% if hay_catalogo %}
+          <div class="panel mt-3 p-4 sm:p-5">
+            <div class="tienda-selector">
+              <figure class="tienda-vista-previa" data-tienda-vista-previa{% if not foto_seleccionada %} hidden{% endif %}>
+                <img
+                  data-tienda-vista-img
+                  {% if foto_seleccionada %}src="{{ foto_seleccionada.imagen.url }}" width="{{ foto_seleccionada.ancho|unlocalize }}" height="{{ foto_seleccionada.alto|unlocalize }}"{% endif %}
+                  alt="{% if foto_seleccionada %}{{ foto_seleccionada.texto_alternativo }}{% endif %}"
+                  decoding="async"
+                >
+                <figcaption class="tienda-vista-pie">
+                  <span class="tienda-vista-nombre" data-tienda-vista-nombre>{% if variante_seleccionada %}{{ variante_seleccionada.producto.nombre }}{% endif %}</span>
+                  <span class="tienda-vista-detalle" data-tienda-vista-detalle>{% if variante_seleccionada %}{{ variante_seleccionada.get_color_display }} · {{ variante_seleccionada.largo_cm }} cm · {{ precio_seleccionado }}{% endif %}</span>
+                </figcaption>
+              </figure>
+              <form method="post" class="formulario min-w-0 flex-1">
+                {% csrf_token %}
+                {{ agregar.as_div }}
+                <button type="submit" name="accion" value="agregar" class="boton boton-primario mt-3">Agregar al carro</button>
+              </form>
+            </div>
+            {{ fotos_variantes|json_script:"tienda-fotos-variantes" }}
+          </div>
+        {% else %}
+          <p class="panel mt-3 p-4">Por ahora no hay correas disponibles en la tienda.</p>
+        {% endif %}
+      </section>
+
+      <section aria-labelledby="carro-tienda">
+        <h2 id="carro-tienda" class="text-2xl">Tu carro</h2>
+        {% if lineas %}
+          <ul class="mt-3 space-y-3">
+            {% for linea in lineas %}
+              <li class="panel p-4 sm:p-5">
+                <div class="tienda-linea">
+                  {% if linea.foto %}
+                    <img
+                      class="tienda-linea-foto"
+                      src="{{ linea.foto.miniatura.url|default:linea.foto.imagen.url }}"
+                      alt="{{ linea.foto.texto_alternativo }}"
+                      width="{{ linea.foto.ancho|unlocalize }}"
+                      height="{{ linea.foto.alto|unlocalize }}"
+                      loading="lazy"
+                      decoding="async"
+                    >
+                  {% endif %}
+                  <div class="min-w-0 flex-1">
+                    <h3 class="text-lg">{{ linea.variante.producto.nombre }} · {{ linea.variante.get_color_display }} · {{ linea.variante.largo_cm }} cm</h3>
+                    <p class="mt-1 text-tinta-suave">{{ linea.unitario }} por correa</p>
+                    <form method="post" class="formulario mt-3 flex flex-wrap items-end gap-2">
+                      {% csrf_token %}
+                      <input type="hidden" name="variante" value="{{ linea.variante.pk|unlocalize }}">
+                      <div>
+                        <label for="cantidad-{{ linea.variante.pk|unlocalize }}">Cantidad <span class="sr-only">de {{ linea.variante }}</span></label>
+                        <input class="w-24" id="cantidad-{{ linea.variante.pk|unlocalize }}" type="number" name="cantidad" min="0" max="{{ max_cantidad|unlocalize }}" value="{{ linea.cantidad|unlocalize }}" inputmode="numeric" required>
+                      </div>
+                      <button type="submit" name="accion" value="actualizar" class="boton boton-secundario">Actualizar</button>
+                    </form>
+                  </div>
+                </div>
+              </li>
+            {% endfor %}
+          </ul>
+          <p class="mt-2 text-sm text-tinta-suave">Para quitar una correa del carro, actualiza su cantidad a 0.</p>
+        {% else %}
+          <p class="panel mt-3 p-4">Tu carro está vacío.</p>
+        {% endif %}
+      </section>
+    </div>
+
+    <aside class="panel self-start p-4 sm:p-5" aria-labelledby="resumen-tienda">
+      <h2 id="resumen-tienda" class="text-2xl">Resumen del carro</h2>
+      {% if lineas %}
+        <dl class="mt-4 space-y-3">
+          <div class="flex flex-wrap justify-between gap-x-4">
+            <dt>Correas</dt>
+            <dd>{{ total_correas }}</dd>
+          </div>
+          <div class="flex flex-wrap justify-between gap-x-4 border-t border-borde pt-3 font-semibold">
+            <dt>Total con IVA</dt>
+            <dd>{{ total }}</dd>
+          </div>
+          {% if fecha_estimada %}
+            <div class="border-t border-borde pt-3">
+              <dt>Fecha estimada</dt>
+              <dd class="mt-1 text-xl font-semibold">{{ fecha_estimada|date:"j \d\e F \d\e Y" }}</dd>
+            </div>
+          {% endif %}
+        </dl>
+      {% endif %}
+      <p class="mt-3 text-sm {% if sobre_tope %}text-alerta{% else %}text-tinta-suave{% endif %}"{% if sobre_tope %} role="alert"{% endif %}>{{ detalle_plazo }}</p>
+      <p class="mt-2 text-sm text-tinta-suave">Hasta {{ max_cantidad }} correas por encargo. ¿Compras para tu empresa? Usa el <a href="{% url 'portal:solicitar' %}">portal de empresas</a>.</p>
+      {% if fecha_estimada %}
+        <p class="mt-2 text-sm text-tinta-suave">El cupo y la fecha se confirman al completar el encargo.</p>
+        {% if not request.user.is_authenticated %}
+          <p class="mt-2 text-sm text-tinta-suave">Para pagar te pediremos ingresar o crear tu cuenta de cliente. Tu carro se mantiene.</p>
+        {% endif %}
+        <a class="boton boton-primario mt-4" href="{% url 'tienda:checkout' %}">Continuar con el encargo</a>
+      {% endif %}
+    </aside>
+  </div>
+{% endblock %}

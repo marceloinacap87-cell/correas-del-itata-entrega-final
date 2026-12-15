@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block titulo %}Materiales de {{ variante.producto.codigo }} {{ variante.get_color_display }} {{ variante.largo_cm }} cm{% endblock %}
+
+{% block contenido %}
+  <p><a href="{% url 'materiales:lista' %}" class="inline-flex min-h-11 items-center">Volver a materiales</a></p>
+
+  <div class="mt-2 flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <h1 class="text-3xl sm:text-4xl">
+        <span class="text-tinta-suave">{{ variante.producto.codigo }}</span> {{ variante.producto.nombre }}
+      </h1>
+      <p class="mt-2 text-lg">{{ variante.get_color_display }}, {{ variante.largo_cm }} cm</p>
+    </div>
+    {% if puede_gestionar %}
+      <a href="{% url 'materiales:nueva_version' variante.pk %}" class="boton boton-primario">Crear versión nueva</a>
+    {% endif %}
+  </div>
+
+  <section aria-labelledby="vigente-titulo" class="mt-8">
+    {% if lista_activa %}
+      <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <h2 id="vigente-titulo" class="text-2xl">Lista vigente, versión {{ lista_activa.version }}</h2>
+        <p class="text-tinta-suave">desde {{ lista_activa.vigente_desde|date:"d-m-Y" }}</p>
+      </div>
+      <p class="mt-1 max-w-prose text-sm text-tinta-suave">
+        La holgura cubre las fallas de la piel (RN-04). "Para 100 correas" ya la incluye.
+      </p>
+
+      <div class="panel mt-3">
+        <table class="tabla tabla-apilable">
+          <caption class="sr-only">Materiales por correa de la versión {{ lista_activa.version }}</caption>
+          <thead>
+            <tr>
+              <th scope="col">Material</th>
+              <th scope="col" class="cifra">Por correa</th>
+              <th scope="col" class="cifra">Holgura</th>
+              <th scope="col" class="cifra">Para 100 correas</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for linea in lista_activa.lineas.all %}
+              <tr>
+                <td>
+                  <span class="font-semibold">{{ linea.material.nombre }}</span>
+                  <span class="block text-sm text-tinta-suave">
+                    {{ linea.material.codigo }}, {{ linea.material.get_tipo_display|lower }}, se mide en {% if linea.material.unidad == "piel" %}pieles{% else %}unidades{% endif %}
+                  </span>
+                </td>
+                <td class="cifra" data-etiqueta="Por correa">{{ linea.cantidad|floatformat:"-6g" }}</td>
+                <td class="cifra" data-etiqueta="Holgura">{{ linea.holgura_pct|floatformat:"-2g" }} %</td>
+                <td class="cifra font-semibold" data-etiqueta="Para 100 correas">{{ linea.por_cien|floatformat:"-2g" }}</td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="4" class="text-tinta-suave">Esta versión no tiene materiales.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if lista_activa.motivo %}
+        <p class="mt-2 max-w-prose text-sm text-tinta-suave">Motivo de esta versión: {{ lista_activa.motivo }}</p>
+      {% endif %}
+    {% else %}
+      <h2 id="vigente-titulo" class="sr-only">Lista vigente</h2>
+      <div class="aviso bg-alerta-fondo text-alerta">
+        <p class="font-semibold">Esta variante no tiene lista de materiales vigente.</p>
+        <p class="mt-1">Sin lista no se pueden calcular los materiales de los pedidos que la incluyan.</p>
+      </div>
+    {% endif %}
+  </section>
+
+  <section aria-labelledby="historial-titulo" class="mt-10">
+    <h2 id="historial-titulo" class="text-2xl">Historial de versiones</h2>
+    <p class="mt-1 max-w-prose text-sm text-tinta-suave">Una versión no se edita: se crea otra y las anteriores se conservan.</p>
+
+    {% if historial %}
+      <div class="panel mt-3">
+        <table class="tabla tabla-apilable">
+          <caption class="sr-only">Versiones de la lista de materiales, de la más nueva a la más antigua</caption>
+          <thead>
+            <tr>
+              <th scope="col">Versión</th>
+              <th scope="col">Desde</th>
+              <th scope="col">Motivo</th>
+              <th scope="col">Registrada</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for lista in historial %}
+              <tr>
+                <td>
+                  <span class="font-semibold">v{{ lista.version }}</span>
+                  {% if lista.activa %}<span class="estado estado-ok ml-2">Vigente</span>{% endif %}
+                </td>
+                <td data-etiqueta="Desde"><span class="whitespace-nowrap">{{ lista.vigente_desde|date:"d-m-Y" }}</span></td>
+                <td data-etiqueta="Motivo">
+                  {{ lista.motivo|default:"Sin motivo registrado" }}
+                  {# Receta de la versión: permite saber con qué cantidades se calculó un consumo pasado. #}
+                  <details class="mt-1 text-sm">
+                    <summary class="cursor-pointer">Ver receta de la v{{ lista.version }}</summary>
+                    <ul class="mt-1">
+                      {% for linea in lista.lineas.all %}
+                        <li>{{ linea.material.codigo }}: {{ linea.cantidad|floatformat:"-6g" }} por correa{% if linea.holgura_pct %}, +{{ linea.holgura_pct|floatformat:"-2" }} %{% endif %}</li>
+                      {% endfor %}
+                    </ul>
+                  </details>
+                </td>
+                <td data-etiqueta="Registrada">
+                  {% if lista.creado_por %}{{ lista.creado_por.nombre }}{% else %}Carga inicial{% endif %}
+                  <span class="block text-sm text-tinta-suave">{{ lista.creado_en|date:"d-m-Y H:i" }}</span>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="panel mt-3 px-5 py-8">
+        <h3 class="text-xl">Aún no hay versiones registradas</h3>
+        {% if puede_gestionar %}<p class="mt-2 text-tinta-suave">Crea la primera versión con el botón "Crear versión nueva".</p>{% endif %}
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

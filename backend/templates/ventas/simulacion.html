@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block titulo %}Simulación de urgencia{% endblock %}
+
+{% block contenido %}
+  {# Respaldo sin JavaScript de la isla del simulador, que vive en el detalle del pedido (ventas/detalle.html). #}
+  {% if perms.ventas.ver_bandeja %}
+    <p><a href="{% url 'ventas:detalle' numero %}" class="inline-flex min-h-11 items-center">Volver al pedido {{ numero }}</a></p>
+  {% else %}
+    <p><a href="{% url 'inicio' %}" class="inline-flex min-h-11 items-center">Volver a Producción</a></p>
+  {% endif %}
+  <h1 class="mt-2 text-3xl sm:text-4xl">Simular urgencia del pedido {{ numero }}</h1>
+  <p class="mt-2 max-w-prose text-tinta-suave">La tabla compara la cola habitual con un escenario donde este pedido tiene la prioridad más alta. Simular no cambia fechas ni prioridades; el dueño puede aplicarla con un motivo.</p>
+  <div class="panel mt-6 overflow-x-auto">
+    <table class="tabla tabla-apilable">
+      <caption class="sr-only">Pedidos cuya fecha de entrega cambia si el pedido {{ numero }} pasa a ser urgente</caption>
+      <thead><tr><th scope="col">Pedido</th><th scope="col">Fecha base</th><th scope="col">Con urgencia</th><th scope="col">Cambio</th><th scope="col">Compromiso</th></tr></thead>
+      <tbody>
+        {% for fila in impactos %}
+          <tr>
+            <th scope="row">{% if perms.ventas.ver_bandeja %}<a href="{% url 'ventas:detalle' fila.numero %}">Pedido {{ fila.numero }}</a>{% else %}Pedido {{ fila.numero }}{% endif %}{% if fila.numero == numero %} <span class="estado estado-info">Simulado</span>{% endif %}</th>
+            <td data-etiqueta="Fecha base">{{ fila.fecha_base|date:"d-m-Y" }}</td>
+            <td data-etiqueta="Con urgencia">{{ fila.fecha_urgente|date:"d-m-Y" }}</td>
+            <td data-etiqueta="Cambio">{% if fila.cambio_dias > 0 %}<span class="estado estado-alerta">{{ fila.cambio_dias }} día{{ fila.cambio_dias|pluralize }} de atraso</span>{% elif fila.cambio_dias < 0 %}<span class="estado estado-ok">{% widthratio fila.cambio_dias 1 -1 %} día{% if fila.cambio_dias != -1 %}s{% endif %} antes</span>{% else %}Sin cambio{% endif %}</td>
+            <td data-etiqueta="Compromiso">{% if fila.fuera_de_fecha %}<span class="estado estado-peligro">Fuera de fecha</span>{% else %}—{% endif %}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5">Ningún pedido cambia de fecha.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if perms.planificacion.aplicar_urgencias and impactos %}
+    <form method="post" action="{% url 'ventas:aplicar_urgencia' numero %}" class="formulario panel mt-6 max-w-3xl space-y-3 p-4">
+      {% csrf_token %}
+      <input type="hidden" name="huella" value="{{ huella }}">
+      <input type="hidden" name="clave" value="{{ clave }}">
+      <h2 class="text-xl">Aplicar esta urgencia</h2>
+      <p class="text-sm text-tinta-suave">Al aplicarla, el pedido {{ numero }} pasa a la prioridad más alta del taller y toma la fecha «Con urgencia».
+        {% if fuera_de_fecha == 1 %}El pedido marcado «Fuera de fecha» cambia su fecha comprometida a la nueva fecha, y se avisa a su cliente.{% elif fuera_de_fecha %}Los {{ fuera_de_fecha }} pedidos marcados «Fuera de fecha» cambian su fecha comprometida a la nueva fecha, y se avisa a sus clientes.{% else %}Ningún otro pedido queda fuera de su fecha comprometida.{% endif %}
+        Los demás conservan su compromiso. Todo queda en la bitácora con el motivo.</p>
+      <label for="motivo-urgencia">Motivo de la urgencia</label>
+      <input id="motivo-urgencia" name="motivo" maxlength="140" required>
+      <button class="boton boton-primario" type="submit">Aplicar urgencia</button>
+    </form>
+  {% endif %}
+{% endblock %}

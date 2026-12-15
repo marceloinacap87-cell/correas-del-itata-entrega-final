@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block contenido %}
+{% if volver %}<p><a href="{{ volver }}">Volver</a></p>{% endif %}
+<h1 class="mt-3 text-3xl">{{ titulo }}</h1>
+{% if enlaces %}<nav class="mt-3 flex flex-wrap gap-2" aria-label="Acciones disponibles">{% for ruta,etiqueta in enlaces %}<a class="boton boton-secundario" href="{{ ruta }}">{{ etiqueta }}</a>{% endfor %}</nav>{% endif %}
+{% if descripcion %}<p class="mt-2 max-w-2xl">{{ descripcion }}</p>{% endif %}
+{% if formulario %}
+<form method="{{ metodo|default:'post' }}" class="formulario panel mt-4 max-w-xl space-y-3 p-4">
+{% if metodo != "get" %}{% csrf_token %}{% endif %}
+{{ formulario.as_div }}<button class="boton boton-primario" type="submit">{{ boton|default:"Registrar" }}</button>
+</form>
+{% endif %}
+{% if columnas %}
+<div class="panel mt-5 overflow-x-auto">
+<table class="tabla"><caption class="sr-only">{{ titulo }}</caption>
+<thead><tr>{% for columna in columnas %}<th scope="col">{{ columna }}</th>{% endfor %}</tr></thead>
+<tbody>{% for fila in filas %}<tr>{% for celda in fila %}<td>{{ celda|default_if_none:"—" }}</td>{% endfor %}</tr>{% empty %}<tr><td colspan="{{ columnas|length }}">Sin registros.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endif %}
+{% endblock %}

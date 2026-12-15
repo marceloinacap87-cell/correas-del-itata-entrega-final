@@ -1,0 +1,39 @@
+{# Tarjetas de contacto: cada una abre la aplicación que corresponde (HU-66). El horario va en el pie; la página de contacto lo repite (con_horario). #}
+<ul class="grilla-contacto">
+  {% if sitio.enlace_whatsapp %}
+    <li><a class="tarjeta-contacto" href="{{ sitio.enlace_whatsapp }}" target="_blank" rel="noopener noreferrer">
+      <span class="icono-contacto">{% include "sitio/iconos/whatsapp.svg" %}</span>
+      <span><span class="contacto-medio">WhatsApp</span><span class="contacto-dato">{{ sitio.whatsapp }}</span><span class="sr-only"> (se abre en una ventana nueva)</span></span>
+    </a></li>
+  {% endif %}
+  {% if sitio.enlace_instagram %}
+    <li><a class="tarjeta-contacto" href="{{ sitio.enlace_instagram }}" target="_blank" rel="noopener noreferrer">
+      <span class="icono-contacto">{% include "sitio/iconos/instagram.svg" %}</span>
+      <span><span class="contacto-medio">Instagram</span><span class="contacto-dato">{{ sitio.instagram }}</span><span class="sr-only"> (se abre en una ventana nueva)</span></span>
+    </a></li>
+  {% endif %}
+  {% if sitio.enlace_telefono %}
+    <li><a class="tarjeta-contacto" href="{{ sitio.enlace_telefono }}">
+      <span class="icono-contacto">{% include "sitio/iconos/telefono.svg" %}</span>
+      <span><span class="contacto-medio">Llámanos</span><span class="contacto-dato">{{ sitio.telefono }}</span></span>
+    </a></li>
+  {% endif %}
+  {% if sitio.enlace_correo %}
+    <li><a class="tarjeta-contacto" href="{{ sitio.enlace_correo }}">
+      <span class="icono-contacto">{% include "sitio/iconos/correo.svg" %}</span>
+      <span><span class="contacto-medio">Escríbenos</span><span class="contacto-dato">{{ sitio.correo }}</span></span>
+    </a></li>
+  {% endif %}
+  {% if sitio.direccion %}
+    <li>{% if sitio.enlace_mapa %}<a class="tarjeta-contacto" href="{{ sitio.enlace_mapa }}" target="_blank" rel="noopener noreferrer">{% else %}<div class="tarjeta-contacto">{% endif %}
+      <span class="icono-contacto">{% include "sitio/iconos/mapa.svg" %}</span>
+      <span><span class="contacto-medio">Visítanos</span><span class="contacto-dato">{{ sitio.direccion }}</span>{% if sitio.enlace_mapa %}<span class="sr-only"> (ver en el mapa, se abre en una ventana nueva)</span>{% endif %}</span>
+    {% if sitio.enlace_mapa %}</a>{% else %}</div>{% endif %}</li>
+  {% endif %}
+  {% if con_horario and sitio.horario %}
+    <li><div class="tarjeta-contacto">
+      <span class="icono-contacto">{% include "sitio/iconos/reloj.svg" %}</span>
+      <span><span class="contacto-medio">Horario</span>{% for linea in sitio.horario %}<span class="contacto-dato">{{ linea }}</span>{% endfor %}</span>
+    </div></li>
+  {% endif %}
+</ul>

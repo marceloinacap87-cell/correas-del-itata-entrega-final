@@ -1,0 +1,20 @@
+<section class="mt-6" aria-labelledby="traspasos-titulo" data-traspasos-url="{% url 'inicio' %}?traspasos=1" data-traspasos-rol="{{ request.user.rol }}" aria-live="polite">
+  <h2 id="traspasos-titulo" class="mb-4 text-2xl">Por atender en este rol</h2>
+  {% if traspasos %}
+  <ul class="grid gap-4 sm:grid-cols-2">
+    {% for tarea in traspasos %}
+      <li class="panel space-y-2 p-4" data-traspaso="{{ tarea.etapa }}">
+        <p class="text-sm font-semibold">{{ tarea.etapa.label }}</p>
+        <h3 class="text-xl">{{ tarea.titulo }}</h3>
+        <p class="text-tinta-suave">{{ tarea.detalle }}</p>
+        {% if tarea.delegada_al_dueno %}
+          <p class="text-sm">Derivada de {{ tarea.rol_seccion.label }}</p>
+        {% endif %}
+        <a href="{{ tarea.url }}" class="boton boton-primario">{{ tarea.texto_accion }}</a>
+      </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+    <p class="text-tinta-suave">No hay traspasos pendientes en este rol.</p>
+  {% endif %}
+</section>

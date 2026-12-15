@@ -1,0 +1,146 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (Django)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: backend
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: correas
+          POSTGRES_PASSWORD: correas
+          POSTGRES_DB: correas
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U correas -d correas"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:8
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    env:
+      DJANGO_SETTINGS_MODULE: config.settings.test
+      SECRET_KEY: clave-solo-para-ci
+      DEBUG: "false"
+      ALLOWED_HOSTS: localhost,127.0.0.1
+      DATABASE_URL: postgres://correas:correas@localhost:5432/correas
+      REDIS_URL: redis://localhost:6379/0
+      # Sin DJANGO_VITE_DEV_MODE: test.py fuerza dev_mode=True (las pruebas no leen el
+      # manifest) y check --deploy usa el valor por defecto de base.py, que es false.
+      OPENFACTURA_MODO: falso
+      WEBPAY_MODO: falso
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Instalar dependencias de sistema de WeasyPrint
+        working-directory: .
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 fonts-dejavu-core
+
+      - name: Configurar uv y Python 3.13
+        uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.13.x"
+          python-version: "3.13"
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+
+      - name: Dependencias Python
+        run: uv sync --frozen
+
+      - name: Ruff (lint)
+        run: uv run ruff check .
+
+      - name: Ruff (formato)
+        run: uv run ruff format --check .
+
+      - name: Mypy
+        run: uv run mypy motores apps
+
+      - name: Migraciones al día
+        run: uv run python manage.py makemigrations --check --dry-run
+
+      - name: Revisión de despliegue (settings de producción)
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.prod
+          SECRET_KEY: ci-solo-para-revisar-la-configuracion-0123456789-abcdefghij
+          ALLOWED_HOSTS: ejemplo.cl
+        run: uv run python manage.py check --deploy --fail-level WARNING
+
+      - name: Pytest con cobertura (80 % general)
+        run: uv run pytest --cov --cov-report=term-missing
+
+      - name: Cobertura 90 % en motores y servicios (RNF-13)
+        run: uv run coverage report --include="motores/*,apps/*/services.py" --fail-under=90
+
+      - name: Bandit
+        run: uv run bandit -r apps motores config -ll
+
+      - name: pip-audit
+        run: uv run pip-audit
+
+  frontend:
+    name: Frontend (React)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Configurar Node 26
+        uses: actions/setup-node@v5
+        with:
+          node-version: "26"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Dependencias
+        run: npm ci
+
+      - name: ESLint
+        run: npm run lint
+
+      - name: TypeScript
+        run: npm run typecheck
+
+      - name: Vitest
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      - name: npm audit
+        run: npm audit --audit-level=high

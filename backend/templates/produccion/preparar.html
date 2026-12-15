@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block titulo %}Preparar orden de trabajo{% endblock %}
+
+{% block contenido %}
+  {% if perms.ventas.ver_bandeja %}
+    <p><a href="{% url 'ventas:detalle' pedido.numero %}">Volver al pedido {{ pedido.numero }}</a></p>
+  {% else %}
+    <p><a href="{% url 'produccion:bandeja' %}">Volver a órdenes de trabajo</a></p>
+  {% endif %}
+  <h1 class="mt-2 text-3xl sm:text-4xl">Preparar orden de trabajo</h1>
+  <p class="mt-2">Pedido {{ pedido.numero }} · Prioridad {{ pedido.prioridad }}{% if pedido.fecha_comprometida %} · Entrega {{ pedido.fecha_comprometida|date:"d-m-Y" }}{% endif %}</p>
+  <form method="post" class="formulario panel mt-4 max-w-xl space-y-3 p-4">
+    {% csrf_token %}
+    {{ formulario.as_div }}
+    <button class="boton boton-secundario" type="submit" name="accion" value="previsualizar">Recalcular lotes</button>
+  </form>
+  {% if propuesta %}
+    <section class="mt-6" aria-labelledby="propuesta-titulo">
+      <h2 id="propuesta-titulo" class="text-xl">Lotes propuestos</h2>
+      <div class="panel mt-3 overflow-x-auto">
+        <table class="tabla">
+          <thead><tr><th scope="col">Lote</th><th scope="col">Variante</th><th scope="col">Correas</th></tr></thead>
+          <tbody>
+            {% for lote in propuesta %}
+              <tr><th scope="row">{{ forloop.counter }}</th><td>{{ lote.linea.variante }}</td><td>{{ lote.cantidad }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <form method="post" class="formulario mt-4 max-w-xl space-y-3">
+        {% csrf_token %}
+        <input type="hidden" name="clave" value="{{ formulario.clave.value }}">
+        <input type="hidden" name="maximo" value="{{ maximo|stringformat:'d' }}">
+        {% if reserva_incompleta %}
+          <p class="aviso bg-alerta-fondo text-alerta">El pedido no cuenta con la reserva completa de materiales.</p>
+          {% if es_dueno %}
+            <label><input type="checkbox" name="sin_reserva_completa" value="true"> Generar orden sin reserva completa (excepción del dueño)</label>
+            <label for="motivo-excepcion-reserva">Motivo de la excepción</label>
+            <input id="motivo-excepcion-reserva" name="motivo" maxlength="200">
+          {% endif %}
+        {% endif %}
+        <button class="boton boton-primario" type="submit" name="accion" value="generar">Generar orden de trabajo</button>
+      </form>
+    </section>
+  {% endif %}
+{% endblock %}

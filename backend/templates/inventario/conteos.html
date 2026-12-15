@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block titulo %}Conteos físicos{% endblock %}
+{% block contenido %}
+<a href="{% url 'inventario' %}">Volver a inventario</a>
+<h1 class="mt-3 text-3xl">Conteos físicos</h1>
+<p class="mt-2">Una diferencia genera un ajuste pendiente de aprobación en Inventario.</p>
+<form method="post" class="formulario panel mt-4 max-w-xl space-y-3 p-4">
+  {% csrf_token %}{{ formulario.as_div }}<button class="boton boton-primario" type="submit">Registrar conteo</button>
+</form>
+<div class="panel mt-5 overflow-x-auto">
+<table class="tabla"><caption class="sr-only">Historial de conteos</caption>
+<thead><tr><th scope="col">Material</th><th scope="col">Registrado</th><th scope="col">Contado</th><th scope="col">Diferencia</th><th scope="col">Ajuste</th></tr></thead>
+<tbody>{% for fila in filas %}<tr><td>{{ fila.material }}</td><td>{{ fila.registrado }}</td><td>{{ fila.contado }}</td><td>{{ fila.diferencia }}</td>
+<td>{% if fila.movimiento.aplicado_en %}Aprobado{% elif fila.movimiento %}Pendiente{% else %}Sin diferencia{% endif %}</td></tr>{% empty %}<tr><td colspan="5">Aún no hay conteos.</td></tr>{% endfor %}</tbody></table>
+</div>
+{% include "sitio/parciales/_paginacion.html" with pagina=filas etiqueta="Páginas de conteos" %}
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titulo %}{% if pagina == 'privacidad' %}Política de privacidad{% else %}Términos de venta{% endif %}{% endblock %}
+{% block descripcion %}{% if pagina == 'privacidad' %}Cómo {{ nombre_sitio }} trata tus datos personales.{% else %}Condiciones de venta de {{ nombre_sitio }}, incluido el derecho a retracto.{% endif %}{% endblock %}
+{% block robots %}index, follow{% endblock %}
+
+{% block pagina %}
+  <article class="seccion-publica legal" aria-labelledby="titulo-legal">
+    {% include "sitio/parciales/_mensajes.html" %}
+    <h1 id="titulo-legal" class="titulo-seccion">{% if pagina == 'privacidad' %}Política de privacidad{% else %}Términos de venta{% endif %}</h1>
+    <div class="prosa">
+      {% if sin_version %}<p role="status">Texto inicial sin versión aprobada. El registro de nuevas cuentas requiere publicar una política versionada.</p>{% endif %}
+      {% if pagina == 'privacidad' %}{{ sitio.politica_privacidad_html|default:"<p>Aún no publicamos la política de privacidad. Escríbenos si tienes dudas sobre tus datos.</p>" }}{% else %}{{ sitio.terminos_venta_html|default:"<p>Aún no publicamos los términos de venta. Escríbenos si tienes dudas antes de comprar.</p>" }}{% endif %}
+    </div>
+  </article>
+{% endblock pagina %}

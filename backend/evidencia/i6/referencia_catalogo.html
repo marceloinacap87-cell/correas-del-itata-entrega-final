@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Talabartería Chillán - Artesanía en Cuero Elegante</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Lora:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    /* Base Styles */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    /* Variables de Color: Definición de la paleta de colores elegante */
+    :root{
+      --background-header: #1A1A1A;
+      --text-dark-cafe: #4A2C21;
+      --main-dark-charcoal: #333333;
+      --taupe-gray: #8A8A8A;
+      --off-white: #F8F8F8;
+      --soft-cream: #EAE0D5;
+      --antique-gold: #B59410;
+      --light-taupe: #CFC0AD;
+      --deep-chestnut: #5B2E1D; /* agregado para degradados referenciados */
+    }
+
+    body{
+      font-family: 'Lora', serif;
+      line-height: 1.7;
+      color: var(--main-dark-charcoal);
+      background-color: var(--off-white);
+      overflow-x: hidden;
+    }
+    html { scroll-behavior: smooth; }
+
+    /* Enlaces y botones */
+    a { text-decoration: none; color: var(--antique-gold); transition: color .3s ease; }
+    a:hover { color: var(--deep-chestnut); }
+
+    .cta-button{
+      display:inline-flex; align-items:center; gap:.8rem;
+      background: linear-gradient(45deg, var(--antique-gold), #A07F00);
+      color: var(--main-dark-charcoal); padding:1.2rem 2.8rem;
+      border-radius:4px; font-size:1.3rem; font-weight:700;
+      transition:all .3s ease; box-shadow:0 5px 20px rgba(181,148,16,0.3);
+      border:none; letter-spacing:1px;
+    }
+    .cta-button:hover{ transform: translateY(-5px); box-shadow:0 8px 25px rgba(181,148,16,0.4); background: linear-gradient(45deg,#A07F00,var(--antique-gold)); color: white; }
+
+    /* Header */
+    .header{
+      position: fixed; top:0; width:100%;
+      background: var(--background-header);
+      backdrop-filter: blur(8px);
+      z-index:1000; padding:1.2rem 0; transition: all .4s ease;
+      box-shadow: 0 1px 10px rgba(0,0,0,0.05);
+    }
+    .header.scrolled{ box-shadow: 0 4px 20px rgba(0,0,0,0.15); }
+
+    .nav-container{
+      max-width:1200px; margin:0 auto;
+      display:flex; justify-content:space-between; align-items:center;
+      padding: 0 2.5rem;
+    }
+    .nav-menu{ display:flex; list-style:none; gap:2.5rem; }
+    .nav-link{ color:var(--soft-cream); font-weight:400; position:relative; padding:.6rem 1.2rem; border-radius:2px; transition: all .3s; }
+    .nav-link::after{ content:''; position:absolute; bottom:0; left:50%; transform:translateX(-50%); width:0; height:1px; background:var(--antique-gold); transition: width .3s ease-out; }
+    .nav-link:hover::after{ width:80%; }
+    .nav-link:hover{ color:var(--antique-gold); }
+
+    .hamburger{ display:none; flex-direction:column; cursor:pointer; padding:.5rem; }
+    .hamburger span{ width:30px; height:3px; background:var(--soft-cream); margin:4px 0; transition:.3s; border-radius:2px; }
+
+    /* Hero */
+    .hero{
+      height:90vh;
+      position:relative;
+      overflow:hidden;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+    }
+
+    .hero-video{
+      position:absolute;
+      top:50%;
+      left:50%;
+      min-width:100%;
+      min-height:100%;
+      transform:translate(-50%, -50%);
+      object-fit:cover;
+      z-index:1;
+    }
+
+    .hero-content{
+      max-width:700px; color:#2e2116; z-index:2;
+      animation: fadeInUp 1.2s ease-out;
+      padding: 1.5rem; border-radius:10px;
+      background-color: rgba(255,255,255,0.35); /* semitransparente para legibilidad */
+      box-shadow: 0 8px 30px rgba(7,2,2,0.12);
+    }
+    .hero h1{ font-family:'Playfair Display', serif; font-size:3.2rem; margin-bottom:1rem; color:var(--text-dark-cafe); }
+    .hero h3{ font-size:1.1rem; font-weight:400; color:var(--main-dark-charcoal); }
+
+    /* Sections */
+    .section{ padding:6rem 2rem; max-width:1200px; margin:0 auto; }
+    .section-title{ text-align:center; font-family:'Playfair Display', serif; font-size:2.4rem; color:var(--text-dark-cafe); margin-bottom:2rem; position:relative; font-weight:700; }
+    .section-title::after{ content:''; position:absolute; bottom:-12px; left:50%; transform:translateX(-50%); width:120px; height:4px; background: linear-gradient(45deg,var(--antique-gold),var(--deep-chestnut)); border-radius:2px; }
+
+    /* --- MEJORA: Categoria / Products --- */
+    .category-bar{
+      display:flex; gap:.75rem; justify-content:center; margin-bottom:2rem; flex-wrap:wrap;
+    }
+    .category-btn{
+      background: transparent; border:1px solid var(--light-taupe); padding:.6rem .9rem; border-radius:6px;
+      font-weight:600; cursor:pointer; transition: all .2s ease; color:var(--main-dark-charcoal);
+    }
+    .category-btn.active{
+      background: linear-gradient(45deg,var(--antique-gold),var(--deep-chestnut));
+      color: white; border-color: transparent; box-shadow: 0 6px 18px rgba(91,46,29,0.18);
+    }
+
+    .products-grid{
+      display:grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap:1.5rem; margin-top:1rem;
+    }
+
+    .product-card{
+      background:white; border-radius:8px; overflow:hidden;
+      box-shadow:0 8px 25px rgba(0,0,0,0.08); transition: all .35s ease;
+      display:flex; flex-direction:column; border:1px solid var(--soft-cream);
+    }
+    .product-card:hover{ transform: translateY(-8px); box-shadow:0 18px 40px rgba(0,0,0,0.15); }
+    .product-image-placeholder{ height:150px; background-color:var(--light-taupe); display:flex; align-items:center; justify-content:center; overflow:hidden; position:relative; }
+    .product-image-placeholder img{ width:100%; height:100%; object-fit:cover; transition: transform .5s ease; }
+    .product-card:hover .product-image-placeholder img{ transform: scale(1.05); }
+    .product-info{ padding:1.2rem; text-align:center; flex:1; display:flex; flex-direction:column; justify-content:space-between; }
+    .product-title{ font-family:'Playfair Display', serif; font-size:1.1rem; color:var(--text-dark-cafe); margin-bottom:.6rem; font-weight:700; }
+    .product-description{ color:var(--taupe-gray); margin-bottom:1rem; line-height:1.3; font-size:.95rem; }
+    .product-price{ font-size:1.05rem; color:var(--antique-gold); font-weight:700; margin-top: .6rem; }
+
+    /* About */
+    .about{ background:var(--soft-cream); border-top:1px solid var(--light-taupe); border-bottom:1px solid var(--light-taupe); }
+    .about-content{ display:grid; grid-template-columns:1.2fr 0.8fr; gap:2.5rem; align-items:center; }
+    .about-text{ font-size:1.05rem; line-height:1.8; color:var(--text-dark-cafe); text-align:justify; }
+    .about-image{ height:380px; background-color:var(--deep-chestnut); border-radius:8px; overflow:hidden; display:flex; align-items:center; justify-content:center; box-shadow:0 10px 30px rgba(0,0,0,0.08); }
+    .about-image img{ width:100%; height:100%; object-fit:cover; }
+
+    /* Contact - AJUSTE ELEGANTE PARA RECUADROS */
+    .contact-container{ display:grid; grid-template-columns:1fr; gap:1.4 rem; align-items:flex-start; }
+    .contact-item{ display:flex; align-items:center; gap:0.6rem; padding:1rem; background:white; border-radius:8px; box-shadow:0 8px 20px rgba(0,0,0,0.05); border:1px solid var(--light-taupe); transition: all 0.3s ease; }
+    .contact-icon{ width:35px; height:35px; background: linear-gradient(45deg,var(--antique-gold),#A07F00); border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; font-size:0.8rem; flex-shrink:0; }
+    .contact-item h4{ font-family:'Playfair Display', serif; color:var(--text-dark-cafe); margin-bottom:0; font-size:0.70rem; }
+    .contact-item p{ color:var(--main-dark-charcoal); font-size:0.8rem; word-break: break-all; }
+
+    /* Footer */
+    .footer{ background:var(--main-dark-charcoal); color:var(--soft-cream); text-align:center; padding:3rem 1.5rem 1.2rem; }
+    .footer-content{ max-width:1200px; margin:0 auto; display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:1.5rem; margin-bottom:1.5rem; text-align:left; }
+    .footer-section h3{ font-family:'Playfair Display', serif; color:var(--antique-gold); margin-bottom:.8rem; font-size:1.1rem; display:flex; align-items:center; gap:.6rem; }
+    .footer-section p{ font-size:.95rem; line-height:1.6; color:var(--taupe-gray); }
+    
+    /* RECUADRO DESTACADO HORARIO */
+    .footer-section.horario-box {
+      border: 1px solid var(--antique-gold);
+      padding: 1.5rem;
+      border-radius: 8px;
+      background: rgba(181, 148, 16, 0.05);
+    }
+    .horario-destacado {
+      font-size: 1.3rem !important; /* Letra un poco más grande */
+      color: var(--antique-gold);
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+    .horario-texto {
+      font-size: 1.1rem !important;
+      font-weight: 600;
+      color: var(--soft-cream);
+    }
+
+    .footer-links{ list-style:none; display:flex; flex-direction:column; gap:.5rem; }
+    .footer-links a{ color:var(--soft-cream); text-decoration:none; position:relative; padding-left:16px; }
+    .footer-links a::before{ content:'•'; position:absolute; left:0; color:var(--antique-gold); }
+    .footer-bottom{ border-top:1px solid rgba(248,248,248,0.06); padding-top:1rem; opacity:.95; font-size:.9rem; color:var(--taupe-gray); text-align:center; }
+
+    .logo{ display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--antique-gold); font-size:1.2rem; }
+    .logo-img{ height:42px; width:auto; vertical-align:middle; border-radius:6px; }
+
+    @keyframes fadeInUp{ from{ opacity:0; transform: translateY(20px);} to{ opacity:1; transform: translateY(0);} }
+
+    /* WhatsApp Button */
+    .whatsapp-btn{
+      position:fixed; bottom:30px; right:30px; background:#25D366; color:white; border-radius:50%;
+      width:65px; height:65px; display:flex; align-items:center; justify-content:center; font-size:1.6rem;
+      text-decoration:none; box-shadow:0 5px 20px rgba(37,211,102,0.35); z-index:1000; animation: pulse 2.2s infinite;
+    }
+    .whatsapp-btn:hover{ transform: scale(1.12); box-shadow:0 8px 25px rgba(37,211,102,0.45); }
+    @keyframes pulse{ 0%{ box-shadow:0 5px 20px rgba(37,211,102,0.35);} 50%{ box-shadow:0 5px 25px rgba(37,211,102,0.6);} 100%{ box-shadow:0 5px 20px rgba(37,211,102,0.35);} }
+
+    /* Responsive */
+    @media (max-width: 1200px){ .products-grid{ grid-template-columns: repeat(4, 1fr); } }
+    @media (max-width: 992px){
+      .nav-container{ padding:0 1.5rem; }
+      .hero h1{ font-size:2rem; }
+      .hero h3{ font-size:1rem; }
+      .products-grid{ grid-template-columns: repeat(3, 1fr); }
+      .about-content, .contact-container{ grid-template-columns:1fr; gap:1.5rem; }
+      .about-image{ height:300px; }
+    }
+    @media (max-width: 768px){
+      .hamburger{ display:flex; }
+      .nav-menu{
+        position:fixed; left:-100%; top:70px; flex-direction:column; background-color: var(--main-dark-charcoal);
+        width:100%; text-align:center; transition: .35s ease-in-out; box-shadow:0 10px 30px rgba(0,0,0,0.15); padding:2.5rem 0;
+      }
+      .nav-menu.active{ left:0; }
+      .nav-link{ padding:1rem 0; font-size:1.05rem; color:var(--soft-cream); }
+      .products-grid{ grid-template-columns: repeat(2, 1fr); }
+      .hero{ background-attachment: scroll; }
+    }
+    @media (max-width: 480px){
+      .products-grid{ grid-template-columns: 1fr; }
+      .hero h1{ font-size:1.6rem; }
+      .hero-content{ padding:.9rem; }
+      .logo-img{ height:40px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header" id="header">
+    <nav class="nav-container">
+      <a href="#inicio" class="logo">
+        <svg viewBox="0 0 906 906" xmlns="http://www.w3.org/2000/svg">
+<path fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"
+d="M78.5 415.7c-2.4.2-2.3 2.5-2.4 3.8-.9 8.2-1.6 16.3-2.1 24.5-1.5 22.9-.4 45.8 2.5 68.5 2.2 16.7 5.3 33.3 9.9 49.5 12.5 44.1 31.9 84.8 59.5 121.5 27.7 36.9 60.8 67.9 99.5 93 28.4 18.4 58.9 32.4 91.1 42.4 21 6.5 42.5 11.3 64.4 14 17.9 2.2 35.9 3.6 54 3.1 20.5-.7 40.8-2.5 61.1-6.2 19.6-3.6 38.8-8.4 57.5-14.9 31.9-11 61.8-26.1 89.5-45.4 44.3-30.9 80.8-68.9 108.7-115.4 20.3-33.9 34.8-70 43.6-108.2 5.6-24.4 8.4-49.3 8.9-74.4.3-17.8-.8-35.4-2.6-53-11.7-1.1-1.3-1.8-3.2-1.9M556.5 231.7c-3.6 2.1-6.6-1.1-10-1.5-19.6-2.5-39.3-3-59-2-34.5 1.7-68.4 7.5-101 19.4-38.3 13.9-72.5 34.6-101 64-18.1 18.7-32.8 39.8-45.2 62.8-20.9 38.8-32 80.6-39.3 123.6-4.6 27.3-4.6 54.9-3.9 82.5.2 9.8 1.9 19.6 2.9 29.5M554 233c-1.6 6.9-3.8 8.4-10.5 8-17.3-1.1-34.6-2.3-52-1.4-27 1.3-53.5 5.1-79.6 12.7-20.2 5.9-39.5 13.3-57.9 23.2-32.5 17.5-59.8 41-81.6 71-16.7 23-29.4 48-39 74.6-9.8 27.5-16.5 55.7-20.5 84.6-3.1 21.9-4.5 43.9-3.9 66 .4 13.4 1.4 26.8 3.5 40M539.5 252.5c-18-1.3-35.9-2.6-54-1.2-17.1 1.4-34.2 3.2-50.9 6.8-20 4.4-39.4 10.6-58.1 19.3-21.9 10.2-41.9 23-60 39-21.3 18.8-38.4 40.6-52.1 65.5-12.4 22.7-21.1 46.7-28 71.5-4.5 16.2-7.8 32.5-10.5 49-2.6 15.7-3.7 31.6-4.6 47.5-1.2 20.9 1 41.7 2.5 62.5M530.5 262.7c-7.5-.1-15-.4-22.5-.2-16.2.3-32.3 1.7-48.5 3.8-23.1 3.1-45.4 8.8-67 17.5-22.2 9-42.3 21.2-61 36.1-28.4 22.7-49.5 51-64.5 83.9-7.7 16.9-13.6 34.5-18.5 52.5-7.4 27-12.2 54.5-14 82.5-1.4 22.7-1.5 45.4 1.9 68 .4 2.6 1.3 2.7 3.1 2.5M618 329.5c-3.4-1.4-5.8-3.9-7.5-7-5.5-10.2-12.5-19.4-19-29-2.4-3.6-5.3-4.3-9.5-3.6-22.7 3.9-43.5 13.1-64 23.1-1 .5-2.2 1.6-3 1.4-8.6-2.9-15.4 2.3-22.5 5.2-31.7 13-61.7 29-89.1 49.8-32.1 24.4-58.8 53.8-81 87.5-21.6 32.9-38.1 68.3-52 105-5.1 13.6-10 27.3-14.5 41-.6 1.9-1.4 3.7-.9 5.8M449.5 420.5c.2 2.6-.4 4.5-2.4 6.6-3.8 3.8-4.1 9.4-5.1 14.4-2 10.9-.5 21.7.8 32.5 2.1 16.9 6.6 33 12.1 49 7 20.3 17 39.3 26.6 58.5 14.8 29.6 29.2 59.3 40.4 90.5 7.7 21.4 14.7 43.1 19.1 65.5.3 1.5 1.3 3.2.9 4.5-2.6 8.3 2.9 14.5 5.1 21.5.6 2 2.1 3.7 2 6M252.5 610.2c1.3-.5 2.2-1.7 4-1 5.8 2.7 12.3 1.7 18.5 2.4 12.1 1.4 24.1 3 36 5.3 27.4 5.2 54.2 12.8 79.9 23.6 33.2 13.9 64.5 31.1 92.7 53.7 18.3 14.7 34.8 31.2 49.8 49.2 1.9 2.2 3.8 4.1 6.6 4.9M515 315c-.4 5.6-5 8.3-8.5 11.4-20.6 18.4-34 40.9-39.4 68-1.8 8.9-2.1 17.9-2.1 27 0 18 6.6 34 16.6 48 8 11.6 19.3 19.2 32.5 23.3 7.8 2.4 16 4 24.5 2.3 5.2-1.1 10.6-1 16-1.6 3.3-.4 5.6 2 8.5 2.7 6.1 1.5 12.4.9 18.6 1.6 14.6 1.7 29.4 1.8 44 3.4 13.3 1.4 26.7 2.2 40 3.6 5.8.6 12 3 18 .3M637.5 399.5c-1.7 1.1-2.5 2.8-2.9 4.5-4.5 18.4-13.9 34.1-26 48.6-12.1 14.4-26.8 25.1-43.2 33.8-3.4 1.8-7.3 2.6-9 6.6M596 273.5c0 3.3.9 6.2 3 9 8.1 11 15.1 22.5 19.6 35.5.8 2.4 1.9 4.4 1 7-1.5 4.1 0 8 1 12 3.2 12.4 9.5 23.7 13 36 2.2 7.5 2.3 15.4 4 23 .2 1-.1 2.4.5 2.9 8.2 7 9.8 17.5 13.8 26.6 10.6 23.7 20.3 47.7 30.9 71.3 1.6 3.6 1.7 7.2 2.9 10.7 2.6 7.4 7.8 13.3 9.9 20.9 2 7.1 4.8 14 7.1 21 1.5 4.7 0 8.1-2.1 12-6.3 12.1-14.2 22.7-25 31.1-1.8 1.4-3.7 1.7-5.6 2.4M687.5 514.5c-3 1.2-4 4-5 6.5-6 16-10.4 32.4-12.6 49.4-.8 5.8-2.5 11.7-1.7 17.4.8 5.3.3 10.1-1.2 15M533 497c.6 2.6 2.1 4.6 4 6.5 18.8 18.5 39.1 35.2 62.1 48.4 2.8 1.6 3.5 3.7 3.5 6.5M613 560c-7.5 17.9-1.2 36.9 21 40.1 6.4.9 12.7.9 19 1.6 2.6-7.1-1-12.4-3.5-17.6-6.8-13.8-19.8-19.6-33.5-24-2.8-.9-4.1-2-4.5-4.6M620 233c1.1 4.4-2.2 7.3-4.1 10.4-3.9 6.5-7.8 12.9-11.5 19.5-1.9 3.5-1.7 5.6 1 8.6 13.7 15.2 22.3 33.2 26.9 53 .8 3.5 1.5 6.9 3.2 10M622 393c-.5-1.1-1.8-1-2.3-2.9-2-8.7-4.1-17.5-8.2-25.6-.2-.4-.7-.7-1-.1-10.1 1.5-20.3 3-29.9 6.3-6.1 2.1-11.4 1.2-17.1.2M450.5 106c.8-.6 1.4-1.2 2.5-1.6 5.1-1.7 7.4-5.5 7-10.9-.3-5-2.9-7.4-8.5-9.1-4.9-1.5-9.7-.5-14.6-1-1.8 13.4-.3 26.3-1.5 39.1M603 222.5c1.4 5.8.2 11.4-2.6 16.5-3.4 6.1-5.7 12.6-7.8 19.1-1.5 4.7-4.1 7.1-8.6 8.5-6.2 1.9-12.2 5.3-18.5 6.1-5.1.7-8.4 2.7-11.5 6.3-1.2 1.4-3 2.4-4.5 3.6M614.5 207.5c-2.9 1-3.9 4-5.4 6.1-3.2 4.6-7.4 7.5-12 10.7-10.7 7.5-19.4 17.3-26.7 28.2-2.9 4.3-5.8 8.6-8.6 12.9-1.6 2.5-1.9 4.9-1.9 7.6M622.5 126.5c-4.1-6.5-9.8-9.9-17.5-8.5-9.8 1.7-14.9 8.4-17 17.5-2.1 9.4 1.7 16.9 14.5 22 1.6.6 3.2 1.5 5 1M488.5 82.5c1.6 6.4-.5 12.7-.8 19-.4 8.3-1.8 16.6-1.7 25M82 359c13 3.3 26 6.7 39 10 .4.1 1-.3 1.5-.5M345.5 99c3.7 12.3 7.3 24.7 11 37 .2.8 0 1.7 0 2.5M405.5 85.5c-5.2.7-10.3 2.1-15.5 2-2.8 0-4 .9-3.6 4.1 1.5 11 2.7 22 4.1 33 .3 2.7 1.3 3.8 4.5 3.1 5.4-1.1 11-1.4 16.5-2.1M814.5 351.5c-.1 1 .4 1.7-1.5 2.1-12.6 2.7-24.7 7.3-37.5 8.9M162 274c-3.1 5-6.2 10.1-9.6 15.5-6.2-3.6-12.3-7.1-18.4-10.6-5.3-3-10.7-5.9-16-9-1.2-.7-1.7.1-2.5.1M804.5 325.5c-2.4-1.2-4.3.3-6.5 1-10.2 3.1-20.5 6.2-30.5 10M806 322.5c-.1 6.8-5.2 10.8-9 15.4-5.3 6.4-11 12.4-16.4 18.6-1.2 1.4-2.7 2.8-2.5 5M212 188.5c-1.2-2.5 0-5.4-1.4-8-3.3-6.5-9.3-7.7-16-2.9-1.9 1.4-3.6 3-5.5 4.5-3 2.4-2.6 4.4-.1 7.1 7.6 8.1 14.9 16.4 22.7 25.2 5.5-4.7 12.1-8.7 14.8-16.3 2.2-6.2-1.5-11-8-10.6-3.6.2-6.5 1.4-9 4-2.9 2.9-6 5.7-9 8.5M98.5 310.5c8 10.3 18.3 18.4 27 28 1.3 1.4 3.6 2.3 3 4.9M754.5 235.5c-10.7 6.8-21.3 13.5-32.2 20.5 5 7 9.6 13.3 14.2 19.5M243.5 140.5c-1.8 5.5.5 10.7 1.1 16 1 9.7 2.9 19.3 4.4 29M699.5 175.5c-9 10-18 20-27 30M461.5 123.5c-3.3-4.3-7.3-8.3-9.8-13.1-2.1-4-4.6-5.3-8.7-4.9-2 .2-4 0-6 0M724 199c-9.7 8.5-19.4 17-29.4 25.8 5.5 6.3 11 12.5 16.4 18.7M783.5 279.5c-3.1 1.9-6.7 1.7-10.1 2.8-8.3 2.7-17 4.4-25.4 6.8-1.7.5-3 .3-4.5-.1M509 128c7.9-11.6 15.8-23.2 23.9-35.2 3.3 5.8 2.7 11.7 3.6 17.3 1.3 8 2.2 16 3 24 .2 2 1.1 1.4 2.1 1.5M142.5 312c-5.5.9-11 .5-16.5 0-7.5-.6-15-1.1-22.5-1.5-1-.1-2 .3-3 .5M574 372.5c1.2 3.1 3.3 5.6 5.5 8 4.1 4.7 7.3 10.1 10.6 15.5.9 1.4 1.5 3.5 4.4 2.6 8.3-2.6 16.7-4.8 25-7.1M174.5 258.5c-.6-5.8-4.4-10.1-7-15-4.1-7.6-8.6-15-12.9-22.5-.2-.4 0-1 0-2.8 13.8 4.2 26.7 10 40 14.3M783.5 281c.5 4.3-3.2 6.5-5.1 9.4-6.2 9.5-12.9 18.7-19.4 28M299.5 157.5c-5.1-12.5-10.2-24.9-15.5-37.8 6-3.7 12.1-6 19-5.1 3.9.5 7.8 6.2 8 10.9.2 3.5-3.2 8.5-7 10-3.6 1.3-7.2 2.5-10.5 4.5M275.5 168.5c-5.4-3.8-10.2-8.5-15-13-5.3-4.9-10.3-10.2-16.5-14M640 155c7 4.8 14 9.7 21 14.5M518 116.5c5.9 2.8 12.1 4.3 18.5 5M306 135.5c5.9 4 10.5 9.8 17.5 12.1M755 288.5c2.9 6.5 6.7 12.4 11 18M266 162c-5.5 4.2-12.2 6.4-18 10M672 155c-7.8 10.8-15 22.1-23.5 32.5M128 313c-1.4 6.4-4.6 12-8 17.5M648.5 139.5c-4.9 9.2-11.7 17.1-17 26-1.4 2.3-3 4.4-4.5 6.5M632.5 221.5c-3.5 4.1-8 7-11.9 10.6-.7.6-1.3.5-1.6.4-3.3-1.2-5.8.5-8.6 2-2.2 1.2-4.7 2.1-7.4 1.6M406.5 105.5c-5.5.8-11 1.6-16.5 2.5M183 229.5c-4.1 5.5-8.3 11-13.5 15.5M84.5 348c-3.3 1.1-2.2 4.3-2.9 6.5-1.9 6.3-3.4 12.7-5 19M357.5 93.5c-7.4 3-15.2 5.1-23 7-.5.1-1 .6-1.5 1"/>
+</svg> Talabartería Chillán
+      </a>
+
+      <ul class="nav-menu" id="nav-menu">
+        <li><a href="#inicio" class="nav-link">Inicio</a></li>
+        <li><a href="#productos" class="nav-link">Productos</a></li>
+        <li><a href="#sobre-nosotros" class="nav-link">Sobre Nosotros</a></li>
+        <li><a href="#contacto" class="nav-link">Contacto</a></li>
+      </ul>
+
+      <div class="hamburger" id="hamburger" aria-label="Abrir menú" role="button" tabindex="0">
+        <span></span> <span></span> <span></span>
+      </div>
+    </nav>
+  </header>
+
+  <section class="hero" id="inicio">
+  <video class="hero-video" autoplay muted loop playsinline>
+    <source src="images/Video_XILOGRAFIA.mp4" type="video/mp4">
+    Tu navegador no soporta video.
+  </video>
+  <div class="hero-content">
+    <h1>Talabartería Chillán</h1>
+    <h3>Artesanía en cuero hecha con pasión y maestría, piezas que cuentan historias.</h3>
+  </div>
+</section>
+
+  <section class="section" id="productos">
+    <h2 class="section-title">Nuestros Productos</h2>
+
+    <div class="category-bar" role="tablist" aria-label="Categorías de productos">
+      <button class="category-btn active" data-filter="all">Todos</button>
+      <button class="category-btn" data-filter="cinturones">Cinturones</button>
+      <button class="category-btn" data-filter="monturas">Monturas</button>
+      <button class="category-btn" data-filter="bolsos">Bolsos</button>
+      <button class="category-btn" data-filter="accesorios">Accesorios</button>
+      <button class="category-btn" data-filter="ecuestre">Ecuestre</button>
+      <button class="category-btn" data-filter="viaje">Viaje</button>
+    </div>
+
+    <div class="products-grid" id="products-grid">
+      <div class="product-card" data-category="cinturones accesorios">
+        <div class="product-image-placeholder">
+          <img src="images/CORREA.jpg" alt="Cinturón Artesanal">
+        </div>
+        <div class="product-info">
+          <div>
+            <h3 class="product-title">Cinturones Artesanales</h3>
+            <p class="product-description">Diseños exclusivos en cuero genuino, la fusión perfecta entre tradición y estilo contemporáneo.</p>
+          </div>
+          <span class="product-price">$45.000 - $65.000 CLP</span>
+        </div>
+      </div>
+
+      <div class="product-card" data-category="monturas ecuestre">
+        <div class="product-image-placeholder">
+          <img src="images/montura.jpeg" alt="Montura de Autor">
+        </div>
+        <div class="product-info">
+          <div>
+            <h3 class="product-title">Monturas de Autor</h3>
+            <p class="product-description">Piezas maestras de equitación, elaboradas con precisión para confort y durabilidad inigualables.</p>
+          </div>
+          <span class="product-price">$450.000 - $650.000 CLP</span>
+        </div>
+      </div>
+
+      <div class="product-card" data-category="accesorios">
+        <div class="product-image-placeholder">
+          <img src="images/mochila.png" alt="Accesorios Personalizados">
+        </div>
+        <div class="product-info">
+          <div>
+            <h3 class="product-title">Accesorios Personalizados</h3>
+            <p class="product-description">Fundas y cartucheras con acabados detallados, diseñadas a la medida para cada necesidad.</p>
+          </div>
+          <span class="product-price">$25.000 - $85.000 CLP</span>
+        </div>
+      </div>
+
+      <div class="product-card" data-category="bolsos accesorios viaje">
+        <div class="product-image-placeholder">
+          <img src="images/bolsos.jpg" alt="Carteras y Bolsos">
+        </div>
+        <div class="product-info">
+          <div>
+            <h3 class="product-title">Carteras y Bolsos Premium</h3>
+            <p class="product-description">Estilo y funcionalidad se encuentran en cada diseño, perfectos para acompañarte en tu día a día.</p>
+          </div>
+          <span class="product-price">$35.000 - $95.000 CLP</span>
+        </div>
+      </div>
+
+      <div class="product-card" data-category="bolsos viaje">
+        <div class="product-image-placeholder">
+          <img src="images/maletin.jpg" alt="Maletines Ejecutivos">
+        </div>
+        <div class="product-info">
+          <div>
+            <h3 class="product-title">Maletines Ejecutivos</h3>
+            <p class="product-description">Elegancia y practicidad para el profesional moderno, un complemento indispensable para tu presencia.</p>
+          </div>
+          <span class="product-price">$120.000 - $180.000 CLP</span>
+        </div>
+      </div>
+
+      <div class="product-card" data-category="accesorios">
+        <div class="product-image-placeholder">
+          <img src="images/funda.jpg" alt="Creaciones a Medida">
+        </div>
+        <div class="product-info">
+          <div>
+            <h3 class="product-title">Creaciones a Medida</h3>
+            <p class="product-description">Tu visión, nuestra artesanía. Piezas exclusivas diseñadas y elaboradas solo para ti.</p>
+          </div>
+          <span class="product-price">Cotización personalizada</span>
+        </div>
+      </div>
+
+      <div class="product-card" data-category="ecuestre accesorios">
+        <div class="product-image-placeholder">
+          <img src="images/caballo.jpg" alt="Riendas y Fustas">
+        </div>
+        <div class="product-info">
+          <div>
+            <h3 class="product-title">Riendas y Fustas de Lujo</h3>
+            <p class="product-description">Accesorios ecuestres con agarre perfecto y diseño elegante, hechos para la alta escuela.</p>
+          </div>
+          <span class="product-price">$75.000 - $120.000 CLP</span>
+        </div>
+      </div>
+
+      <div class="product-card" data-category="accesorios">
+        <div class="product-image-placeholder">
+          <img src="images/billetera.jpg" alt="Billeteras Minimalistas">
+        </div>
+        <div class="product-info">
+          <div>
+            <h3 class="product-title">Billeteras Minimalistas</h3>
+            <p class="product-description">Diseño compacto y sofisticado. La comodidad y el estilo que necesitas en tu bolsillo.</p>
+          </div>
+          <span class="product-price">$30.000 - $50.000 CLP</span>
+        </div>
+      </div>
+
+      <div class="product-card" data-category="accesorios">
+        <div class="product-image-placeholder">
+          <img src="images/llaveros.png" alt="Llaveros y Organizadores">
+        </div>
+        <div class="product-info">
+          <div>
+            <h3 class="product-title">Llaveros y Organizadores</h3>
+            <p class="product-description">Pequeños detalles que marcan la diferencia. Cuero duradero y diseño práctico para tu día a día.</p>
+          </div>
+          <span class="product-price">$15.000 - $30.000 CLP</span>
+        </div>
+      </div>
+
+      <div class="product-card" data-category="accesorios mascotas">
+        <div class="product-image-placeholder">
+          <img src="images/arneses.jpg" alt="Arneses para Mascotas">
+        </div>
+        <div class="product-info">
+          <div>
+            <h3 class="product-title">Arneses para Mascotas</h3>
+            <p class="product-description">Confort y seguridad para tus compañeros. Fabricados con cuero suave y resistente, hechos a medida.</p>
+          </div>
+          <span class="product-price">$40.000 - $70.000 CLP</span>
+        </div>
+      </div>
+
+      <div class="product-card" data-category="bolsos viaje">
+        <div class="product-image-placeholder">
+          <img src="images/maleta.jpg" alt="Bolsos de Viaje">
+        </div>
+        <div class="product-info">
+          <div>
+            <h3 class="product-title">Bolsos de Viaje Robustos</h3>
+            <p class="product-description">Compañeros ideales para tus aventuras. Amplios y resistentes, combinan utilidad con un estilo inconfundible.</p>
+          </div>
+          <span class="product-price">$150.000 - $250.000 CLP</span>
+        </div>
+      </div>
+
+      <div class="product-card" data-category="accesorios decoracion">
+        <div class="product-image-placeholder">
+          <img src="images/marcos.jpg" alt="Marcos Decorativos">
+        </div>
+        <div class="product-info">
+          <div>
+            <h3 class="product-title">Marcos Decorativos de Cuero</h3>
+            <p class="product-description">Eleva tus recuerdos con el toque rústico y elegante del cuero. Marcos que realzan cualquier espacio.</p>
+          </div>
+          <span class="product-price">$20.000 - $40.000 CLP</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section about" id="sobre-nosotros">
+    <h2 class="section-title">Nuestra Esencia y Legado</h2>
+    <div class="about-content">
+      <div class="about-text">
+        <p><strong>Talabartería Chillán</strong> nació hace 6 años de un profundo respeto por el arte del cuero. Somos una empresa familiar donde cada pieza es más que un objeto: es una extensión de nuestra pasión y un testimonio de la dedicación de manos expertas.</p>
+        <p>Nos enorgullecemos de fusionar <strong>técnicas ancestrales de talabartería</strong> con un diseño que habla el idioma de la modernidad. Cada puntada, cada corte, refleja un compromiso inquebrantable con la calidad y la excelencia, atendiendo a los gustos más exigentes.</p>
+        <p>Seleccionamos meticulosamente los <strong>cueros de la más alta calidad</strong>, asegurando que cada producto no solo sea bello al tacto y a la vista, sino también resistente al paso del tiempo. Creemos en la belleza que perdura y en la funcionalidad que te acompaña en tu día a día.</p>
+        <p>En Talabartería Jazmín, no solo elaboramos artículos de cuero, <strong>creamos piezas atemporales que forjan historias</strong> y te acompañan en cada aventura de la vida.</p>
+      </div>
+      <div class="about-image">
+        <img src="images/cuero 2.png" alt="Manos Artesanas">
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="contacto">
+    <h2 class="section-title">Conéctate con Nosotros</h2>
+    <div class="contact-container">
+      <div class="contact-info" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.8rem;">
+        
+        <div class="contact-item">
+          <div class="contact-icon"><i class="fab fa-whatsapp"></i></div>
+          <div>
+            <h4>WhatsApp</h4>
+            <p>+56 9 6402 0658</p>
+          </div>
+        </div>
+        
+        <div class="contact-item">
+          <div class="contact-icon"><i class="fab fa-instagram"></i></div>
+          <div>
+            <h4>Instagram</h4>
+            <p>@Talabartería Chillán</p>
+          </div>
+        </div>
+        
+         <div class="contact-item">
+          <div class="contact-icon"><i class="fas fa-phone-alt"></i></div>
+          <div>
+            <h4>Llámanos</h4>
+            <p>+56 9 6402 0658</p>
+          </div>
+        </div>
+        
+        <div class="contact-item">
+          <div class="contact-icon"><i class="fas fa-envelope"></i></div>
+          <div>
+            <h4>Escríbenos</h4>
+            <p>informacion@TJ.cl</p>
+          </div>
+        </div>
+        
+        <div class="contact-item">
+          <div class="contact-icon"><i class="fas fa-map-marker-alt"></i></div>
+          <div>
+            <h4>Visítanos</h4>
+            <p>Chillán, Ñuble</p>
+          </div>
+        </div>
+                   
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-section about-footer">
+        <h3>Talabartería Chillán</h3>
+        <p>Artesanía en cuero de lujo, fusionando tradición y diseño contemporáneo. Cada pieza es un legado de calidad y pasión.</p>
+      </div>
+
+      <div class="footer-section links-footer">
+        <h3>Enlaces Rápidos</h3>
+        <ul class="footer-links">
+          <li><a href="#inicio">Inicio</a></li>
+          <li><a href="#productos">Productos</a></li>
+          <li><a href="#sobre-nosotros">Sobre Nosotros</a></li>
+          <li><a href="#contacto">Contacto</a></li>
+          <li><a href="#">Política de Privacidad</a></li>
+          <li><a href="#">Términos de Servicio</a></li>
+        </ul>
+      </div>
+
+     <div class="footer-section horario-box">
+        <h2 class="horario-destacado">Horario de Atención</h2>
+        <h4 class="horario-texto">Lunes a Sábado: 9:00 - 15:00 hrs</h4>
+        <p style="margin-top: 10px;"><i class="fas fa-map-marker-alt"></i>Chillán, Ñuble, Chile</p>
+        
+        <div style="margin-top:.8rem; display:flex; gap:.5rem;">
+           <a href="#" style="width:40px;height:40px;border-radius:50%;background:var(--deep-chestnut);display:flex;align-items:center;justify-content:center;color:white;"><i class="fab fa-whatsapp"></i></a>
+          <a href="#" style="width:40px;height:40px;border-radius:50%;background:var(--deep-chestnut);display:flex;align-items:center;justify-content:center;color:white;"><i class="fab fa-instagram"></i></a>
+        <a href="tel+56964020658"  style="width:40px;height:40px;border-radius:50%;background:var(--deep-chestnut);display:flex;align-items:center;justify-content:center;color:white;"><i class="fas fa-phone"></i></a>          
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>&copy; 2026 Talabartería Chillán. Todos los derechos reservados. Diseñado con pasión.</p>
+    </div>
+  </footer>
+
+  <a href="https://wa.me/56964020658" class="whatsapp-btn" target="_blank" aria-label="Contactar por WhatsApp"><i class="fab fa-whatsapp"></i></a>
+
+  <script>
+    // Menu hamburguesa
+    const hamburger = document.getElementById('hamburger');
+    const navMenu = document.getElementById('nav-menu');
+    const header = document.getElementById('header');
+
+    hamburger.addEventListener('click', () => {
+      navMenu.classList.toggle('active');
+      hamburger.classList.toggle('active');
+    });
+
+    document.querySelectorAll('.nav-link').forEach(link => {
+      link.addEventListener('click', () => {
+        if (navMenu.classList.contains('active')) {
+          navMenu.classList.remove('active');
+          hamburger.classList.remove('active');
+        }
+      });
+    });
+
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 50) header.classList.add('scrolled');
+      else header.classList.remove('scrolled');
+    });
+
+    // Filtrado de categorías
+    const categoryButtons = document.querySelectorAll('.category-btn');
+    const productCards = document.querySelectorAll('.product-card');
+
+    function filterProducts(filter){
+      productCards.forEach(card => {
+        const cats = card.getAttribute('data-category') || '';
+        if(filter === 'all' || cats.split(' ').includes(filter)){
+          card.style.display = '';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+
+    categoryButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        categoryButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        filterProducts(btn.getAttribute('data-filter'));
+        document.getElementById('products-grid').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    filterProducts('all');
+  </script>
+</body>
+</html>
+
+

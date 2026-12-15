@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load l10n %}
+{% block titulo %}Comparación anual{% endblock %}
+{% block contenido %}
+  <h1 class="text-3xl sm:text-4xl">Comparación anual</h1>
+  <p class="mt-3 max-w-2xl">Reproduce la misma demanda y capacidad del taller con dos reglas de compra y promesa. Los pedidos se reconstruyen desde los totales mensuales. Los resultados son evidencia de una simulación.</p>
+  <div class="carro-disposicion mt-6">
+    <div>
+      {% if corrida %}
+        <section aria-labelledby="resultados">
+          <h2 id="resultados" class="text-2xl">Serie {{ corrida.ano|unlocalize }} · corrida {{ corrida.pk }}</h2>
+          <p class="mt-2 text-tinta-suave">Atraso adicional de proveedor: {{ corrida.parametros.retraso_proveedor }} días. Las promesas del sistema usan el plazo nominal.</p>
+          <div class="panel mt-4 overflow-x-auto">
+            <table class="tabla">
+              <caption class="sr-only">Indicadores de los dos escenarios</caption>
+              <thead><tr><th scope="col">Indicador</th><th scope="col">Sin sistema</th><th scope="col">Con sistema</th><th scope="col">Diferencia</th></tr></thead>
+              <tbody>
+                {% for nombre, sin, con, diferencia in metricas %}
+                  <tr><th scope="row">{{ nombre }}</th><td>{{ sin|default_if_none:"—" }}</td><td>{{ con|default_if_none:"—" }}</td><td>{{ diferencia|default_if_none:"—" }}</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      {% else %}
+        <p class="panel p-4">Aún no hay comparaciones guardadas.</p>
+      {% endif %}
+    </div>
+    <aside class="space-y-5" aria-label="Corridas">
+      <section class="panel p-4">
+        <h2 class="text-xl">Nueva corrida</h2>
+        {% if anos %}
+          <form method="post" action="{% url 'comparacion' %}" class="formulario mt-3 space-y-3">
+            {% csrf_token %}
+            {{ formulario.as_div }}
+            <button class="boton boton-primario" type="submit">Ejecutar comparación</button>
+          </form>
+        {% else %}
+          <p class="mt-2">Carga doce meses de demanda del mismo año para comparar.</p>
+        {% endif %}
+      </section>
+      {% if historial %}
+        <section class="panel p-4">
+          <h2 class="text-xl">Corridas guardadas</h2>
+          <ul class="mt-2 space-y-2">
+            {% for fila in historial %}
+              <li><a href="{% url 'comparacion_detalle' fila.pk %}" {% if fila.pk == corrida.pk %}aria-current="page"{% endif %}>{{ fila.ano|unlocalize }} · {{ fila.creada_en|date:"d-m-Y H:i" }} · N.º {{ fila.pk }}</a></li>
+            {% endfor %}
+          </ul>
+        </section>
+      {% endif %}
+    </aside>
+  </div>
+{% endblock %}

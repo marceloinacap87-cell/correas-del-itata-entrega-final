@@ -1,0 +1,15 @@
+# Copiar a infra/aws/aws.conf (fuera del repositorio) y completar.
+REGION=sa-east-1
+ZONA=sa-east-1a
+INSTANCIA=correas-prod
+BASE=correas-bd
+# Nombre único en AWS; vacío = sin almacenamiento (las copias quedan en la instancia)
+BUCKET=
+CORREO_ALERTAS=
+# Direcciones del equipo autorizadas para SSH, separadas por coma (ej. 190.1.2.3/32)
+SSH_ORIGENES=
+# Copia externa: bucket S3 en us-east-1 de la segunda cuenta y perfil de la AWS CLI
+BUCKET_EXTERNO=
+PERFIL_EXTERNO=externo
+# Clave pública de age; la privada se guarda fuera del servidor
+AGE_PUBLICA=

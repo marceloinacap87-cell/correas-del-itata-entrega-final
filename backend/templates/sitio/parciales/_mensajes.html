@@ -1,0 +1,10 @@
+{% if demo_local %}
+  <p class="aviso mb-6 text-info bg-info-fondo" role="status">Demostración: artículos y precios de prueba. Los pagos son simulados.</p>
+{% endif %}
+{% if messages %}
+  <ul class="mb-6 space-y-2" role="status">
+    {% for mensaje in messages %}
+      <li class="aviso {% if mensaje.level_tag == 'error' %}text-peligro bg-peligro-fondo{% elif mensaje.level_tag == 'warning' %}text-alerta bg-alerta-fondo{% elif mensaje.level_tag == 'success' %}text-ok bg-ok-fondo{% else %}text-info bg-info-fondo{% endif %}">{{ mensaje }}</li>
+    {% endfor %}
+  </ul>
+{% endif %}

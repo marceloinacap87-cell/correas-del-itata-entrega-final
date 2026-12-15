@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% load l10n %}
+
+{% block titulo %}Inventario{% endblock %}
+
+{% block contenido %}
+  <h1 class="text-3xl sm:text-4xl">Inventario</h1>
+  <div class="mt-3 flex flex-wrap gap-2">
+    <a class="boton boton-secundario" href="{% url 'inventario_terminados' %}">Productos terminados</a>
+    {% if perms.inventario.aprobar_ajuste %}<a class="boton boton-secundario" href="{% url 'conteos' %}">Conteos físicos</a>{% endif %}
+  </div>
+  <p class="mt-2 text-tinta-suave">Consulta los saldos y registra entradas, consumos, mermas o ajustes.</p>
+
+  <section class="mt-6" aria-labelledby="saldos-titulo">
+    <h2 id="saldos-titulo" class="text-2xl">Saldos de materiales</h2>
+    <div class="panel mt-3 overflow-x-auto">
+      <table class="tabla">
+        <thead><tr><th scope="col">Material</th><th scope="col">Unidad</th><th scope="col" class="cifra">Físico</th><th scope="col" class="cifra">Reservado</th><th scope="col" class="cifra">Cortado sin existencia</th><th scope="col" class="cifra">Disponible</th></tr></thead>
+        <tbody>
+          {% for material in materiales %}
+            <tr><th scope="row">{{ material }}</th><td>{{ material.get_unidad_display }}</td><td class="cifra">{{ material.stock_fisico }}</td><td class="cifra">{{ material.stock_reservado }}</td><td class="cifra">{{ material.cortado_sin_existencia }}</td><td class="cifra">{{ material.disponible_real }}</td></tr>
+          {% empty %}
+            <tr><td colspan="6">Aún no hay materiales.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  {% if faltantes_reserva %}
+    <section class="mt-8" aria-labelledby="faltantes-titulo">
+      <h2 id="faltantes-titulo" class="text-2xl">Faltantes de reserva por merma</h2>
+      <p class="mt-2 text-tinta-suave">Mermas reales que se descontaron de la reserva del propio pedido y cortes hechos sin existencia registrada. Una compra recibida o un ajuste positivo concilian solo hasta la cantidad que entró, de la reserva más antigua a la más nueva; un conteo aprobado concilia lo ya cortado sin existencia. Mientras quede faltante, la alerta de compra sigue abierta y lo cortado sin existencia se descuenta del disponible.</p>
+      <div class="panel mt-3 overflow-x-auto">
+        <table class="tabla">
+          <thead><tr><th scope="col">Pedido</th><th scope="col">Material</th><th scope="col">Reserva</th><th scope="col" class="cifra">Descontado</th><th scope="col" class="cifra">Cubierto con stock libre</th><th scope="col" class="cifra">Conciliado</th><th scope="col" class="cifra">Para cortes pendientes</th><th scope="col" class="cifra">Cortado sin existencia</th><th scope="col" class="cifra">Falta sin conciliar</th></tr></thead>
+          <tbody>
+            {% for reserva in faltantes_reserva %}
+              <tr{% if reserva.faltante %} class="fila-faltante"{% endif %}><th scope="row">N° {{ reserva.pedido.numero|unlocalize }}</th><td>{{ reserva.material }}</td><td>{{ reserva.get_estado_display }}</td><td class="cifra">{{ reserva.descontada }}</td><td class="cifra">{{ reserva.recuperada }}</td><td class="cifra">{{ reserva.conciliada_cantidad }}</td><td class="cifra">{{ reserva.por_cortar }}</td><td class="cifra">{{ reserva.sin_cubrir }}</td><td class="cifra">{{ reserva.faltante }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  {% endif %}
+
+  <section class="mt-8" aria-labelledby="registro-titulo">
+    <h2 id="registro-titulo" class="text-2xl">Registrar movimiento</h2>
+    {% if not perms.inventario.aprobar_ajuste %}
+      <p class="mt-2 text-tinta-suave">Los ajustes que propongas se aplican cuando el dueño los aprueba.</p>
+    {% endif %}
+    <form method="post" action="{% url 'inventario' %}" class="formulario panel mt-3 max-w-2xl space-y-4 p-4 sm:p-5">
+      {% csrf_token %}
+      {{ formulario.as_div }}
+      <button class="boton boton-primario" type="submit">Registrar</button>
+    </form>
+  </section>
+
+  {% if ajustes_pendientes %}
+    <section class="mt-8" aria-labelledby="ajustes-titulo">
+      <h2 id="ajustes-titulo" class="text-2xl">Ajustes pendientes</h2>
+      <ul class="mt-3 space-y-2">
+        {% for ajuste in ajustes_pendientes %}
+          <li class="panel p-4">
+            <p><strong>{{ ajuste.material }}</strong> · {{ ajuste.cantidad }} · {{ ajuste.usuario }}</p>
+            <p class="wrap-anywhere">{{ ajuste.motivo }}</p>
+            {% if perms.inventario.aprobar_ajuste %}
+              <form method="post" action="{% url 'aprobar_ajuste' ajuste.pk %}" class="mt-2">
+                {% csrf_token %}
+                <button class="boton boton-secundario" type="submit">Aprobar ajuste de {{ ajuste.material.codigo }}</button>
+              </form>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+
+  <section class="mt-8" aria-labelledby="historial-titulo">
+    <h2 id="historial-titulo" class="text-2xl">Historial de movimientos</h2>
+    <ul class="mt-3 space-y-2">
+      {% for movimiento in movimientos %}
+        <li class="panel p-4">
+          <p><strong>{{ movimiento.get_tipo_display }}</strong> · {{ movimiento.material }} · {{ movimiento.cantidad }}</p>
+          <p class="text-sm text-tinta-suave">{{ movimiento.creado_en|date:"d-m-Y H:i" }} · {{ movimiento.usuario }} · {% if movimiento.aplicado_en %}Aplicado{% else %}Pendiente{% endif %}</p>
+          {% if movimiento.aprobado_por %}<p class="text-sm text-tinta-suave">Aprobó {{ movimiento.aprobado_por }} el {{ movimiento.aplicado_en|date:"d-m-Y H:i" }}</p>{% endif %}
+          {% if movimiento.motivo %}<p class="wrap-anywhere">{{ movimiento.motivo }}</p>{% endif %}
+          {% if movimiento.referencia %}<p class="wrap-anywhere">Referencia: {{ movimiento.referencia }}</p>{% endif %}
+        </li>
+      {% empty %}
+        <li>Aún no hay movimientos.</li>
+      {% endfor %}
+    </ul>
+    {% include "sitio/parciales/_paginacion.html" with pagina=movimientos etiqueta="Páginas del historial" %}
+  </section>
+{% endblock %}

@@ -1,0 +1,236 @@
+{% extends "base.html" %}
+{% load l10n %}
+{% block titulo %}Datos de entrega y pago{% endblock %}
+{% block contenido %}
+  <nav class="checkout-pasos" aria-label="Progreso de la compra">
+    <ol>
+      <li class="paso-completo">
+        <a href="{% url 'tienda:inicio' %}">
+          <span class="paso-num" aria-hidden="true">1</span>
+          <span>Carro</span>
+        </a>
+      </li>
+      <li class="paso-activo" aria-current="step">
+        <span class="paso-num" aria-hidden="true">2</span>
+        <span>Entrega y pago</span>
+      </li>
+      <li>
+        <span class="paso-num" aria-hidden="true">3</span>
+        <span>Confirmación</span>
+      </li>
+    </ol>
+  </nav>
+
+  <h1 class="mt-4 text-3xl sm:text-4xl">Completa tu encargo</h1>
+
+  {% if error %}
+    <div class="pago-tarjeta mt-6">
+      <p class="aviso bg-alerta-fondo text-alerta" role="alert">{{ error }}</p>
+      <p class="mt-4"><a class="boton boton-secundario" href="{% url 'tienda:inicio' %}">Volver al carro</a></p>
+    </div>
+  {% else %}
+    <div class="carro-disposicion mt-6">
+      <form method="post" class="formulario space-y-5" novalidate>
+        {% csrf_token %}
+        {{ formulario.clave }}
+
+        {% if formulario.non_field_errors %}
+          <div class="aviso bg-peligro-fondo text-peligro" role="alert">
+            {{ formulario.non_field_errors }}
+          </div>
+        {% endif %}
+
+        <section class="panel p-5 sm:p-6" aria-labelledby="titulo-entrega">
+          <div class="checkout-seccion-cabeza">
+            <span class="checkout-seccion-num" aria-hidden="true">1</span>
+            <div>
+              <h2 id="titulo-entrega" class="text-xl">Datos de entrega</h2>
+              <p class="text-sm text-tinta-suave">
+                Compras con tu cuenta <span class="font-semibold text-tinta">{{ correo_cuenta }}</span>.
+                Puedes actualizar tus datos en <a href="{% url 'mi_cuenta' %}">Mi cuenta</a>.
+              </p>
+            </div>
+          </div>
+
+          <div class="checkout-grilla mt-4">
+            <div class="checkout-campo">
+              <label for="{{ formulario.nombre.id_for_label }}">{{ formulario.nombre.label }}</label>
+              {{ formulario.nombre }}
+              {% if formulario.nombre.errors %}<div class="errores-formulario">{{ formulario.nombre.errors }}</div>{% endif %}
+            </div>
+            <div class="checkout-campo">
+              <label for="{{ formulario.telefono.id_for_label }}">{{ formulario.telefono.label }}</label>
+              {{ formulario.telefono }}
+              {% if formulario.telefono.errors %}<div class="errores-formulario">{{ formulario.telefono.errors }}</div>{% endif %}
+            </div>
+            <div class="checkout-campo checkout-campo-ancho">
+              <label for="{{ formulario.direccion.id_for_label }}">{{ formulario.direccion.label }}</label>
+              {{ formulario.direccion }}
+              {% if formulario.direccion.errors %}<div class="errores-formulario">{{ formulario.direccion.errors }}</div>{% endif %}
+            </div>
+            <div class="checkout-campo checkout-campo-ancho">
+              <label for="{{ formulario.ciudad.id_for_label }}">{{ formulario.ciudad.label }}</label>
+              {{ formulario.ciudad }}
+              {% if formulario.ciudad.errors %}<div class="errores-formulario">{{ formulario.ciudad.errors }}</div>{% endif %}
+            </div>
+          </div>
+        </section>
+
+        <section class="panel p-5 sm:p-6" aria-labelledby="titulo-monto">
+          <div class="checkout-seccion-cabeza">
+            <span class="checkout-seccion-num" aria-hidden="true">2</span>
+            <div>
+              <h2 id="titulo-monto" class="text-xl">Monto a pagar hoy</h2>
+              <p class="text-sm text-tinta-suave">Elige si prefieres abonar el 50 % para iniciar confección o pagar el total.</p>
+            </div>
+          </div>
+
+          <fieldset class="mt-4 border-0 p-0">
+            <legend class="sr-only">{{ formulario.opcion_pago.label }}</legend>
+            <div class="pago-opciones-grilla">
+              {% for valor, etiqueta in formulario.opcion_pago.field.choices %}
+                <label class="pago-opcion-card">
+                  <input
+                    type="radio"
+                    name="{{ formulario.opcion_pago.html_name }}"
+                    value="{{ valor }}"
+                    {% if formulario.opcion_pago.value == valor %}checked{% endif %}
+                    required
+                  >
+                  <span class="pago-opcion-cuerpo">
+                    <span class="pago-opcion-cabeza">
+                      <span class="pago-opcion-titulo">{{ etiqueta }}</span>
+                      <span class="pago-opcion-monto">{% if valor == "abono" %}{{ abono }}{% else %}{{ total }}{% endif %}</span>
+                    </span>
+                    <span class="pago-opcion-desc">
+                      {% if valor == "abono" %}
+                        Reserva tu cupo en taller hoy; pagas el saldo al recibir.
+                      {% else %}
+                        Cancela el 100 % del encargo con IVA incluido.
+                      {% endif %}
+                    </span>
+                  </span>
+                </label>
+              {% endfor %}
+            </div>
+            {% if formulario.opcion_pago.errors %}<div class="errores-formulario mt-2">{{ formulario.opcion_pago.errors }}</div>{% endif %}
+          </fieldset>
+        </section>
+
+        <section class="panel p-5 sm:p-6" aria-labelledby="titulo-medio">
+          <div class="checkout-seccion-cabeza">
+            <span class="checkout-seccion-num" aria-hidden="true">3</span>
+            <div>
+              <h2 id="titulo-medio" class="text-xl">Método de pago</h2>
+              <p class="text-sm text-tinta-suave">Selecciona cómo deseas completar el pago de forma segura.</p>
+            </div>
+          </div>
+
+          <fieldset class="mt-4 border-0 p-0">
+            <legend class="sr-only">{{ formulario.medio_pago.label }}</legend>
+            <div class="pago-medios-lista">
+              {% for valor, etiqueta in formulario.medio_pago.field.choices %}
+                <label class="pago-medio-card">
+                  <input
+                    type="radio"
+                    name="{{ formulario.medio_pago.html_name }}"
+                    value="{{ valor }}"
+                    {% if formulario.medio_pago.value == valor or not formulario.medio_pago.value and forloop.first %}checked{% endif %}
+                  >
+                  <span class="pago-medio-contenido">
+                    <span class="pago-medio-texto">
+                      <strong class="pago-medio-nombre">{{ etiqueta }}</strong>
+                      <span class="pago-medio-sub">
+                        {% if valor == "webpay" %}
+                          (Tarjetas de crédito, débito y prepago · Transbank)
+                        {% elif valor == "flow" %}
+                          (Pago Web · Tarjetas y Transferencias)
+                        {% else %}
+                          (Transferencia bancaria directa · Khipu)
+                        {% endif %}
+                      </span>
+                    </span>
+                    <span class="pago-badges" aria-hidden="true">
+                      {% if valor == "webpay" or valor == "flow" %}
+                        <span class="pago-badge pago-badge-visa">VISA</span>
+                        <span class="pago-badge pago-badge-mc">
+                          <svg viewBox="0 0 28 18" width="24" height="15" focusable="false"><circle cx="10.5" cy="9" r="6.5" fill="#EB001B"/><circle cx="17.5" cy="9" r="6.5" fill="#F79E1B" fill-opacity="0.9"/></svg>
+                        </span>
+                        <span class="pago-badge pago-badge-icono">
+                          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" focusable="false"><rect x="2.5" y="5" width="19" height="14" rx="2"/><line x1="2.5" y1="10" x2="21.5" y2="10"/></svg>
+                        </span>
+                      {% endif %}
+                      {% if valor == "flow" or valor == "transferencia" %}
+                        <span class="pago-badge pago-badge-icono">
+                          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" focusable="false"><path d="M3 10h18M5 10v8m4-8v8m6-8v8m4-8v8M2 18h20M12 3l9 5H3l9-5z"/></svg>
+                        </span>
+                      {% endif %}
+                    </span>
+                  </span>
+                </label>
+              {% endfor %}
+            </div>
+            {% if formulario.medio_pago.errors %}<div class="errores-formulario mt-2">{{ formulario.medio_pago.errors }}</div>{% endif %}
+          </fieldset>
+        </section>
+
+        <div class="checkout-acciones">
+          <button type="submit" class="boton boton-primario checkout-boton-pagar">
+            <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" focusable="false"><rect x="4" y="9" width="12" height="8" rx="1.8"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/></svg>
+            <span>Preparar pago</span>
+          </button>
+          <a href="{% url 'tienda:inicio' %}" class="boton boton-secundario">Volver al carro</a>
+        </div>
+      </form>
+
+      <aside class="panel checkout-resumen self-start p-5 sm:p-6" aria-labelledby="monto-encargo">
+        <h2 id="monto-encargo" class="text-xl">Resumen de compra</h2>
+        <p class="mt-1 text-sm text-tinta-suave">Tu encargo a pedido en taller</p>
+
+        {% if lineas %}
+          <ul class="tienda-resumen-lista mt-4 space-y-3 border-t border-borde pt-4">
+            {% for linea in lineas %}
+              <li class="tienda-resumen-item">
+                {% if linea.foto %}
+                  <img
+                    class="tienda-resumen-foto"
+                    src="{{ linea.foto.miniatura.url|default:linea.foto.imagen.url }}"
+                    alt="{{ linea.foto.texto_alternativo }}"
+                    width="{{ linea.foto.ancho|unlocalize }}"
+                    height="{{ linea.foto.alto|unlocalize }}"
+                    loading="lazy"
+                    decoding="async"
+                  >
+                {% endif %}
+                <div class="min-w-0 flex-1 text-sm">
+                  <p class="font-semibold text-tinta">{{ linea.variante.producto.nombre }}</p>
+                  <p class="text-tinta-suave">{{ linea.variante.get_color_display }} · {{ linea.variante.largo_cm }} cm · × {{ linea.cantidad }}</p>
+                </div>
+              </li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+
+        <dl class="checkout-totales mt-4 space-y-2.5 border-t border-borde pt-4 text-sm">
+          <div class="flex justify-between gap-4">
+            <dt class="text-tinta-suave">Fecha estimada</dt>
+            <dd class="font-semibold text-tinta">{{ fecha|date:"d-m-Y" }}</dd>
+          </div>
+          <div class="flex justify-between gap-4">
+            <dt class="text-tinta-suave">Abono del 50 %</dt>
+            <dd class="font-semibold text-tinta">{{ abono }}</dd>
+          </div>
+          <div class="checkout-total-final flex items-baseline justify-between gap-4 border-t border-borde pt-3">
+            <dt class="text-base font-semibold text-tinta">Total con IVA</dt>
+            <dd class="text-2xl font-bold">{{ total }}</dd>
+          </div>
+        </dl>
+
+        <p class="checkout-seguridad mt-4 text-xs text-tinta-suave">
+          <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" focusable="false"><path d="M10 2.5 4 5v4.5c0 3.7 2.5 6.9 6 8 3.5-1.1 6-4.3 6-8V5l-6-2.5z"/><path d="m7.5 10 1.8 1.8 3.4-3.6"/></svg>
+          <span>Pago protegido mediante pasarela externa certificada. No guardamos datos de tu tarjeta.</span>
+        </p>
+      </aside>
+    </div>
+  {% endif %}
+{% endblock %}

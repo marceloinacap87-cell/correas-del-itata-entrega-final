@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% load montos l10n %}
+
+{% block titulo %}Facturación agrupada y por período{% endblock %}
+
+{% block contenido %}
+  <div class="flex flex-wrap items-baseline justify-between gap-2">
+    <div>
+      <h1 class="text-3xl sm:text-4xl">Facturación por período y rango</h1>
+      <p class="mt-1 text-tinta-suave">
+        Consulta entregas confirmadas y validadas por Bodega (HU-107) para consolidarlas en factura electrónica.
+      </p>
+    </div>
+    <nav aria-label="Modo de consulta" class="flex gap-2">
+      <a href="{% url 'factura_periodo' %}" class="boton {% if modo == 'mensual' %}boton-primario{% else %}boton-secundario{% endif %}" {% if modo == 'mensual' %}aria-current="page"{% endif %}>Por mes</a>
+      <a href="{% url 'factura_periodo' %}?modo=rango" class="boton {% if modo == 'rango' %}boton-primario{% else %}boton-secundario{% endif %}" {% if modo == 'rango' %}aria-current="page"{% endif %}>Por rango Desde/Hasta</a>
+    </nav>
+  </div>
+
+  {% if modo == "rango" %}
+    <form method="get" class="formulario panel mt-5 grid gap-4 p-5 sm:grid-cols-4 items-end">
+      <input type="hidden" name="modo" value="rango">
+      {{ filtro_rango.as_p }}
+      <button type="submit" class="boton boton-secundario">Buscar entregas</button>
+    </form>
+    <p class="mt-2 text-sm text-tinta-suave">
+      El filtro <strong>Desde / Hasta</strong> es inclusivo y consulta por <strong>fecha de entrega confirmada</strong>.
+    </p>
+  {% else %}
+    <form method="get" class="formulario panel mt-5 grid gap-4 p-5 sm:grid-cols-3">
+      {{ filtro.as_p }}
+      <button type="submit" class="boton boton-secundario">Buscar despachos</button>
+    </form>
+  {% endif %}
+
+  {% if cliente %}
+    {% if modo == "mensual" and fuera_plazo %}
+      <p class="aviso mt-4 bg-alerta-fondo text-alerta" role="status">El plazo ordinario de emisión terminó el {{ fecha_plazo|date:"d-m-Y" }}. Revisa el período antes de enviar.</p>
+    {% endif %}
+
+    <form method="post" class="formulario panel mt-5 p-5">
+      {% csrf_token %}
+      <input type="hidden" name="modo" value="{{ modo }}">
+      <input type="hidden" name="cliente" value="{{ cliente.pk|unlocalize }}">
+      {% if modo == "rango" %}
+        <input type="hidden" name="desde" value="{{ desde|date:'Y-m-d' }}">
+        <input type="hidden" name="hasta" value="{{ hasta|date:'Y-m-d' }}">
+      {% else %}
+        <input type="hidden" name="ano" value="{{ periodo.year|unlocalize }}">
+        <input type="hidden" name="mes" value="{{ periodo.month|unlocalize }}">
+        <input type="hidden" name="clave" value="{{ clave }}">
+      {% endif %}
+      <h2 class="text-xl">Despachos por facturar</h2>
+      <div class="mt-3 overflow-x-auto">
+        <table class="tabla">
+          <thead><tr><th scope="col">Seleccionar</th><th scope="col">Despacho</th><th scope="col">Pedido</th><th scope="col">Validación de bodega</th><th scope="col">Entrega confirmada y responsable</th><th scope="col">Guía</th></tr></thead>
+          <tbody>
+            {% for fila in despachos %}
+              <tr>
+                <td><input type="checkbox" aria-label="Seleccionar despacho {{ fila.pk|unlocalize }}" name="despachos" value="{{ fila.pk|unlocalize }}"{% if fila.pk in seleccion %} checked{% endif %}></td>
+                <th scope="row">{{ fila.pk|unlocalize }}</th>
+                <td>
+                  <a href="{% url 'flujo:trabajo_detalle' fila.pedido.numero %}">Pedido N° {{ fila.pedido.numero|unlocalize }}</a>
+                  <span class="block text-xs"><a href="{% url 'ventas:trazabilidad' fila.pedido.numero %}">Ver trazabilidad</a></span>
+                </td>
+                <td>{{ fila.get_validacion_display|default:"Validado" }}</td>
+                <td>
+                  {{ fila.resuelto_en|date:"d-m-Y" }}
+                  {% if fila.creado_por %}<span class="block text-xs text-tinta-suave">{{ fila.creado_por.nombre|default:fila.creado_por.correo }}</span>{% endif %}
+                </td>
+                <td>{% if fila.tiene_guia %}Emitida{% else %}Pendiente de guía{% endif %}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="6">No hay despachos por facturar en esta consulta.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if despachos %}<button name="accion" value="previsualizar" type="submit" class="boton boton-secundario mt-3">Ver totales</button>{% endif %}
+
+      {% if modo == "mensual" and previa %}
+        <section class="mt-4" aria-labelledby="titulo-previa">
+          <h2 id="titulo-previa" class="text-xl">Vista previa</h2>
+          <dl class="mt-2 grid gap-2 sm:grid-cols-3">
+            <div><dt>Neto</dt><dd>{{ previa.montos.neto|clp }}</dd></div>
+            <div><dt>IVA</dt><dd>{{ previa.montos.iva|clp }}</dd></div>
+            <div><dt>Total</dt><dd>{{ previa.montos.total|clp }}</dd></div>
+          </dl>
+          {% if previa.sin_guia %}
+            <p class="mt-2 text-alerta">Emite las guías de los despachos seleccionados antes de facturar.</p>
+          {% else %}
+            <button class="boton boton-primario mt-3" type="submit" name="accion" value="emitir">Emitir factura</button>
+          {% endif %}
+        </section>
+      {% endif %}
+    </form>
+
+    {% if modo == "rango" and grupos_rango %}
+      <section class="mt-5 space-y-4" aria-labelledby="titulo-previa-rango">
+        <h2 id="titulo-previa-rango" class="text-xl">Vista previa agrupada</h2>
+        {% if cruza_meses %}
+          <p class="aviso bg-alerta-fondo text-alerta" role="status">
+            Las entregas seleccionadas cruzan distintos meses calendario. Conforme a la normativa tributaria del SII (D.L. 825, art. 55), no se consolidan guías de meses distintos en una sola factura; revisa y emite cada grupo mensual por separado.
+          </p>
+        {% endif %}
+        {% for grupo in grupos_rango %}
+          <article class="panel p-5" data-grupo-mes="{{ grupo.periodo|date:'Y-m' }}">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <h3 class="text-lg font-semibold">Período {{ grupo.periodo|date:"m-Y" }} ({{ grupo.despachos|length }} despacho{{ grupo.despachos|length|pluralize }})</h3>
+              {% if grupo.fuera_plazo %}
+                <span class="estado estado-peligro">Plazo ordinario vencido ({{ grupo.fecha_plazo|date:"d-m-Y" }})</span>
+              {% endif %}
+            </div>
+            <ul class="mt-2 text-sm space-y-1">
+              {% for desp in grupo.despachos %}
+                <li>Pedido N° {{ desp.pedido.numero|unlocalize }} · Despacho #{{ desp.pk|unlocalize }} · Entrega {{ desp.resuelto_en|date:"d-m-Y" }}</li>
+              {% endfor %}
+            </ul>
+            <dl class="mt-3 grid gap-2 sm:grid-cols-3">
+              <div><dt>Neto</dt><dd>{{ grupo.previa.montos.neto|clp }}</dd></div>
+              <div><dt>IVA</dt><dd>{{ grupo.previa.montos.iva|clp }}</dd></div>
+              <div><dt>Total</dt><dd>{{ grupo.previa.montos.total|clp }}</dd></div>
+            </dl>
+            {% if grupo.previa.sin_guia %}
+              <p class="mt-2 text-alerta">Emite las guías de los despachos seleccionados de este mes antes de facturar.</p>
+            {% else %}
+              <form method="post" class="mt-3">
+                {% csrf_token %}
+                <input type="hidden" name="modo" value="rango">
+                <input type="hidden" name="cliente" value="{{ cliente.pk|unlocalize }}">
+                <input type="hidden" name="desde" value="{{ desde|date:'Y-m-d' }}">
+                <input type="hidden" name="hasta" value="{{ hasta|date:'Y-m-d' }}">
+                <input type="hidden" name="periodo_mes" value="{{ grupo.periodo|date:'Y-m-d' }}">
+                <input type="hidden" name="clave" value="{{ grupo.clave }}">
+                {% for did in grupo.despacho_ids %}
+                  <input type="hidden" name="despachos" value="{{ did|unlocalize }}">
+                {% endfor %}
+                <button class="boton boton-primario" type="submit" name="accion" value="emitir_grupo">
+                  Emitir factura {{ grupo.periodo|date:"m-Y" }}
+                </button>
+              </form>
+            {% endif %}
+          </article>
+        {% endfor %}
+      </section>
+    {% endif %}
+
+    {% if facturas %}
+      <section class="panel mt-5 p-5">
+        <h2 class="text-xl">Facturas emitidas y en proceso</h2>
+        <ul class="mt-3 space-y-2">
+          {% for factura in facturas %}
+            <li>Factura {{ factura.folio|default:factura.pk|unlocalize }} ({{ factura.periodo|date:"m-Y" }}) · {{ factura.get_estado_display }} · {{ factura.total|clp }}{% if factura.estado == "emitido" and factura.folio %} · <a href="{% url 'imprimir_documento' factura.pk %}" target="_blank" rel="noopener">Ver e imprimir<span class="sr-only"> (se abre en otra pestaña)</span></a>{% endif %}</li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endif %}
+  {% endif %}
+{% endblock contenido %}

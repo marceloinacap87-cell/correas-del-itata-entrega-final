@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block titulo %}Bitácora{% endblock %}
+{% block contenido %}
+<h1 class="text-3xl">Bitácora de acciones</h1>
+<form method="get" class="formulario mt-4 flex flex-wrap items-end gap-3">
+  <div><label for="accion">Filtrar por acción</label><input id="accion" name="accion" value="{{ busqueda }}" maxlength="80"></div>
+  <button class="boton boton-secundario" type="submit">Filtrar</button>
+</form>
+<div class="panel mt-4 overflow-x-auto">
+  <table class="tabla">
+    <caption class="sr-only">Acciones registradas</caption>
+    <thead><tr><th scope="col">Fecha</th><th scope="col">Usuario</th><th scope="col">Acción</th><th scope="col">Registro</th><th scope="col">Motivo</th></tr></thead>
+    <tbody>{% for fila in pagina %}<tr>
+      <td>{{ fila.creado_en|date:"d-m-Y H:i" }}</td><td>{{ fila.usuario|default_if_none:"Sistema" }}</td>
+      <td>{{ fila.accion }}</td><td>{{ fila.entidad }} {{ fila.entidad_id }}</td><td>{{ fila.motivo }}</td>
+    </tr>{% empty %}<tr><td colspan="5">No hay registros para este filtro.</td></tr>{% endfor %}</tbody>
+  </table>
+</div>
+{% include "sitio/parciales/_paginacion.html" with pagina=pagina etiqueta="Páginas de la bitácora" %}
+{% endblock %}

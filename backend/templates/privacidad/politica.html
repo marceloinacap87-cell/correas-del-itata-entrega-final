@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titulo %}Política de privacidad{% endblock %}
+{% block descripcion %}Cómo {{ nombre_sitio }} trata tus datos personales.{% endblock %}
+{% block robots %}index, follow{% endblock %}
+{% block contenido %}
+<article class="prosa max-w-3xl mx-auto">
+  <h1 class="titulo-seccion">Política de privacidad</h1>
+  <p>Versión {{ politica.version }} · Publicada el {{ politica.publicada_en|date:"d/m/Y H:i" }}</p>
+  {% if politica.es_demostracion %}<p role="status"><strong>Ejemplo para pruebas locales. No es la política aprobada para producción.</strong></p>{% endif %}
+  {{ politica.texto|linebreaks }}
+  <h2>Versiones publicadas</h2>
+  <ul>{% for version in versiones %}<li><a href="{% url 'privacidad:version' version.version %}">{{ version.version }}</a> · {{ version.publicada_en|date:"d/m/Y" }}</li>{% endfor %}</ul>
+  <p><a href="{% url 'privacidad:centro' %}">Mis datos y derechos</a>. Si no puedes ingresar, escribe a <a href="{{ sitio.enlace_correo }}">{{ sitio.correo }}</a>. No envíes contraseñas ni copias de documentos sin que se acuerde un medio seguro.</p>
+</article>
+{% endblock %}

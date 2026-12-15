@@ -1,0 +1,33 @@
+# Ajustes de AWS Lightsail sobre infra/compose.prod.yml (que no se modifica).
+#   docker compose -f infra/compose.prod.yml -f infra/aws/compose.aws.yml ...
+# Las rutas relativas se resuelven desde infra/ (carpeta del primer archivo).
+services:
+  # Los volúmenes nuevos nacen de root y la imagen corre como app (uid 1000): sin esto
+  # collectstatic y las fotos fallan por permisos.
+  permisos:
+    image: nginx:1.30.6
+    user: root
+    entrypoint: ["sh", "-c", "chown -R 1000:1000 /estaticos /archivos"]
+    restart: "no"
+    volumes:
+      - estaticos:/estaticos
+      - archivos:/archivos
+
+  web:
+    image: correas-itata-backend:${VERSION:-prod}
+    volumes:
+      - ./aws/global-bundle.pem:/etc/ssl/rds/global-bundle.pem:ro
+    depends_on:
+      permisos:
+        condition: service_completed_successfully
+
+  worker:
+    image: correas-itata-backend:${VERSION:-prod}
+    volumes:
+      - ./aws/global-bundle.pem:/etc/ssl/rds/global-bundle.pem:ro
+      - archivos:/var/www/correas-itata-media
+
+  beat:
+    image: correas-itata-backend:${VERSION:-prod}
+    volumes:
+      - ./aws/global-bundle.pem:/etc/ssl/rds/global-bundle.pem:ro

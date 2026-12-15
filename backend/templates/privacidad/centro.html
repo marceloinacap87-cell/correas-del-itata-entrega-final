@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block titulo %}Mis datos y derechos{% endblock %}
+{% block contenido %}
+<div class="prosa max-w-3xl mx-auto">
+  <h1 class="titulo-seccion">Mis datos y derechos</h1>
+  {% include "sitio/parciales/_mensajes.html" %}
+  <p><a href="{% url 'sitio:privacidad' %}">Leer la política de privacidad</a></p>
+  <h2>Versiones que aceptaste</h2>
+  <ul>{% for fila in aceptaciones %}<li><a href="{% url 'privacidad:version' fila.politica.version %}">{{ fila.politica.version }}</a> · {{ fila.fecha|date:"d/m/Y H:i" }} · {{ fila.get_metodo_display }}</li>{% empty %}<li>No consta una versión aceptada. No se han atribuido aceptaciones anteriores a tu cuenta.</li>{% endfor %}</ul>
+  {% if politica %}<h2>Registrar lectura de la versión {{ politica.version }}</h2><form method="post" class="formulario">{% csrf_token %}<input type="hidden" name="accion" value="aceptar">{{ aceptar_form.as_div }}<button class="boton" type="submit">Registrar aceptación</button></form>{% endif %}
+  <h2>Presentar una solicitud</h2>
+  <p>La empresa verificará tu identidad cuando corresponda y te informará la respuesta. Retirar un consentimiento opcional no elimina las obligaciones legales ni los datos necesarios para pedidos vigentes.</p>
+  <form method="post" class="formulario">{% csrf_token %}<input type="hidden" name="accion" value="solicitar">{{ formulario.as_div }}<button class="boton" type="submit">Enviar solicitud</button></form>
+  <h2>Mis solicitudes</h2>
+  {% for fila in solicitudes %}<section><h3>{{ fila.get_tipo_display }}</h3><p>Comprobante: {{ fila.referencia }}. Estado: {{ fila.get_estado_display }}.</p><p>{{ fila.detalle|linebreaksbr }}</p><p>Vencimiento: {{ fila.vence_en|date:"d/m/Y"|default:"La empresa debe confirmar el plazo aplicable" }}</p>{% for evento in fila.eventos.all %}<p>{{ evento.fecha|date:"d/m/Y H:i" }} · {{ evento.estado }}{% if evento.respuesta %}: {{ evento.respuesta|linebreaksbr }}{% endif %}</p>{% endfor %}</section>{% empty %}<p>No tienes solicitudes.</p>{% endfor %}
+  <h2>Opciones de cuenta</h2>
+  <ul><li><a href="{% url 'privacidad:exportar' %}">Exportar mis datos de cuenta</a></li><li><a href="{% url 'account_set_password' %}">Establecer contraseña</a></li><li><a href="{% url 'privacidad:accion' 'desvincular' %}">Desconectar Google</a></li><li><a href="https://myaccount.google.com/connections" target="_blank" rel="noopener noreferrer">Revisar permisos en Google</a></li><li><a href="{% url 'privacidad:accion' 'cerrar' %}">Cerrar mi cuenta</a></li></ul>
+  <p>Si no puedes entrar, contacta a <a href="{{ sitio.enlace_correo }}">{{ sitio.correo }}</a>.</p>
+</div>
+{% endblock %}

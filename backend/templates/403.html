@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{# Sin canonical ni Open Graph: una página de error no se comparte ni se indexa. #}
+{% block metadatos %}{% endblock %}
+{% block titulo %}{% if mensaje_rechazo %}Página desactualizada{% else %}Acceso no permitido{% endif %}{% endblock %}
+{% block contenido %}
+  <section class="panel max-w-prose p-4 sm:p-6" aria-labelledby="titulo-403">
+    {% if mensaje_rechazo %}
+      <h1 id="titulo-403" class="text-3xl">{{ mensaje_rechazo }}</h1>
+      <p class="mt-3 text-tinta-suave">Puede pasar si la página estuvo abierta mucho tiempo o si tu sesión cambió en otra pestaña.</p>
+    {% else %}
+      <h1 id="titulo-403" class="text-3xl">Tu cuenta no tiene acceso a esta página</h1>
+      <p class="mt-3 text-tinta-suave">Si crees que deberías poder entrar, pídele a la administración que revise los permisos de tu cuenta.</p>
+    {% endif %}
+    <p class="mt-5"><a href="{% url 'inicio' %}" class="boton boton-primario">Ir al inicio</a></p>
+  </section>
+{% endblock %}

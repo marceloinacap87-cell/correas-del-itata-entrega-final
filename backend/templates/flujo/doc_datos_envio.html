@@ -1,0 +1,55 @@
+{% extends "flujo/_doc_base.html" %}
+{% load l10n %}
+
+{% block url_pdf %}{% url 'flujo:doc_datos_envio' pedido.numero despacho.pk %}{% endblock %}
+
+{% block documento %}
+    <header class="doc-encabezado">
+      <div>
+        <p class="doc-marca">{{ nombre_sitio }}</p>
+        <p class="doc-submarca">{{ razon_social }} · {{ dominio_sitio }}</p>
+      </div>
+      <div>
+        <strong>Datos de envío</strong><br>
+        Pedido N° {{ pedido.numero|unlocalize }} · Despacho #{{ despacho.pk }}
+      </div>
+    </header>
+
+    <div class="doc-aviso-interno">{{ leyenda_no_tributaria }}</div>
+
+    <section class="doc-grid">
+      <div class="doc-campo"><strong>Destinatario</strong>{{ destinatario }}</div>
+      <div class="doc-campo"><strong>{{ destino_etiqueta }}</strong>{{ destino_texto }}</div>
+      <div class="doc-campo"><strong>Medio de envío</strong>{{ despacho.get_medio_display }}</div>
+      <div class="doc-campo"><strong>Bultos</strong>{{ despacho.bultos }}</div>
+      <div class="doc-campo"><strong>Fecha de despacho</strong>{{ despacho.fecha|date:"d-m-Y" }}</div>
+      <div class="doc-campo"><strong>Estado</strong>{{ despacho.get_estado_display }}</div>
+      {% if despacho.seguimiento %}
+        <div class="doc-campo"><strong>Seguimiento</strong>{{ despacho.seguimiento }}</div>
+      {% endif %}
+      {% if despacho.guia %}
+        <div class="doc-campo"><strong>Guía</strong>{{ despacho.guia }}</div>
+      {% endif %}
+      {% if telefono_destinatario %}
+        <div class="doc-campo"><strong>Teléfono</strong>{{ telefono_destinatario }}</div>
+      {% endif %}
+    </section>
+
+    <h2>Contenido del despacho ({{ total_unidades }} unidades)</h2>
+    <table class="doc-tabla">
+      <thead>
+        <tr>
+          <th>Producto / Variante</th>
+          <th class="doc-num">Cantidad</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for linea in lineas %}
+          <tr>
+            <td>{{ linea.lote.linea_pedido.variante }}</td>
+            <td class="doc-num">{{ linea.cantidad }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+{% endblock %}

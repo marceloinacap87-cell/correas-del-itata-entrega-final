@@ -1,0 +1,41 @@
+{% comment %}
+Botón flotante de preguntas frecuentes, sobre el de WhatsApp. Usa el atributo popover del
+navegador: abre y cierra sin JavaScript, se cierra con Esc o al tocar fuera y devuelve el
+foco al botón. Las respuestas solo enlazan a páginas del sitio; no fijan plazos ni precios.
+{% endcomment %}
+<button type="button" class="boton-preguntas{% if not sitio.enlace_whatsapp %} boton-preguntas-solo{% endif %}" popovertarget="preguntas-frecuentes" aria-label="Preguntas frecuentes">
+  {% include "sitio/iconos/pregunta.svg" %}
+</button>
+<section id="preguntas-frecuentes" class="panel-preguntas{% if not sitio.enlace_whatsapp %} panel-preguntas-solo{% endif %}" popover aria-labelledby="preguntas-titulo">
+  <header class="panel-preguntas-cabecera">
+    <p class="panel-preguntas-antetitulo">{{ nombre_sitio }}</p>
+    <h2 id="preguntas-titulo" class="panel-preguntas-titulo">Preguntas frecuentes</h2>
+    <button type="button" class="panel-preguntas-cerrar" popovertarget="preguntas-frecuentes" popovertargetaction="hide">
+      <span aria-hidden="true">&times;</span><span class="sr-only">Cerrar preguntas frecuentes</span>
+    </button>
+  </header>
+  <div class="panel-preguntas-lista">
+    <form method="post" action="{% url 'sitio:buscar_preguntas' %}" class="formulario panel-preguntas-consulta" data-preguntas-formulario hidden>
+      {% csrf_token %}
+      <label for="consulta-preguntas">Escribe tu pregunta</label>
+      <input type="search" id="consulta-preguntas" name="consulta" maxlength="200" required autocomplete="off">
+      <button class="boton boton-secundario" type="submit">Buscar</button>
+    </form>
+    <div class="panel-preguntas-resultados" data-preguntas-resultados aria-live="polite"></div>
+    {% for item in sitio.preguntas_frecuentes %}
+      <details name="pregunta"{% if forloop.first %} open{% endif %}>
+        <summary>{{ item.pregunta }}</summary>
+        <p>{{ item.respuesta }} <a href="{{ item.url }}">{{ item.enlace }}</a></p>
+      </details>
+    {% empty %}
+      <p class="px-5 py-3">Si tienes una pregunta, escríbenos.</p>
+    {% endfor %}
+  </div>
+  <footer class="panel-preguntas-pie">
+    {% if sitio.enlace_whatsapp %}
+      <a class="panel-preguntas-accion" href="{{ sitio.enlace_whatsapp }}" target="_blank" rel="noopener noreferrer">¿Otra duda? Escríbenos por WhatsApp<span class="sr-only"> (se abre en una ventana nueva)</span></a>
+    {% else %}
+      <a class="panel-preguntas-accion" href="{% url 'sitio:contacto' %}">¿Otra duda? Escríbenos</a>
+    {% endif %}
+  </footer>
+</section>

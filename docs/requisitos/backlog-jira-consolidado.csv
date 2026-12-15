@@ -1,0 +1,213 @@
+﻿Summary,Issue Type,Epic Name,Epic Link,Description,Priority,Story Points,Labels
+Pedidos y clientes,Epic,Pedidos y clientes,,Épica Pedidos y clientes,High,,
+Materiales y abastecimiento,Epic,Materiales y abastecimiento,,Épica Materiales y abastecimiento,High,,
+Planificación y promesa de fecha,Epic,Planificación y promesa de fecha,,Épica Planificación y promesa de fecha,High,,
+Producción y trazabilidad,Epic,Producción y trazabilidad,,Épica Producción y trazabilidad,High,,
+Despacho y postventa,Epic,Despacho y postventa,,Épica Despacho y postventa,High,,
+Venta y documentos,Epic,Venta y documentos,,Épica Venta y documentos,High,,
+Gestión y control,Epic,Gestión y control,,Épica Gestión y control,High,,
+Sitio público y cuentas,Epic,Sitio público y cuentas,,Épica Sitio público y cuentas,High,,
+Requisitos no funcionales y pruebas,Epic,Requisitos no funcionales y pruebas,,RNF-14 y tareas de prueba,Medium,,
+HU-01: Registrar un pedido de cualquier canal con un número correlativo común,Story,,Pedidos y clientes,"Como administradora, quiero registrar un pedido de cualquier canal con un número correlativo común, para tener un único registro de lo que se vende.
+
+Criterios de aceptación: Número correlativo común para todos los canales.
+
+Historias originales: HU-01.",High,3,I1
+"HU-02: Armar un pedido en un carro, solicitarlo en el portal y seguir su estado",Story,,Pedidos y clientes,"Como cliente empresa, quiero armar un pedido en un carro, solicitarlo en el portal y seguir su estado, para pedir sin depender de WhatsApp ni llamar.
+
+Criterios de aceptación: Elige producto, color, largo y cantidad y ve una fecha estimada; la solicitud queda pendiente de revisión sin fecha confirmada; solo ve sus pedidos, nunca costos ni otros clientes.
+
+Historias originales: HU-02, HU-03, HU-04.",High,13,I1
+HU-03: Agrupar los encargos de consumidores en un lote semanal,Story,,Pedidos y clientes,"Como administradora, quiero agrupar los encargos de consumidores en un lote semanal, para no interrumpir los pedidos grandes.
+
+Criterios de aceptación: Respeta el cupo semanal y registra el abono.
+
+Historias originales: HU-05.",High,3,I1
+HU-04: Mantener la ficha comercial del cliente con sus precios por canal y sus datos tributarios,Story,,Pedidos y clientes,"Como administradora, quiero mantener la ficha comercial del cliente con sus precios por canal y sus datos tributarios, para cotizar y facturar sin errores.
+
+Criterios de aceptación: Aplica el precio vigente y conserva el precio del pedido; registra RUT, razón social, giro y dirección.
+
+Historias originales: HU-06, HU-07.",High,5,I1
+HU-05: Mantener la lista de materiales de cada producto y ver lo que exige un pedido,Story,,Materiales y abastecimiento,"Como dueño, quiero mantener la lista de materiales de cada producto y ver lo que exige un pedido, para saber si puedo aceptarlo.
+
+Criterios de aceptación: Incluye cantidades, unidad y versión; calcula por producto con 5 % de holgura en cuero.
+
+Historias originales: HU-08, HU-09.",High,6,I1
+"HU-06: Registrar entradas, consumos y ajustes y hacer conteos físicos",Story,,Materiales y abastecimiento,"Como administradora, quiero registrar entradas, consumos y ajustes y hacer conteos físicos, para conocer el stock real.
+
+Criterios de aceptación: Cada ajuste exige motivo y usuario; el conteo compara con el registro y exige ajuste autorizado.
+
+Historias originales: HU-10, HU-12.",High,8,I2 Posterior
+"HU-07: Evaluar la disponibilidad de materiales de cada pedido y lote, con el visto bueno de bodega, y reservarlos al aprobar",Story,,Materiales y abastecimiento,"Como dueño, quiero evaluar la disponibilidad de materiales de cada pedido y lote, con el visto bueno de bodega, y reservarlos al aprobar, para no prometer dos veces el mismo material.
+
+Criterios de aceptación: Disponible = físico − reservado y nunca queda negativo; compara necesidad, reservas, consumo y compras pendientes; bodega da visto bueno o informa el faltante (CA-82.1 a CA-82.12, CA-104.0 a CA-104.6).
+
+Historias originales: HU-11, HU-82, HU-104.",High,18,I16 I2 I8
+"HU-08: Cargar y validar los datos iniciales y los históricos de ventas, producción y abastecimiento",Story,,Materiales y abastecimiento,"Como administradora, quiero cargar y validar los datos iniciales y los históricos de ventas, producción y abastecimiento, para partir con información trazable.
+
+Criterios de aceptación: Valida formatos y muestra errores por fila; distingue registros ausentes, períodos parciales y datos sintéticos (CA-83.1 a CA-83.8).
+
+Historias originales: HU-13, HU-83.",High,10,I1 I9
+HU-09: Saber cuándo se acabará cada insumo y recibir una compra sugerida que respete el tope de hebillas de fragua,Story,,Materiales y abastecimiento,"Como dueño, quiero saber cuándo se acabará cada insumo y recibir una compra sugerida que respete el tope de hebillas de fragua, para comprar a tiempo y lo justo.
+
+Criterios de aceptación: Alerta al cruzar el punto de reorden con fecha de quiebre; indica cantidad, proveedor y costo respetando lotes mínimos; advierte si se superan las 200 hebillas mensuales.
+
+Historias originales: HU-14, HU-15, HU-16.",High,12,I2
+"HU-10: Gestionar las órdenes de compra, la recepción, las facturas y el crédito con proveedores",Story,,Materiales y abastecimiento,"Como administradora, quiero gestionar las órdenes de compra, la recepción, las facturas y el crédito con proveedores, para controlar lo que llega y no exceder el cupo.
+
+Criterios de aceptación: Actualiza stock y registra diferencias de calidad; muestra deuda, vencimientos y cupo; asocia la factura con su orden.
+
+Historias originales: HU-17, HU-18, HU-51.",High,13,I2 Posterior
+HU-11: Proyectar la demanda y comparar escenarios de temporada,Story,,Materiales y abastecimiento,"Como dueño, quiero proyectar la demanda y comparar escenarios de temporada, para preparar compras y capacidad para septiembre y diciembre.
+
+Criterios de aceptación: Promedio móvil ponderado con índice estacional y su error; compara métodos y escenarios de demanda, materiales, bodega y crédito (CA-87.1 a CA-87.12).
+
+Historias originales: HU-19, HU-20, HU-87.",High,21,I11 I2 Posterior
+"HU-12: Configurar estaciones, tiempos estándar y calendario, y recalibrar los tiempos",Story,,Planificación y promesa de fecha,"Como dueño, quiero configurar estaciones, tiempos estándar y calendario, y recalibrar los tiempos, para calcular con la capacidad real.
+
+Criterios de aceptación: Tiempos editables por estación y producto; ausencias y máquinas detenidas cambian las fechas; propone el ajuste comparando estándar y registrado.
+
+Historias originales: HU-21, HU-22, HU-29.",High,11,I3 Posterior
+"HU-13: Evaluar un pedido, conocer la causa de su fecha sugerida y aprobarla o cambiarla",Story,,Planificación y promesa de fecha,"Como dueño, quiero evaluar un pedido, conocer la causa de su fecha sugerida y aprobarla o cambiarla, para prometer con respaldo.
+
+Criterios de aceptación: Considera cola, capacidad, secado, materiales y plazo del proveedor; muestra limitante, alternativas, margen y cupo; nada se confirma sin aprobación y queda quién y cuándo.
+
+Historias originales: HU-23, HU-24, HU-25.",High,18,I3
+HU-14: Simular un pedido urgente,Story,,Planificación y promesa de fecha,"Como dueño, quiero simular un pedido urgente, para ver a quién afecta antes de aceptarlo.
+
+Criterios de aceptación: Lista pedidos desplazados y días de atraso, sin guardar cambios.
+
+Historias originales: HU-26.",High,8,I3
+HU-15: Registrar cambios y cancelaciones y avisar al cliente,Story,,Planificación y promesa de fecha,"Como dueño, quiero registrar cambios y cancelaciones y avisar al cliente, para mantener el historial y que el cliente no se entere al llamar.
+
+Criterios de aceptación: Exige motivo, libera reservas no consumidas y recalcula fechas; envía el aviso y registra fecha y destinatario.
+
+Historias originales: HU-27, HU-28.",Medium,8,Posterior
+"HU-16: Ver la carga del taller, el Gantt, los pedidos por etapa y la línea de tiempo de cada pedido",Story,,Planificación y promesa de fecha,"Como dueño, quiero ver la carga del taller, el Gantt, los pedidos por etapa y la línea de tiempo de cada pedido, para detectar pedidos en riesgo y dónde se atasca el flujo.
+
+Criterios de aceptación: Carga por estación y pedidos atrasados; etapas con área, responsable, fecha y documento; pedidos detenidos más de lo esperado (CA-109.1 a CA-109.6, CA-110.1 a CA-110.4).
+
+Historias originales: HU-30, HU-109, HU-110.",High,13,I16 Posterior
+HU-17: Generar las órdenes de trabajo y el QR de cada lote desde un pedido confirmado,Story,,Producción y trazabilidad,"Como jefe de producción, quiero generar las órdenes de trabajo y el QR de cada lote desde un pedido confirmado, para iniciar la fabricación sin instrucciones de palabra.
+
+Criterios de aceptación: Divide en lotes sin duplicar por reintento; código único vinculado a orden y pedido; solo con materiales reservados (CA-105.1 a CA-105.5).
+
+Historias originales: HU-31, HU-32, HU-105.",High,11,I16 I4
+"HU-18: Registrar inicio y término en mi estación con el QR desde la pantalla del taller, aunque falle un envío",Story,,Producción y trazabilidad,"Como operario, quiero registrar inicio y término en mi estación con el QR desde la pantalla del taller, aunque falle un envío, para informar el avance sin perder ni duplicar registros.
+
+Criterios de aceptación: Máximo tres toques; entra directo a sus lotes sin precios ni clientes; guarda localmente con identificador único y sincroniza al volver la red.
+
+Historias originales: HU-33, HU-41, HU-42, HU-75.",High,21,I4 I6
+HU-19: Una sugerencia de corte por pedido,Story,,Producción y trazabilidad,"Como dueño, quiero una sugerencia de corte por pedido, para aprovechar mejor cada piel.
+
+Criterios de aceptación: Combina largos y colores, y estima pieles y retazos.
+
+Historias originales: HU-34.",High,5,I4
+"HU-20: Registrar defectos, mermas, retazos y subproductos",Story,,Producción y trazabilidad,"Como operario, quiero registrar defectos, mermas, retazos y subproductos, para controlar calidad, consumo y aprovechamiento.
+
+Criterios de aceptación: Registra motivo, cantidad, estación y destino, y descuenta material.
+
+Historias originales: HU-35, HU-36.",High,6,I4 Posterior
+HU-21: Ver la historia completa de un lote,Story,,Producción y trazabilidad,"Como dueño, quiero ver la historia completa de un lote, para responder ante reclamos.
+
+Criterios de aceptación: Muestra pedido, materiales, estaciones y despacho.
+
+Historias originales: HU-37.",Medium,3,Posterior
+"HU-22: Recibir y contar las correas terminadas, despachar entregas parciales y seguir el envío",Story,,Despacho y postventa,"Como jefe de bodega, quiero recibir y contar las correas terminadas, despachar entregas parciales y seguir el envío, para que solo salga lo que bodega confirmó.
+
+Criterios de aceptación: No permite entregar más de lo terminado; registra número de seguimiento y estado (CA-106.1 a CA-106.7).
+
+Historias originales: HU-38, HU-40, HU-106.",High,16,I16 I4 Posterior
+HU-23: Gestionar devoluciones y garantías,Story,,Despacho y postventa,"Como administradora, quiero gestionar devoluciones y garantías, para resolver reclamos con respaldo.
+
+Criterios de aceptación: Vincula el reclamo con lote, entrega y documento.
+
+Historias originales: HU-39.",Medium,5,Posterior
+"HU-24: Armar el carro sin cuenta, pagar el abono o el total con Webpay y ver mis encargos",Story,,Venta y documentos,"Como consumidor, quiero armar el carro sin cuenta, pagar el abono o el total con Webpay y ver mis encargos, para comprar sin escribir por WhatsApp.
+
+Criterios de aceptación: El carro se conserva al ingresar; sin sesión no se paga; la confirmación se valida desde el servidor; ve solo sus encargos y guarda sus datos de entrega.
+
+Historias originales: HU-43, HU-44, HU-73, HU-74.",High,16,I5 I6 Posterior
+"HU-25: Emitir factura, boleta, notas de crédito y débito y guías desde el pedido, y ver su estado",Story,,Venta y documentos,"Como administradora, quiero emitir factura, boleta, notas de crédito y débito y guías desde el pedido, y ver su estado, para no digitar de nuevo ni perder un documento.
+
+Criterios de aceptación: Neto, IVA y total por entrega; ambiente de prueba con folio; referencia al documento original; muestra rechazos y reintenta sin duplicar.
+
+Historias originales: HU-45, HU-46, HU-47, HU-48, HU-49, HU-50.",High,21,I5 Posterior
+"HU-26: Facturar por período o agrupar entregas de varios pedidos, solo con despachos confirmados",Story,,Venta y documentos,"Como persona de finanzas, quiero facturar por período o agrupar entregas de varios pedidos, solo con despachos confirmados, para emitir una sola factura con información verificada.
+
+Criterios de aceptación: Elige mes y cliente; impide facturar lo no validado; resume lo facturado, pendiente y vencido (CA-92.1 a CA-92.8, CA-93.1 a CA-93.4, CA-107.1 a CA-107.5, CA-114.1 a CA-114.5).
+
+Historias originales: HU-92, HU-93, HU-107, HU-114.",High,19,I13 I16 I17
+HU-27: Controlar abonos y vencimientos y exportar ventas y compras del mes,Story,,Venta y documentos,"Como administradora, quiero controlar abonos y vencimientos y exportar ventas y compras del mes, para saber quién debe y entregar al contador.
+
+Criterios de aceptación: Saldo, días de atraso y bloqueo por cupo; archivo por período sin datos faltantes.
+
+Historias originales: HU-52, HU-53.",Medium,5,Posterior
+HU-28: Abrir la misma ficha del trabajo desde mi área e imprimir sus documentos operativos,Story,,Venta y documentos,"Como integrante del equipo, quiero abrir la misma ficha del trabajo desde mi área e imprimir sus documentos operativos, para colaborar sin perder el historial.
+
+Criterios de aceptación: Acciones según rol; previsualiza, imprime y descarga (CA-112.1 a CA-112.4, CA-113.1 a CA-113.4).
+
+Historias originales: HU-112, HU-113.",High,10,I17
+"HU-29: Administrar usuarios, roles por sección y personas con varios roles y un rol activo",Story,,Gestión y control,"Como dueño, quiero administrar usuarios, roles por sección y personas con varios roles y un rol activo, para limitar el acceso y delegar.
+
+Criterios de aceptación: Operarios y clientes no ven costos; roles de Finanzas y jefaturas con su menú; segundo factor para perfiles críticos (CA-54.1 a CA-54.4, CA-89.1 a CA-89.6, CA-90.1 a CA-90.6).
+
+Historias originales: HU-54, HU-89, HU-90.",High,19,I1 I12
+HU-30: Una bitácora de acciones críticas,Story,,Gestión y control,"Como dueño, quiero una bitácora de acciones críticas, para saber quién cambió qué.
+
+Criterios de aceptación: Registra usuario, fecha, acción y motivo.
+
+Historias originales: HU-55.",Medium,2,Posterior
+HU-31: Un panel con mis tareas y decisiones pendientes y los indicadores clave,Story,,Gestión y control,"Como dueño o administradora, quiero un panel con mis tareas y decisiones pendientes y los indicadores clave, para decidir a tiempo sin recorrer pantallas.
+
+Criterios de aceptación: Administración ve despachos, cobros, documentos y alertas del día; el dueño, aprobaciones pendientes y 6 a 8 indicadores (CA-91.1 a CA-91.5).
+
+Historias originales: HU-76, HU-77, HU-91.",High,15,I12 I6
+"HU-32: Medir los indicadores, el costo real de cada pedido y la operación con y sin sistema",Story,,Gestión y control,"Como dueño, quiero medir los indicadores, el costo real de cada pedido y la operación con y sin sistema, para demostrar la mejora.
+
+Criterios de aceptación: Cumplimiento, tiempos, utilización e inventario; materiales y horas por pedido; repite un año de pedidos y compara.
+
+Historias originales: HU-56, HU-57, HU-58.",High,16,I5 Posterior
+"HU-33: Analizar ventas, producción, inventario, compras y finanzas en un solo panel BI con históricos",Story,,Gestión y control,"Como dueño, quiero analizar ventas, producción, inventario, compras y finanzas en un solo panel BI con históricos, para identificar patrones y decidir con datos coherentes.
+
+Criterios de aceptación: Modelo común actualizado y filtros de período, cliente, producto y área (CA-84.1 a CA-84.8, CA-101.1 a CA-101.7, CA-102.1 a CA-102.6).
+
+Historias originales: HU-84, HU-101, HU-102.",High,26,I15 I9
+HU-34: Conocer la política de privacidad y los términos y ejercer mis derechos sobre mis datos,Story,,Gestión y control,"Como cliente, quiero conocer la política de privacidad y los términos y ejercer mis derechos sobre mis datos, para usar el sitio con información clara.
+
+Criterios de aceptación: Política versionada con evidencia de aceptación; solicitudes con seguimiento, cierre de cuenta y desvinculación de Google (CA-80.1 a CA-80.6).
+
+Historias originales: HU-59, HU-67, HU-80.",High,10,I6 Pendiente_de_planificación Posterior
+HU-35: Un centro de notificaciones y una bandeja con lo que me entregó la sección anterior,Story,,Gestión y control,"Como usuario autenticado, quiero un centro de notificaciones y una bandeja con lo que me entregó la sección anterior, para atender a tiempo lo que me corresponde.
+
+Criterios de aceptación: Avisos según perfil y permisos; prioridad, lectura y resolución; ninguna etapa queda esperando sin aviso (CA-81.1 a CA-81.12, CA-108.1 a CA-108.6).
+
+Historias originales: HU-81, HU-108.",High,13,I16 I7
+"HU-36: Configurar contacto, horario, textos, logo e historia de la empresa",Story,,Sitio público y cuentas,"Como dueño, quiero configurar contacto, horario, textos, logo e historia de la empresa, para mantener el sitio sin programar.
+
+Criterios de aceptación: Cada cambio queda en la bitácora; el logo se mantiene hasta que el video esté listo (CA-98.1 a CA-98.5, CA-99.1 a CA-99.3).
+
+Historias originales: HU-60, HU-98, HU-99.",High,8,I14 I6
+"HU-37: Administrar el catálogo web con categorías, productos, colores, fotos, ficha y modo de venta",Story,,Sitio público y cuentas,"Como dueño, quiero administrar el catálogo web con categorías, productos, colores, fotos, ficha y modo de venta, para decidir qué se muestra y qué se vende en línea.
+
+Criterios de aceptación: Solo se vende en línea un producto con variantes, precio, materiales y tiempos; imágenes válidas sin metadatos; colores nuevos sin borrar los existentes (CA-94.1 a CA-94.5).
+
+Historias originales: HU-61, HU-62, HU-63, HU-64, HU-94.",High,18,I14 I6 Posterior
+HU-38: Ver la empresa y el catálogo sin cuenta y resolver dudas por WhatsApp o respuestas frecuentes,Story,,Sitio público y cuentas,"Como visitante, quiero ver la empresa y el catálogo sin cuenta y resolver dudas por WhatsApp o respuestas frecuentes, para consultar o cotizar sin esperar.
+
+Criterios de aceptación: Portada y catálogo con filtros en computador y teléfono; enlaces desde la configuración; respuesta frecuente más parecida o WhatsApp (CA-100.1 a CA-100.6).
+
+Historias originales: HU-65, HU-66, HU-100.",High,11,I14 I6
+HU-39: Crear una cuenta con correo o Google y usar un acceso separado del de los trabajadores,Story,,Sitio público y cuentas,"Como visitante, quiero crear una cuenta con correo o Google y usar un acceso separado del de los trabajadores, para comprar solo con lo que me corresponde.
+
+Criterios de aceptación: Verifica el correo; el registro nunca otorga un rol interno; accesos separados con mensaje genérico; intranet en el pie (CA-72.1 a CA-72.3, CA-88.1 a CA-88.4).
+
+Historias originales: HU-69, HU-72, HU-88.",High,10,Ajuste_I6 I6
+HU-40: Solicitar una cuenta mayorista que se verifique y apruebe,Story,,Sitio público y cuentas,"Como empresa, quiero solicitar una cuenta mayorista que se verifique y apruebe, para comprar al por mayor con precio y crédito.
+
+Criterios de aceptación: Botón Mayorista en la ficha; tipo de negocio y sitio; filtro de RUT, actividades y giro; el dueño aprueba con categoría, plazo y cupo o rechaza con motivo (CA-95.1 a CA-95.5, CA-96.1 a CA-96.3, CA-97.1 a CA-97.7).
+
+Historias originales: HU-70, HU-71, HU-95, HU-96, HU-97.",High,21,I14 I6
+RNF-14: Interfaz y presencia en buscadores,Task,,Requisitos no funcionales y pruebas,"Estructura visual uniforme, paleta cálida con colores de estado reservados, color del rol activo, menú agrupado por área y metadatos para buscadores y enlaces compartidos",Medium,14,RNF-14
+TP-01: Catálogo de prueba,Task,,Requisitos no funcionales y pruebas,"Datos de catálogo marcados como prueba, retirables sin afectar los productos reales",Medium,1,TP-01
+TP-02: Caso de demostración de punta a punta,Task,,Requisitos no funcionales y pruebas,Pedido de 100 correas que recorre todas las secciones (CA-111.1 a CA-111.5),Medium,3,TP-02

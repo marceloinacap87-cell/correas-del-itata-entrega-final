@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block contenido %}<section class="prosa max-w-3xl mx-auto"><h1>{{ titulo }}</h1><p>{{ explicacion }}</p>
+{% if descarga %}<p><a href="{% url 'privacidad:descargar' descarga.identificador %}">Descargar mis datos JSON</a></p>{% else %}<form method="post" class="formulario">{% csrf_token %}{{ formulario.as_div }}<button class="boton" type="submit">Confirmar</button></form>{% endif %}
+<p><a href="{% url 'privacidad:centro' %}">Volver a mis derechos</a></p></section>{% endblock %}

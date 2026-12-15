@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% load l10n humanize %}
+
+{% block titulo %}Pedido N° {{ pedido.numero|unlocalize }}{% endblock %}
+
+{% block contenido %}
+  <p><a href="{% url 'portal:mis_pedidos' %}" class="inline-flex min-h-11 items-center">Volver a mis pedidos</a></p>
+
+  <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+    <h1 class="text-3xl sm:text-4xl">Pedido N° <span class="numero-pedido">{{ pedido.numero|unlocalize }}</span></h1>
+    <span class="estado {{ pedido.estado_cliente.clase }} text-base">{{ pedido.estado_cliente.texto }}</span>
+  </div>
+  <p class="mt-2 max-w-prose text-tinta-suave">{% if puede_aceptar_propuesta %}Revisa la fecha de entrega propuesta y el plazo para responder.{% else %}{{ pedido.estado_cliente.descripcion }}{% endif %}</p>
+
+  <section aria-labelledby="datos-titulo" class="panel mt-6 p-4 sm:p-5">
+    <h2 id="datos-titulo" class="sr-only">Datos del pedido</h2>
+
+    {% if pedido.rotulo_fecha %}
+      <div class="entrega-pedido">
+        <p class="rotulo-entrega">{{ pedido.rotulo_fecha }}</p>
+        {% if pedido.fecha_para_cliente %}
+          <p class="entrega-dia">{{ pedido.fecha_para_cliente|date:"d-m-Y" }}</p>
+        {% else %}
+          <p class="entrega-dia fecha-por-confirmar">Por confirmar</p>
+        {% endif %}
+        {% if propuesta_vigente %}
+          <p class="mt-1 font-semibold text-alerta">La propuesta vale hasta el {{ pedido.vence_propuesta|date:"d-m-Y" }} a las {{ pedido.vence_propuesta|date:"H:i" }}.</p>
+          {% if puede_aceptar_propuesta %}
+            <form method="post" class="mt-3">
+              {% csrf_token %}
+              <div class="flex flex-wrap gap-2">
+                <button type="submit" name="accion" value="aceptar" class="boton boton-exito">Aprobar propuesta de entrega</button>
+                <button type="submit" name="accion" value="rechazar" class="boton boton-peligro" aria-describedby="efecto-rechazo">Rechazar propuesta de entrega</button>
+              </div>
+              <p id="efecto-rechazo" class="mt-2 text-tinta-suave">Si rechazas la fecha, se cerrará este pedido.{% if abono_registrado %} Finanzas revisará el abono registrado de {{ abono_registrado }}.{% endif %}</p>
+            </form>
+          {% endif %}
+        {% elif propuesta_vencida %}
+          <p class="mt-1 font-semibold text-alerta">El plazo de esta propuesta venció. La empresa te contactará.</p>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    {% if pedido.estado == 'rechazado' and abono_registrado %}
+      <p class="mt-3">Abono registrado de {{ abono_registrado }}. Contacta a Finanzas para consultar su devolución.</p>
+    {% endif %}
+    <dl class="ficha">
+      <div>
+        <dt>Fecha del pedido</dt>
+        <dd>{{ pedido.creado_en|date:"d-m-Y H:i" }}</dd>
+      </div>
+      <div>
+        <dt>Tu fecha preferida</dt>
+        <dd>{% if pedido.fecha_solicitada %}{{ pedido.fecha_solicitada|date:"d-m-Y" }}{% else %}<span class="font-normal text-tinta-suave">Sin fecha preferida</span>{% endif %}</dd>
+      </div>
+      <div>
+        <dt>Correas</dt>
+        <dd>{{ total_correas|intcomma }}</dd>
+      </div>
+      {% if total_entregado %}
+        <div>
+          <dt>Entregadas</dt>
+          <dd>{{ total_entregado|intcomma }}</dd>
+        </div>
+        <div>
+          <dt>Pendientes</dt>
+          <dd>{{ total_pendiente|intcomma }}</dd>
+        </div>
+      {% endif %}
+    </dl>
+  </section>
+
+  <section aria-labelledby="lineas-titulo" class="mt-8">
+    <h2 id="lineas-titulo" class="text-2xl">Correas del pedido</h2>
+
+    {% if total_entregado %}
+      <div class="panel mt-3">
+        <table class="tabla tabla-apilable tabla-entregas">
+          <caption class="sr-only">Correas del pedido N° {{ pedido.numero|unlocalize }}: pedidas, entregadas y pendientes</caption>
+          <thead>
+            <tr>
+              <th scope="col">Producto</th>
+              <th scope="col">Color</th>
+              <th scope="col" class="cifra">Largo</th>
+              <th scope="col" class="cifra">Pedidas</th>
+              <th scope="col" class="cifra">Entregadas</th>
+              <th scope="col" class="cifra">Pendientes</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for linea in lineas %}
+              <tr>
+                <td>
+                  <span class="mr-1 text-sm text-tinta-suave">{{ linea.variante.producto.codigo }}</span>
+                  <span class="font-semibold">{{ linea.variante.producto.nombre }}</span>
+                </td>
+                <td data-etiqueta="Color">{{ linea.variante.get_color_display }}</td>
+                <td data-etiqueta="Largo" class="cifra">{{ linea.variante.largo_cm }} cm</td>
+                <td data-etiqueta="Pedidas" class="cifra">{{ linea.cantidad|intcomma }}</td>
+                <td data-etiqueta="Entregadas" class="cifra">{{ linea.cantidad_entregada|intcomma }}</td>
+                <td data-etiqueta="Pendientes" class="cifra{% if linea.pendiente %} font-semibold{% endif %}">{{ linea.pendiente|intcomma }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+          <tfoot>
+            <tr>
+              <th scope="row" colspan="3">Total</th>
+              <td data-etiqueta="Pedidas" class="cifra">{{ total_correas|intcomma }}</td>
+              <td data-etiqueta="Entregadas" class="cifra">{{ total_entregado|intcomma }}</td>
+              <td data-etiqueta="Pendientes" class="cifra">{{ total_pendiente|intcomma }}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    {% else %}
+      <p class="mt-2 text-tinta-suave">Aún no hay entregas.</p>
+      <div class="panel mt-3">
+        <table class="tabla tabla-apilable">
+          <caption class="sr-only">Correas del pedido N° {{ pedido.numero|unlocalize }}</caption>
+          <thead>
+            <tr>
+              <th scope="col">Producto</th>
+              <th scope="col">Color</th>
+              <th scope="col" class="cifra">Largo</th>
+              <th scope="col" class="cifra">Cantidad</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for linea in lineas %}
+              <tr>
+                <td>
+                  <span class="mr-1 text-sm text-tinta-suave">{{ linea.variante.producto.codigo }}</span>
+                  <span class="font-semibold">{{ linea.variante.producto.nombre }}</span>
+                </td>
+                <td data-etiqueta="Color">{{ linea.variante.get_color_display }}</td>
+                <td data-etiqueta="Largo" class="cifra">{{ linea.variante.largo_cm }} cm</td>
+                <td data-etiqueta="Cantidad" class="cifra">{{ linea.cantidad|intcomma }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <p class="total-solicitud">Total: {{ total_correas|intcomma }} correa{{ total_correas|pluralize }}</p>
+      </div>
+    {% endif %}
+  </section>
+
+  <div class="mt-8 flex flex-wrap items-center gap-4">
+    <a href="{% url 'portal:mis_pedidos' %}" class="boton boton-primario">Volver a mis pedidos</a>
+    <a href="{% url 'portal:solicitar' %}" class="boton boton-secundario">Armar un pedido nuevo</a>
+  </div>
+{% endblock %}

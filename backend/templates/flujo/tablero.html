@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% load l10n %}
+
+{% block titulo %}Tablero del flujo y pedidos detenidos{% endblock %}
+
+{% block contenido %}
+  <p><a href="{% url 'inicio' %}" class="inline-flex min-h-11 items-center">Volver al panel</a></p>
+  <div class="mt-2 flex flex-wrap items-baseline justify-between gap-2">
+    <div>
+      <h1 class="text-3xl sm:text-4xl">Tablero del flujo entre secciones</h1>
+      <p class="mt-1 text-tinta-suave">
+        Vista de <strong>{{ rol_activo }}</strong> · {{ total_en_flujo }} pedido{{ total_en_flujo|pluralize }} en flujo · {{ total_detenidos }} detenido{{ total_detenidos|pluralize }} sobre el tiempo de referencia.
+      </p>
+    </div>
+    <a href="{% url 'flujo:por_atender' %}" class="boton boton-secundario">Bandeja por atender</a>
+  </div>
+
+  <section class="mt-6" aria-labelledby="etapas-flujo-titulo">
+    <h2 id="etapas-flujo-titulo" class="text-2xl">Pedidos por etapa</h2>
+    <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      {% for item in etapas %}
+        <article class="panel p-4" data-etapa-tablero="{{ item.etapa }}">
+          <div class="flex items-baseline justify-between gap-2">
+            <h3 class="text-lg font-semibold">{{ item.etapa.label }}</h3>
+            {% if item.detenidos > 0 %}
+              <span class="estado estado-peligro">{{ item.detenidos }} detenido{{ item.detenidos|pluralize }}</span>
+            {% else %}
+              <span class="estado estado-ok">En tiempo</span>
+            {% endif %}
+          </div>
+          <p class="mt-2 text-3xl font-bold">{{ item.cantidad }}</p>
+          <p class="mt-1 text-xs text-tinta-suave">
+            Sección: {{ item.seccion }} · Referencia: {{ item.horas_referencia }} h [S]
+          </p>
+          {% if puede_configurar %}
+            <form method="post" class="mt-3 flex items-end gap-2 border-t border-borde pt-2">
+              {% csrf_token %}
+              <input type="hidden" name="etapa" value="{{ item.etapa }}">
+              <div class="flex-1">
+                <label for="horas-{{ item.etapa }}" class="text-xs text-tinta-suave">Referencia (h)</label>
+                <input id="horas-{{ item.etapa }}" name="horas" type="number" min="1" max="8760" value="{{ item.horas_referencia|unlocalize }}" class="w-full" required>
+              </div>
+              <button type="submit" class="boton boton-secundario text-sm">Guardar</button>
+            </form>
+          {% endif %}
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="mt-8" aria-labelledby="detenidos-titulo">
+    <h2 id="detenidos-titulo" class="text-2xl">Pedidos detenidos más tiempo del esperado</h2>
+    {% if detenidos %}
+      <div class="panel mt-3 overflow-x-auto">
+        <table class="tabla min-w-[38rem]">
+          <caption class="sr-only">Lista de pedidos detenidos con su etapa, sección y antigüedad</caption>
+          <thead>
+            <tr>
+              <th scope="col">Pedido</th>
+              <th scope="col">Cliente</th>
+              <th scope="col">Etapa actual</th>
+              <th scope="col">Sección</th>
+              <th scope="col">Desde</th>
+              <th scope="col" class="cifra">Antigüedad</th>
+              <th scope="col">Acción</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in detenidos %}
+              <tr data-pedido-detenido="{{ item.pedido.numero|unlocalize }}">
+                <th scope="row"><a href="{% url 'flujo:trabajo_detalle' item.pedido.numero %}">Pedido N° {{ item.pedido.numero|unlocalize }}</a></th>
+                <td>{{ item.pedido.cliente.razon_social }}</td>
+                <td>{{ item.etapa.label }}</td>
+                <td>{{ item.seccion }}</td>
+                <td>{{ item.desde|date:"d-m-Y H:i" }}</td>
+                <td class="cifra">
+                  <span class="estado estado-peligro">{{ item.antiguedad_horas }} h</span>
+                  <span class="block text-xs text-tinta-suave">ref. {{ item.horas_referencia }} h</span>
+                </td>
+                <td><a href="{{ item.url }}">Ver trazabilidad</a></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="panel mt-3 p-4 text-tinta-suave">No hay pedidos detenidos por encima del tiempo de referencia en las etapas visibles.</p>
+    {% endif %}
+  </section>
+{% endblock %}

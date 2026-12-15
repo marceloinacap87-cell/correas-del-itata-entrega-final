@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% load l10n %}
+{% block titulo %}Documentos tributarios{% endblock %}
+{% block contenido %}
+  {% if perms.ventas.ver_bandeja %}
+    <p><a href="{% url 'ventas:detalle' pedido.numero %}">Volver al pedido N.º {{ pedido.numero }}</a></p>
+  {% else %}
+    <p><a href="{% url 'finanzas' %}">Volver a pedidos y trabajos</a></p>
+  {% endif %}
+  <div class="mt-3 flex flex-wrap items-baseline justify-between gap-2">
+    <div>
+      <h1 class="text-3xl">Documentos de entrega</h1>
+      <p class="mt-1">Pedido N.º {{ pedido.numero }} · {{ pedido.cliente }}</p>
+    </div>
+    {% if perms.flujo.ver_trazabilidad %}
+      <a href="{% url 'ventas:trazabilidad' pedido.numero %}" class="boton boton-secundario">Ver trazabilidad del pedido</a>
+    {% endif %}
+  </div>
+  {% for fila in filas %}
+    <section class="panel mt-5 space-y-4 p-4 sm:p-5" aria-labelledby="entrega-{{ fila.entrega.pk|unlocalize }}">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="entrega-{{ fila.entrega.pk|unlocalize }}" class="text-2xl">Entrega N.º {{ fila.entrega.pk }} · {{ fila.entrega.resuelto_en|date:"d-m-Y" }}</h2>
+        {% if fila.entrega.validacion %}
+          <span class="estado estado-ok">{{ fila.entrega.get_validacion_display }}</span>
+        {% else %}
+          <span class="estado estado-alerta">Sin validación de bodega</span>
+        {% endif %}
+      </div>
+      <dl class="grid gap-2 text-sm sm:grid-cols-3">
+        <div>
+          <dt class="text-tinta-suave">Bodega</dt>
+          <dd class="font-semibold">{{ fila.texto_recepcion }}</dd>
+        </div>
+        <div>
+          <dt class="text-tinta-suave">Entrega</dt>
+          <dd class="font-semibold">{{ fila.entrega.get_estado_display }}{% if fila.entrega.resuelto_en %} ({{ fila.entrega.resuelto_en|date:"d-m-Y H:i" }}){% endif %} · Responsable: {{ fila.responsable_entrega }}</dd>
+        </div>
+        <div>
+          <dt class="text-tinta-suave">Trazabilidad</dt>
+          <dd><a href="{% url 'ventas:trazabilidad' pedido.numero %}">Línea de tiempo del pedido N.º {{ pedido.numero|unlocalize }}</a></dd>
+        </div>
+      </dl>
+      {% if fila.entrega.estado == "en_transito" %}
+        <p><a href="{% url 'ventas:guia' pedido.numero fila.entrega.pk %}">Preparar guía de despacho</a></p>
+      {% endif %}
+      <dl class="grid gap-2 sm:grid-cols-3">
+        <div><dt>Neto</dt><dd>${{ fila.montos.neto|floatformat:"0g" }}</dd></div>
+        <div><dt>IVA</dt><dd>${{ fila.montos.iva|floatformat:"0g" }}</dd></div>
+        <div><dt>Total</dt><dd class="font-semibold">${{ fila.montos.total|floatformat:"0g" }}</dd></div>
+      </dl>
+      {% for documento in fila.documentos %}
+        <article class="border-t border-borde pt-3">
+          <h3 class="text-lg">{{ documento.get_tipo_display }}{% if documento.folio %} N.º {{ documento.folio|unlocalize }}{% endif %}</h3>
+          <p>{{ documento.get_estado_display }}{% if documento.ambiente == "falso" %} · Simulación{% endif %}</p>
+          <p>Neto ${{ documento.neto|floatformat:"0g" }} · IVA ${{ documento.iva|floatformat:"0g" }} · Total ${{ documento.total|floatformat:"0g" }}</p>
+          {% if documento.original %}<p>Referencia {{ documento.original }} · {{ documento.motivo }}</p>{% endif %}
+          {% if documento.error %}<p class="mt-1 text-tinta-suave">{{ documento.error }}</p>{% endif %}
+          {% if documento.estado == "emitido" and documento.folio %}
+            <p class="mt-2"><a href="{% url 'imprimir_documento' documento.pk %}" class="boton boton-secundario" target="_blank" rel="noopener">Ver e imprimir {{ documento.get_tipo_display|lower }}<span class="sr-only"> (se abre en otra pestaña)</span></a></p>
+            <form method="post" action="{% url 'enviar_documento_correo' documento.pk %}" class="mt-2">
+              {% csrf_token %}
+              <input type="hidden" name="clave" value="{{ clave_envio }}">
+              <input type="hidden" name="volver" value="documentos">
+              <button type="submit" class="boton boton-secundario">Enviar {{ documento.get_tipo_display|lower }} por correo al cliente</button>
+            </form>
+          {% endif %}
+          {% if documento.estado == "rechazado" %}
+            <form method="post" class="mt-2">
+              {% csrf_token %}
+              <input type="hidden" name="documento" value="{{ documento.pk|unlocalize }}">
+              <button type="submit" name="accion" value="reintentar" class="boton boton-secundario">Reintentar emisión</button>
+            </form>
+          {% elif documento.estado == "conciliar" and documento.token_proveedor %}
+            <form method="post" class="mt-2">
+              {% csrf_token %}
+              <input type="hidden" name="documento" value="{{ documento.pk|unlocalize }}">
+              <button type="submit" name="accion" value="conciliar" class="boton boton-secundario">Consultar folio en OpenFactura</button>
+            </form>
+          {% elif documento.estado == "emitido" and not documento.original_id and documento.tipo != 52 %}
+            <details class="mt-3">
+              <summary class="font-semibold">Registrar nota de crédito{% if documento.tipo == 33 %} o débito{% endif %}</summary>
+              <form method="post" class="formulario mt-3 max-w-xl space-y-2">
+                {% csrf_token %}
+                <input type="hidden" name="clave" value="{{ fila.clave_nota }}">
+                <input type="hidden" name="despacho" value="{{ fila.entrega.pk|unlocalize }}">
+                <input type="hidden" name="original" value="{{ documento.pk|unlocalize }}">
+                <label for="tipo-{{ documento.pk|unlocalize }}">Tipo de nota</label>
+                <select id="tipo-{{ documento.pk|unlocalize }}" name="tipo">
+                  <option value="61">Nota de crédito</option>
+                  {% if documento.tipo == 33 %}<option value="56">Nota de débito</option>{% endif %}
+                </select>
+                <label for="monto-{{ documento.pk|unlocalize }}">{% if documento.tipo == 39 %}Monto con IVA de la corrección{% else %}Monto neto de la corrección{% endif %}</label>
+                <input id="monto-{{ documento.pk|unlocalize }}" name="monto" type="number" min="1" max="9999999999" required>
+                <label for="motivo-{{ documento.pk|unlocalize }}">Motivo</label>
+                <input id="motivo-{{ documento.pk|unlocalize }}" name="motivo" maxlength="90" required>
+                <button type="submit" name="accion" value="solicitar" class="boton boton-secundario">Solicitar nota</button>
+              </form>
+            </details>
+          {% endif %}
+        </article>
+      {% endfor %}
+      {% if fila.puede_facturar %}
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="clave" value="{{ fila.clave_base }}">
+          <input type="hidden" name="despacho" value="{{ fila.entrega.pk|unlocalize }}">
+          <button type="submit" name="accion" value="solicitar" class="boton boton-primario">Emitir {% if pedido.cliente.tipo == "empresa" %}factura{% else %}boleta{% endif %}</button>
+        </form>
+      {% endif %}
+    </section>
+  {% empty %}
+    <p class="panel mt-4 p-4">La emisión estará disponible cuando haya una entrega confirmada y validada por Bodega.</p>
+  {% endfor %}
+{% endblock %}

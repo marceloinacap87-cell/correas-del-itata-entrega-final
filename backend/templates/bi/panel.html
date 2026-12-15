@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+{% load l10n django_vite %}
+
+{% block titulo %}BI · {{ area_actual.label }}{% endblock %}
+{% block cabeza %}{% vite_asset 'src/analitica/main.ts' nonce=request.csp_nonce %}{% endblock %}
+
+{% block contenido %}
+  <div class="flex flex-wrap items-baseline justify-between gap-3">
+    <div>
+      <p class="flex flex-wrap gap-x-4"><a href="{% url 'inicio' %}" class="inline-flex min-h-11 items-center">Volver al panel</a>{% if perms.cuentas.ver_bitacora %}<a href="{% url 'analisis' %}" class="inline-flex min-h-11 items-center">Ver gráficos y análisis</a>{% endif %}</p>
+      <h1 class="titulo-panel mt-1 text-3xl sm:text-4xl">BI integrado · {{ area_actual.label }}</h1>
+      {% if datos.ultima_carga %}
+        <p class="mt-1 text-sm text-tinta-suave">
+          Última carga: versión {{ datos.ultima_carga.version }} · {{ datos.ultima_carga.finalizada_en|date:"d-m-Y H:i" }}
+          ({{ datos.ultima_carga.desde|date:"d-m-Y" }} a {{ datos.ultima_carga.hasta|date:"d-m-Y" }})
+        </p>
+      {% else %}
+        <p class="mt-1 text-sm text-tinta-suave">Aún no se ha ejecutado una carga analítica en este entorno.</p>
+      {% endif %}
+    </div>
+    {% if puede_actualizar %}
+      <form method="post" action="{% url 'bi:actualizar' %}">
+        {% csrf_token %}
+        <input type="hidden" name="clave" value="{{ clave_carga }}">
+        <button type="submit" class="boton boton-primario">Actualizar ahora</button>
+      </form>
+    {% endif %}
+  </div>
+
+  <nav class="mt-4 flex flex-wrap gap-2 border-b border-borde pb-2" aria-label="Áreas del BI">
+    {% for p in pestanas %}
+      <a href="{{ p.url }}" class="inline-flex min-h-11 items-center px-3{% if p.activa %} font-semibold underline{% endif %}"{% if p.activa %} aria-current="page"{% endif %}>{{ p.nombre }}</a>
+    {% endfor %}
+  </nav>
+
+  {% if conciliacion %}
+    <div class="aviso mt-4 {% if conciliacion.conciliado %}bg-ok-fondo text-ok{% else %}bg-alerta-fondo text-alerta{% endif %}" role="status">
+      {% if conciliacion.conciliado %}
+        <p>Conciliación con las fuentes al día (diferencia $0 en ventas netas y pagos; 0 unidades).</p>
+      {% else %}
+        <p class="font-semibold">Diferencias detectadas frente a las fuentes (actualiza la carga BI):</p>
+        <ul class="mt-1 list-disc pl-5">
+          {% for dif in conciliacion.diferencias %}<li>{{ dif }}</li>{% endfor %}
+        </ul>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  <form method="get" class="formulario panel mt-5 flex flex-wrap items-end gap-4 p-4">
+    <input type="hidden" name="area" value="{{ filtro.area }}">
+    <div>
+      <label for="id_desde">Desde</label>
+      {{ formulario.desde }}
+    </div>
+    <div>
+      <label for="id_hasta">Hasta</label>
+      {{ formulario.hasta }}
+    </div>
+    <div>
+      <label for="id_cliente">Cliente</label>
+      {{ formulario.cliente }}
+    </div>
+    <div>
+      <label for="id_producto">Producto</label>
+      {{ formulario.producto }}
+    </div>
+    <button type="submit" class="boton boton-secundario">Aplicar filtros</button>
+  </form>
+
+  <section class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="Indicadores clave">
+    <article class="panel p-4">
+      <h2 class="text-sm text-tinta-suave">Correas vendidas</h2>
+      <p class="mt-1 text-3xl font-semibold">{{ datos.kpis.unidades_vendidas|floatformat:"0g" }}</p>
+    </article>
+    <article class="panel p-4">
+      <h2 class="text-sm text-tinta-suave">Facturado neto</h2>
+      <p class="mt-1 text-3xl font-semibold">${{ datos.kpis.facturado_neto|floatformat:"0g" }}</p>
+    </article>
+    <article class="panel p-4">
+      <h2 class="text-sm text-tinta-suave">Cobrado</h2>
+      <p class="mt-1 text-3xl font-semibold">${{ datos.kpis.cobrado_total|floatformat:"0g" }}</p>
+    </article>
+    <article class="panel p-4">
+      <h2 class="text-sm text-tinta-suave">Despachos entregados</h2>
+      <p class="mt-1 text-3xl font-semibold">{{ datos.kpis.despachos_entregados|floatformat:"0g" }}</p>
+    </article>
+    <article class="panel p-4">
+      <h2 class="text-sm text-tinta-suave">Recibidas conformes en bodega</h2>
+      <p class="mt-1 text-3xl font-semibold">{{ datos.kpis.recibidas_bodega|floatformat:"0g" }}</p>
+    </article>
+    <article class="panel p-4">
+      <h2 class="text-sm text-tinta-suave">Neto de pedidos</h2>
+      <p class="mt-1 text-3xl font-semibold">${{ datos.kpis.ventas_netas_pedidos|floatformat:"0g" }}</p>
+    </article>
+  </section>
+
+  {% if filtro.area == "general" or filtro.area == "comercial" %}
+    <section class="panel mt-6 p-4" aria-labelledby="bi-ventas-titulo">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="bi-ventas-titulo" class="text-2xl">Ventas mensuales</h2>
+        <a class="boton boton-secundario" href="?{{ query_filtros }}&amp;formato=csv&amp;tabla=ventas">Descargar CSV</a>
+      </div>
+      <div class="mt-3 overflow-x-auto">
+        <table class="tabla">
+          <thead><tr><th scope="col">Período</th><th scope="col" class="cifra">Unidades</th><th scope="col" class="cifra">Neto</th></tr></thead>
+          <tbody>
+            {% for f in datos.ventas_mes %}
+              <tr><th scope="row">{{ f.periodo }}</th><td class="cifra">{{ f.unidades|floatformat:"0g" }}</td><td class="cifra">${{ f.neto|floatformat:"0g" }}</td></tr>
+            {% empty %}
+              <tr><td colspan="3" class="text-tinta-suave">Sin ventas registradas en este período.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel mt-6 p-4" aria-labelledby="bi-clientes-titulo">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="bi-clientes-titulo" class="text-2xl">Principales clientes</h2>
+        <a class="boton boton-secundario" href="?{{ query_filtros }}&amp;formato=csv&amp;tabla=clientes">Descargar CSV</a>
+      </div>
+      <div class="mt-3 overflow-x-auto">
+        <table class="tabla">
+          <thead><tr><th scope="col">Cliente</th><th scope="col" class="cifra">Unidades</th><th scope="col" class="cifra">Neto</th></tr></thead>
+          <tbody>
+            {% for f in datos.top_clientes %}
+              <tr><th scope="row">{{ f.cliente }}</th><td class="cifra">{{ f.unidades|floatformat:"0g" }}</td><td class="cifra">${{ f.neto|floatformat:"0g" }}</td></tr>
+            {% empty %}
+              <tr><td colspan="3" class="text-tinta-suave">Sin clientes con ventas en este período.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  {% endif %}
+
+  {% if filtro.area == "general" or filtro.area == "produccion" %}
+    <section class="panel mt-6 p-4" aria-labelledby="bi-produccion-titulo">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="bi-produccion-titulo" class="text-2xl">Producción y recepción en Bodega</h2>
+        <a class="boton boton-secundario" href="?{{ query_filtros }}&amp;formato=csv&amp;tabla=produccion">Descargar CSV</a>
+      </div>
+      <div class="mt-3 overflow-x-auto">
+        <table class="tabla">
+          <thead><tr><th scope="col">Período</th><th scope="col" class="cifra">Plan</th><th scope="col" class="cifra">Terminadas</th><th scope="col" class="cifra">Recibidas bodega</th><th scope="col" class="cifra">Diferencia</th><th scope="col" class="cifra">Eficiencia %</th></tr></thead>
+          <tbody>
+            {% for f in datos.prod_mes %}
+              <tr><th scope="row">{{ f.periodo }}</th><td class="cifra">{{ f.plan }}</td><td class="cifra">{{ f.terminadas }}</td><td class="cifra">{{ f.recibidas_bodega }}</td><td class="cifra">{{ f.diferencias_bodega }}</td><td class="cifra">{{ f.eficiencia }} %</td></tr>
+            {% empty %}
+              <tr><td colspan="6" class="text-tinta-suave">Sin lotes registrados en este período.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel mt-6 p-4" aria-labelledby="bi-despachos-titulo">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="bi-despachos-titulo" class="text-2xl">Despachos, OTIF y tiempo de flujo</h2>
+        <a class="boton boton-secundario" href="?{{ query_filtros }}&amp;formato=csv&amp;tabla=despachos">Descargar CSV</a>
+      </div>
+      <div class="mt-3 overflow-x-auto">
+        <table class="tabla">
+          <thead><tr><th scope="col">Período</th><th scope="col" class="cifra">Despachos</th><th scope="col" class="cifra">OTIF %</th><th scope="col" class="cifra">Enviadas</th><th scope="col" class="cifra">Recibidas bodega</th><th scope="col" class="cifra">Horas flujo prom.</th></tr></thead>
+          <tbody>
+            {% for f in datos.desp_mes %}
+              <tr><th scope="row">{{ f.periodo }}</th><td class="cifra">{{ f.despachos }}</td><td class="cifra">{{ f.otif_pct }} %</td><td class="cifra">{{ f.enviadas }}</td><td class="cifra">{{ f.recibidas_bodega }}</td><td class="cifra">{{ f.horas_flujo }} h</td></tr>
+            {% empty %}
+              <tr><td colspan="6" class="text-tinta-suave">Sin despachos entregados en este período.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  {% endif %}
+
+  {% if filtro.area == "general" or filtro.area == "bodega" %}
+    <section class="panel mt-6 p-4" aria-labelledby="bi-inventario-titulo">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="bi-inventario-titulo" class="text-2xl">Inventario de materiales</h2>
+        <a class="boton boton-secundario" href="?{{ query_filtros }}&amp;formato=csv&amp;tabla=inventario">Descargar CSV</a>
+      </div>
+      <div class="mt-3 overflow-x-auto">
+        <table class="tabla">
+          <thead><tr><th scope="col">Material</th><th scope="col">Unidad</th><th scope="col" class="cifra">Físico</th><th scope="col" class="cifra">Reservado</th><th scope="col" class="cifra">Disponible</th></tr></thead>
+          <tbody>
+            {% for f in datos.inventario %}
+              <tr><th scope="row">{{ f.codigo }} · {{ f.nombre }}</th><td>{{ f.unidad }}</td><td class="cifra">{{ f.fisico }}</td><td class="cifra">{{ f.reservado }}</td><td class="cifra">{{ f.disponible }}</td></tr>
+            {% empty %}
+              <tr><td colspan="5" class="text-tinta-suave">Sin foto de inventario en este período.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  {% endif %}
+
+  {% if filtro.area == "general" or filtro.area == "finanzas" %}
+    <section class="panel mt-6 p-4" aria-labelledby="bi-finanzas-titulo">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="bi-finanzas-titulo" class="text-2xl">Facturación y cobranza mensual</h2>
+        <div class="flex flex-wrap gap-2">
+          <a class="boton boton-secundario" href="?{{ query_filtros }}&amp;formato=csv&amp;tabla=documentos">CSV Documentos</a>
+          <a class="boton boton-secundario" href="?{{ query_filtros }}&amp;formato=csv&amp;tabla=pagos">CSV Pagos</a>
+        </div>
+      </div>
+      <div class="mt-3 overflow-x-auto">
+        <table class="tabla">
+          <thead><tr><th scope="col">Período</th><th scope="col" class="cifra">Neto</th><th scope="col" class="cifra">IVA</th><th scope="col" class="cifra">Total</th></tr></thead>
+          <tbody>
+            {% for f in datos.docs_mes %}
+              <tr><th scope="row">{{ f.periodo }}</th><td class="cifra">${{ f.neto|floatformat:"0g" }}</td><td class="cifra">${{ f.iva|floatformat:"0g" }}</td><td class="cifra">${{ f.total|floatformat:"0g" }}</td></tr>
+            {% empty %}
+              <tr><td colspan="4" class="text-tinta-suave">Sin documentos emitidos en este período.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  {% endif %}
+{% endblock %}

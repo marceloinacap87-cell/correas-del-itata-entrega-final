@@ -1,0 +1,81 @@
+{
+  "cierre": "2026-11-13",
+  "historias": [
+    "HU-83",
+    "HU-84"
+  ],
+  "backend": {
+    "aprobadas": 1245,
+    "omitidas": 30,
+    "e2e_separadas": 22,
+    "cobertura_general": 93.38383838383838,
+    "cobertura_modulos": {
+      "apps\\indicadores\\analitica.py": 97.95918367346938,
+      "apps\\indicadores\\historicos.py": 96.96969696969697,
+      "apps\\indicadores\\views_analitica.py": 99.18032786885246
+    }
+  },
+  "postgresql": {
+    "version": 17,
+    "aprobadas": 262,
+    "concurrencia_idempotente": true,
+    "contenedor_temporal_retirado": true
+  },
+  "navegador": {
+    "aprobadas": 22,
+    "motor": "Edge",
+    "anchos_hu84": [
+      390,
+      800,
+      1280
+    ]
+  },
+  "frontend": {
+    "aprobadas": 51,
+    "typecheck": true,
+    "lint": true,
+    "build": true
+  },
+  "checks": [
+    "Ruff",
+    "mypy 241 archivos",
+    "Bandit sin hallazgos medios/altos",
+    "Django check",
+    "Sin migraciones pendientes de generar",
+    "pip-audit sin vulnerabilidades conocidas"
+  ],
+  "demo": {
+    "url": "http://127.0.0.1:8010/analisis/",
+    "pid": 22592,
+    "sin_sesion_http": 302,
+    "respaldo_actual": "datos_demo/respaldo_antes_hu84_20261113_100744.sqlite3",
+    "migracion_verificada": "indicadores.0003_revisionhistorico_ventanasinstock",
+    "meses": 24,
+    "unidades_entregadas_sinteticas": 27035,
+    "meses_preparados_para_entrenamiento_real": 0
+  },
+  "informes_hu84": [
+    {
+      "numero": 1,
+      "paginas": 75,
+      "tablas": 66
+    },
+    {
+      "numero": 2,
+      "paginas": 70,
+      "tablas": 58
+    }
+  ],
+  "historias_backlog_actual": 86,
+  "copias_posteriores_preservadas": "Informes_actualizados_2026-11-12_HU86",
+  "dependencias_agregadas": false,
+  "servidor_remoto_modificado": false,
+  "correos_reales_enviados": false,
+  "pendientes": [
+    "aceptación empresarial y fuentes reales",
+    "tablet física",
+    "estimación y calendario",
+    "nuevo motor sin implementar",
+    "despliegue separado"
+  ]
+}

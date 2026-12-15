@@ -1,0 +1,98 @@
+{% load montos l10n %}{# Cuerpo de la factura: pantalla (imprimir.html) y PDF del correo (imprimir_pdf.html). #}
+<article class="factura" aria-labelledby="factura-titulo">
+  <header class="factura-cabecera">
+    <div class="factura-emisor">
+      <div class="factura-logo">{% include "sitio/parciales/_logo.html" %}</div>
+      <div>
+        <p class="factura-emisor-nombre">{{ factura.emisor.razon_social }}</p>
+        {% if factura.emisor.giro %}<p>Giro: {{ factura.emisor.giro }}</p>{% endif %}
+        {% if factura.emisor.direccion or factura.emisor.comuna %}<p>{{ factura.emisor.direccion }}{% if factura.emisor.direccion and factura.emisor.comuna %}, {% endif %}{{ factura.emisor.comuna }}</p>{% endif %}
+        {% if factura.emisor.telefono %}<p>Teléfono: {{ factura.emisor.telefono }}</p>{% endif %}
+        {% if factura.emisor.correo %}<p>{{ factura.emisor.correo }}</p>{% endif %}
+      </div>
+    </div>
+    <div class="factura-recuadro-contenedor">
+      <div class="factura-recuadro">
+        {% if factura.emisor.rut %}<p>R.U.T.: {{ factura.emisor.rut }}</p>{% endif %}
+        <h1 id="factura-titulo">{{ factura.titulo }}</h1>
+        <p>N.º {{ factura.folio|unlocalize }}</p>
+      </div>
+      {% if factura.emisor.sucursal_sii %}<p class="factura-sii">S.I.I. – {{ factura.emisor.sucursal_sii|upper }}</p>{% endif %}
+    </div>
+  </header>
+
+  <dl class="factura-receptor">
+    <div><dt>Señor(es)</dt><dd>{{ factura.receptor.razon_social|default:"—" }}</dd></div>
+    <div><dt>R.U.T.</dt><dd>{{ factura.receptor.rut|default:"—" }}</dd></div>
+    {% if factura.receptor.giro %}<div><dt>Giro</dt><dd>{{ factura.receptor.giro }}</dd></div>{% endif %}
+    <div><dt>Fecha de emisión</dt><dd>{{ factura.fecha|date:"d \d\e F \d\e Y" }}</dd></div>
+    {% if factura.receptor.direccion %}<div><dt>Dirección</dt><dd>{{ factura.receptor.direccion }}</dd></div>{% endif %}
+    {% if factura.receptor.comuna %}<div><dt>Comuna</dt><dd>{{ factura.receptor.comuna }}</dd></div>{% endif %}
+    {% if factura.forma_pago %}<div><dt>Forma de pago</dt><dd>{{ factura.forma_pago }}</dd></div>{% endif %}
+    {% if factura.pedido %}<div><dt>Pedido</dt><dd>N.º {{ factura.pedido|unlocalize }}</dd></div>{% endif %}
+    {% if documento.periodo %}<div><dt>Período</dt><dd>{{ documento.periodo|date:"F \d\e Y"|capfirst }}</dd></div>{% endif %}
+  </dl>
+
+  {% if factura.transporte %}
+    <dl class="factura-receptor">
+      {% if factura.transporte.destino %}<div><dt>Destino</dt><dd>{{ factura.transporte.destino }}</dd></div>{% endif %}
+      {% if factura.transporte.transportista %}<div><dt>R.U.T. transportista</dt><dd>{{ factura.transporte.transportista }}</dd></div>{% endif %}
+      {% if factura.transporte.chofer %}<div><dt>Chofer</dt><dd>{{ factura.transporte.chofer }}</dd></div>{% endif %}
+      {% if factura.transporte.patente %}<div><dt>Patente</dt><dd>{{ factura.transporte.patente }}</dd></div>{% endif %}
+    </dl>
+  {% endif %}
+
+  <table class="factura-detalle">
+    <caption class="sr-only">Detalle del documento</caption>
+    <thead>
+      <tr>
+        <th scope="col">Ítem</th>
+        <th scope="col">Descripción</th>
+        <th scope="col" class="cifra">Cantidad</th>
+        <th scope="col" class="cifra">{% if factura.con_iva_incluido %}Precio unitario{% else %}Precio unitario neto{% endif %}</th>
+        <th scope="col" class="cifra">{% if factura.con_iva_incluido %}Total{% else %}Total neto{% endif %}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for linea in factura.lineas %}
+        <tr>
+          <td>{{ linea.numero|unlocalize }}</td>
+          <td>{{ linea.descripcion }}</td>
+          <td class="cifra">{{ linea.cantidad|floatformat:"-2g" }}</td>
+          <td class="cifra">{{ linea.precio|clp }}</td>
+          <td class="cifra">{{ linea.total|clp }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% if factura.referencias %}
+    <section class="factura-referencias" aria-labelledby="factura-referencias-titulo">
+      <h2 id="factura-referencias-titulo">Referencias</h2>
+      <ul>
+        {% for ref in factura.referencias %}
+          <li>{{ ref.documento }} N.º {{ ref.folio }}{% if ref.fecha %} del {{ ref.fecha|date:"d-m-Y" }}{% endif %}{% if ref.codigo %} · {{ ref.codigo }}{% endif %}{% if ref.razon %} · {{ ref.razon }}{% endif %}</li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+
+  <div class="factura-pie">
+    <div class="factura-nota">
+      <p>Representación impresa de {{ factura.titulo|lower }}.</p>
+      {% if not factura.con_validez_tributaria %}<p>Sin validez tributaria: documento no enviado al SII.</p>{% endif %}
+    </div>
+    <table class="factura-totales">
+      <caption class="sr-only">Totales</caption>
+      <tbody>
+        {% if not factura.con_iva_incluido %}
+          <tr><th scope="row">Monto neto</th><td class="cifra">{{ factura.neto|clp }}</td></tr>
+          <tr><th scope="row">IVA {{ factura.tasa_iva|unlocalize }} %</th><td class="cifra">{{ factura.iva|clp }}</td></tr>
+        {% else %}
+          <tr><th scope="row">IVA incluido</th><td class="cifra">{{ factura.iva|clp }}</td></tr>
+        {% endif %}
+        <tr class="factura-total"><th scope="row">Total</th><td class="cifra">{{ factura.total|clp }}</td></tr>
+      </tbody>
+    </table>
+  </div>
+</article>

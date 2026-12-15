@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% load static %}
+{% load l10n %}
+
+{% block titulo %}Finanzas{% endblock %}
+
+{% block contenido %}
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h1 class="titulo-panel text-3xl sm:text-4xl">Finanzas</h1>
+    <div class="flex flex-wrap gap-2">
+      <a href="{% url 'buscar_facturas' %}" class="boton boton-primario">Buscar facturas</a>
+      <a href="{% url 'flujo:por_atender' %}" class="boton boton-secundario">Bandeja por atender</a>
+    </div>
+  </div>
+  {% include "paneles/_traspasos.html" %}
+  <section class="mt-6" aria-labelledby="tareas-titulo">
+    <h2 id="tareas-titulo" class="sr-only">Tareas del día</h2>
+    {% include "paneles/_tarjetas.html" with tarjetas=tareas %}
+  </section>
+  <section class="panel mt-6 p-5" aria-labelledby="pedidos-finanzas">
+    <h2 id="pedidos-finanzas" class="text-xl">{% if solo_conciliacion %}Pagos por conciliar{% else %}Pedidos y trabajos{% endif %}</h2>
+    {% if solo_conciliacion %}<p class="mt-2"><a href="{% url 'finanzas' %}">Ver todos los pedidos</a></p>{% endif %}
+    {% if not solo_conciliacion %}
+      <p class="mt-2">
+        {% if listos %}<a href="{% url 'finanzas' %}">Ver todos los pedidos</a>
+        {% else %}<a href="?emision=1">Ver pedidos listos para emitir</a>{% endif %}
+      </p>
+    {% endif %}
+    <div class="mt-3 overflow-x-auto">
+      <table class="tabla">
+        <thead><tr><th scope="col">Pedido</th><th scope="col">Cliente</th><th scope="col">Estado del pedido</th><th scope="col">Acciones</th></tr></thead>
+        <tbody>
+          {% for pedido in pedidos %}
+            <tr>
+              <th scope="row"><a href="{% url 'ventas:documentos' pedido.numero %}">{{ pedido.numero }}</a></th>
+              <td>{{ pedido.cliente.razon_social }}</td>
+              <td>{{ pedido.get_estado_display }}</td>
+              <td>
+                <div class="flex flex-wrap gap-x-4">
+                  <a href="{% url 'ventas:documentos' pedido.numero %}">{% if pedido.puede_emitir %}{% if pedido.cliente.tipo == "empresa" %}Emitir factura{% else %}Emitir boleta{% endif %}{% else %}Ver documentos{% endif %}</a>
+                  <a href="{% url 'ventas:cobranza' pedido.numero %}">Cobranza</a>
+                  <a href="{% url 'ventas:costo_real' pedido.numero %}">Costos</a>
+                  <a href="{% url 'ventas:trazabilidad' pedido.numero %}">Trazabilidad</a>
+                </div>
+                {% if solo_conciliacion %}
+                  <form class="formulario mt-3" method="post" action="{% url 'ventas:conciliar_webpay' pedido.numero %}">
+                    {% csrf_token %}
+                    <label for="motivo-{{ pedido.pk|unlocalize }}">Qué verificaste en Webpay</label>
+                    <input id="motivo-{{ pedido.pk|unlocalize }}" name="motivo" maxlength="200" required>
+                    <button class="boton boton-secundario" type="submit">Marcar conciliado</button>
+                  </form>
+                {% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4">{% if listos %}No hay pedidos listos para emitir.{% else %}No hay pedidos por mostrar.{% endif %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include "sitio/parciales/_paginacion.html" with pagina=pedidos etiqueta="Páginas de pedidos" %}
+  </section>
+{% endblock %}
+
+{% block islas %}
+  <script src="{% static 'flujo/traspasos.js' %}" defer></script>
+{% endblock %}

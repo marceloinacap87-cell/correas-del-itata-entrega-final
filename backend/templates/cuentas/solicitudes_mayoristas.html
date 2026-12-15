@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block titulo %}Cuentas mayoristas{% endblock %}
+{% block contenido %}
+  <h1 class="text-3xl sm:text-4xl">Cuentas mayoristas</h1>
+  {% if puede_decidir %}<p class="mt-3"><a href="{% url 'actividades_mayoristas' %}">Editar actividades admitidas</a></p>{% endif %}
+
+  <section class="mt-6" aria-labelledby="titulo-pendientes">
+    <h2 id="titulo-pendientes" class="text-2xl">{% if puede_decidir %}Por decidir{% else %}Revisión previa{% endif %} ({{ pendientes|length }})</h2>
+    {% if pendientes %}
+      <ul class="mt-3 space-y-3">
+        {% for solicitud in pendientes %}
+          <li class="panel p-4 sm:p-5">
+            <h3 class="text-lg"><a href="{% url 'solicitud_mayorista_detalle' solicitud.pk %}">{{ solicitud.razon_social }}</a></h3>
+            {% if not puede_decidir %}<p class="estado estado-info">{{ solicitud.get_estado_display }}</p>{% endif %}
+            <p class="mt-1 text-sm text-tinta-suave">RUT {{ solicitud.rut }} · {{ solicitud.comuna }} · {{ solicitud.volumen_mensual|intcomma }} correas al mes · recibida el {{ solicitud.creada_en|date:"d-m-Y H:i" }}</p>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="panel mt-3 p-4">No hay solicitudes en esta etapa.</p>
+    {% endif %}
+  </section>
+
+  {% if no_admitidas %}
+    <section class="mt-8" aria-labelledby="titulo-no-admitidas">
+      <h2 id="titulo-no-admitidas" class="text-2xl">No admitidas por verificación tributaria</h2>
+      <ul class="mt-3 space-y-2">
+        {% for solicitud in no_admitidas %}
+          <li class="panel p-3 sm:p-4">
+            <a href="{% url 'solicitud_mayorista_detalle' solicitud.pk %}">{{ solicitud.razon_social }}</a>
+            <p class="mt-1 text-sm text-peligro">{{ solicitud.motivo }}</p>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+
+  {% if decididas %}
+    <section class="mt-8" aria-labelledby="titulo-decididas">
+      <h2 id="titulo-decididas" class="text-2xl">Decididas recientemente</h2>
+      <ul class="mt-3 space-y-2">
+        {% for solicitud in decididas %}
+          <li class="panel p-3 sm:p-4">
+            <a href="{% url 'solicitud_mayorista_detalle' solicitud.pk %}">{{ solicitud.razon_social }}</a>
+            <span class="estado {% if solicitud.estado == 'aprobada' %}estado-ok{% else %}estado-peligro{% endif %}">{{ solicitud.get_estado_display }}</span>
+            <span class="block text-sm text-tinta-suave">{{ solicitud.decidida_en|date:"d-m-Y" }} por {{ solicitud.decidida_por.nombre }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+{% endblock %}

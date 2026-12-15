@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load sitio %}
+{% block titulo %}{{ sitio.nosotros_titulo|default:"Nosotros" }}{% endblock %}
+{% block og_titulo %}{{ sitio.nosotros_titulo|default:"Nosotros" }} | {{ nombre_sitio }}{% endblock %}
+{% block robots %}index, follow{% endblock %}
+
+{% block pagina %}
+  <section class="seccion-crema seccion-pagina" aria-labelledby="titulo-nosotros">
+    <div class="seccion-publica">
+      <h1 id="titulo-nosotros" class="titulo-seccion">{{ sitio.nosotros_titulo|default:"Nosotros" }}</h1>
+      {% if sitio.nosotros_html %}{% include "sitio/parciales/_nosotros.html" %}{% endif %}
+      {% if sitio.historia_html or hitos %}
+        <section class="mt-10" aria-labelledby="titulo-historia">
+          <h2 id="titulo-historia" class="titulo-seccion">Nuestra historia</h2>
+          {% if sitio.historia_html %}<div class="texto-publico mt-4">{{ sitio.historia_html }}</div>{% endif %}
+          {% if hitos %}
+            <ol class="historia-hitos mt-6" aria-label="Hitos de la empresa">
+              {% for hito in hitos %}
+                <li>
+                  <h3 class="text-xl"><span class="historia-anio">{{ hito.anio|stringformat:"d" }}</span> {{ hito.titulo }}</h3>
+                  {% if hito.texto %}<div class="texto-publico mt-2">{{ hito.texto|formato_simple }}</div>{% endif %}
+                </li>
+              {% endfor %}
+            </ol>
+          {% endif %}
+        </section>
+      {% elif not sitio.nosotros_html %}
+        <p class="intro-seccion">Pronto contaremos aquí nuestra historia.</p>
+      {% endif %}
+      <p class="mt-10 text-center"><a class="boton-oro" href="{% url 'sitio:catalogo' %}">Ver el catálogo</a></p>
+    </div>
+  </section>
+{% endblock pagina %}

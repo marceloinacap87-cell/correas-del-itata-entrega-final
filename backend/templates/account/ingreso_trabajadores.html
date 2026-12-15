@@ -1,0 +1,18 @@
+{% extends "account/base_entrance.html" %}
+{% block head_title %}Acceso del equipo{% endblock head_title %}
+{% block content %}
+  <h1 class="text-3xl">Acceso del equipo</h1>
+  <p class="mt-2 text-tinta-suave">Para el personal de {{ nombre_sitio }}. Usa el correo y la clave que te entregó el dueño; si tu cuenta lo pide, después completarás el segundo paso de verificación.</p>
+
+  {% include "account/_errores_formulario.html" %}
+
+  <form method="post" action="{% url 'ingreso_trabajadores' %}" class="formulario mt-5 space-y-4" novalidate>
+    {% csrf_token %}
+    {% include "account/_campos.html" %}
+    {{ redirect_field }}
+    <button type="submit" class="boton boton-primario w-full justify-center">Ingresar</button>
+  </form>
+
+  <p class="mt-5 text-sm"><a href="{% url 'account_reset_password' %}">¿Olvidaste tu clave?</a></p>
+  <p class="mt-6 border-t border-borde pt-4 text-sm text-tinta-suave">¿Eres cliente? Usa el <a href="{% url 'ingreso_clientes' %}">acceso de clientes</a>.</p>
+{% endblock content %}

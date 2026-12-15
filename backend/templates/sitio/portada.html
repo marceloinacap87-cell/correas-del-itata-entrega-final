@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block titulo_completo %}{{ nombre_sitio }}{% if sitio.portada_lema %} | {{ sitio.portada_lema|truncatechars:70 }}{% endif %}{% endblock %}
+{% block robots %}index, follow{% endblock %}
+
+{% block pagina %}
+  {% include "sitio/parciales/_pantalla_inicial.html" %}
+  <section class="portada" aria-labelledby="portada-titulo">
+    {% if sitio.portada_video_url %}
+      <video class="portada-fondo" muted loop playsinline preload="none" {% if sitio.portada_imagen_url %}poster="{{ sitio.portada_imagen_url }}"{% endif %} aria-hidden="true" data-video-portada>
+        <source src="{{ sitio.portada_video_url }}" type="video/mp4">
+      </video>
+    {% elif sitio.portada_imagen_url %}
+      <img class="portada-fondo" src="{{ sitio.portada_imagen_url }}" alt="{{ sitio.portada_imagen_alt }}" fetchpriority="high">
+    {% endif %}
+    <div class="portada-recuadro">
+      <h1 id="portada-titulo" class="portada-titulo">{{ sitio.portada_titulo|default:nombre_sitio }}</h1>
+      {% if sitio.portada_lema %}<p class="portada-lema">{{ sitio.portada_lema }}</p>{% endif %}
+    </div>
+  </section>
+
+  {% if messages %}<div class="mensajes-publicos">{% include "sitio/parciales/_mensajes.html" %}</div>{% endif %}
+
+  <section class="seccion-publica" id="productos" aria-labelledby="titulo-productos">
+    <h2 id="titulo-productos" class="titulo-seccion">Nuestros productos</h2>
+    {% include "sitio/parciales/_catalogo.html" %}
+    {% if hay_mas %}<p class="mt-8 text-center"><a class="boton-oro" href="{% url 'sitio:catalogo' %}">Ver el catálogo completo</a></p>{% endif %}
+  </section>
+
+  {% if sitio.nosotros_html %}
+    <section class="seccion-crema" id="nosotros" aria-labelledby="titulo-nosotros">
+      <div class="seccion-publica">
+        <h2 id="titulo-nosotros" class="titulo-seccion">{{ sitio.nosotros_titulo|default:"Nosotros" }}</h2>
+        {% include "sitio/parciales/_nosotros.html" %}
+      </div>
+    </section>
+  {% endif %}
+
+  <section class="seccion-publica" id="contacto" aria-labelledby="titulo-contacto">
+    <h2 id="titulo-contacto" class="titulo-seccion">Conéctate con nosotros</h2>
+    {% include "sitio/parciales/_contacto.html" %}
+  </section>
+{% endblock pagina %}

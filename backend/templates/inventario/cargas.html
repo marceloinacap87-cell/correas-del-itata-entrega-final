@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+
+{% block titulo %}Carga de datos{% endblock %}
+
+{% block contenido %}
+  <h1 class="text-3xl sm:text-4xl">Carga de datos</h1>
+  <p class="mt-2 max-w-prose text-tinta-suave">
+    Sube clientes, historial de demanda o stock inicial desde una planilla Excel. Primero se valida fila por fila y solo después decides si importar.
+  </p>
+
+  {# Zona 1: subir y validar. Validar no escribe nada en la base; eso lo hace "Importar". #}
+  <section aria-labelledby="subir-titulo" class="carga-disposicion mt-6">
+    <form method="post" action="{% url 'cargas:inicio' %}" enctype="multipart/form-data" class="formulario formulario-carga panel space-y-5 p-4 sm:p-5">
+      {% csrf_token %}
+      <h2 id="subir-titulo" class="text-2xl">Subir y validar</h2>
+
+      {% if formulario.non_field_errors %}
+        <div class="aviso errores-formulario bg-peligro-fondo text-peligro" role="alert">
+          <p class="font-semibold">No se pudo validar la planilla:</p>
+          {{ formulario.non_field_errors }}
+        </div>
+      {% elif formulario.errors %}
+        <div class="aviso bg-peligro-fondo text-peligro" role="alert">
+          <p class="font-semibold">Hay datos por corregir. Revisa los campos marcados.</p>
+        </div>
+      {% endif %}
+
+      <div>
+        <label for="{{ formulario.tipo.id_for_label }}" class="mb-1 block">Qué vas a cargar</label>
+        {{ formulario.tipo }}
+        {% if formulario.tipo.help_text %}<p id="{{ formulario.tipo.auto_id }}_helptext" class="ayuda mt-1">{{ formulario.tipo.help_text }}</p>{% endif %}
+        {% if formulario.tipo.errors %}<p id="{{ formulario.tipo.auto_id }}_error" class="error-campo">{{ formulario.tipo.errors|join:" " }}</p>{% endif %}
+      </div>
+
+      <div>
+        <label for="{{ formulario.archivo.id_for_label }}" class="mb-1 block">Planilla</label>
+        {{ formulario.archivo }}
+        {% if formulario.archivo.help_text %}<p id="{{ formulario.archivo.auto_id }}_helptext" class="ayuda mt-1">{{ formulario.archivo.help_text }}</p>{% endif %}
+        {% if formulario.archivo.errors %}<p id="{{ formulario.archivo.auto_id }}_error" class="error-campo">{{ formulario.archivo.errors|join:" " }}</p>{% endif %}
+      </div>
+
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <button type="submit" class="boton boton-primario">Validar planilla</button>
+        <p class="text-sm text-tinta-suave">Validar no guarda nada: solo revisa la planilla y te muestra qué pasaría.</p>
+      </div>
+    </form>
+
+    <div aria-labelledby="formatos-titulo" role="region">
+      <h2 id="formatos-titulo" class="text-xl">Columnas de cada planilla</h2>
+      <p class="mt-1 text-sm text-tinta-suave">Abre un tipo para ver sus columnas o descargar una planilla de ejemplo.</p>
+      <div class="mt-3 space-y-2">
+        {% for tipo in tipos %}
+          <details class="panel guia-carga">
+            <summary>{{ tipo.nombre }}</summary>
+            <div class="guia-carga-cuerpo">
+              <p>{{ tipo.descripcion }}</p>
+              <ul class="columnas-carga mt-3">
+                {% for columna in tipo.columnas %}
+                  <li>
+                    <p class="columnas-carga-cabeza">
+                      <code class="nombre-columna">{{ columna.nombre }}</code>
+                      {% if columna.obligatoria %}
+                        <span class="estado estado-alerta">obligatoria</span>
+                      {% else %}
+                        <span class="estado estado-neutro">opcional</span>
+                      {% endif %}
+                    </p>
+                    {% if columna.descripcion %}<p class="mt-0.5 text-sm text-tinta-suave">{{ columna.descripcion }}</p>{% endif %}
+                  </li>
+                {% endfor %}
+              </ul>
+              <p class="mt-3"><a href="{% url 'cargas:plantilla' tipo.clave %}" class="inline-flex min-h-11 items-center">Descargar planilla de ejemplo<span class="sr-only"> de {{ tipo.nombre|lower }}</span></a></p>
+            </div>
+          </details>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  {# Zona 2: resultado. Se muestra también si solo viene error_confirmacion (por ejemplo, token vencido sin resultado nuevo). #}
+  {% if resultado is not None or error_confirmacion %}
+    <section id="resultado" aria-labelledby="resultado-titulo" class="mt-10" tabindex="-1">
+      <h2 id="resultado-titulo" class="text-2xl">Resultado de la validación</h2>
+
+      {% if resultado is not None %}
+        <dl class="ficha panel mt-3 p-4 sm:p-5">
+          <div>
+            <dt>Tipo</dt>
+            <dd>{{ resultado.tipo_nombre }}</dd>
+          </div>
+          <div>
+            <dt>Archivo</dt>
+            <dd class="nombre-archivo">{{ resultado.nombre_archivo }}</dd>
+          </div>
+          <div>
+            <dt>Filas leídas</dt>
+            <dd>{{ resultado.total_filas }}</dd>
+          </div>
+        </dl>
+      {% endif %}
+
+      {% if error_confirmacion %}
+        <div class="aviso mt-4 max-w-3xl bg-peligro-fondo text-peligro" role="alert">
+          <p class="font-semibold">No se pudo importar:</p>
+          <p>{{ error_confirmacion }}</p>
+        </div>
+      {% endif %}
+
+      {% if resultado is not None %}
+        {% if resultado.puede_importar %}
+          <div class="aviso mt-4 max-w-3xl bg-ok-fondo text-ok" role="status">
+            <p class="font-semibold">La planilla es válida: {{ resultado.total_filas }} fila{{ resultado.total_filas|pluralize }} ({{ resultado.nuevas }} nueva{{ resultado.nuevas|pluralize }} y {{ resultado.actualizadas }} que se actualiza{{ resultado.actualizadas|pluralize:"n" }}).</p>
+          </div>
+
+          <form method="post" action="{% url 'cargas:confirmar' %}" class="formulario panel mt-4 max-w-3xl space-y-4 p-4 sm:p-5">
+            {% csrf_token %}
+            <input type="hidden" name="token" value="{{ token }}">
+            <h3 class="text-lg">Importar</h3>
+            <p class="text-sm text-tinta-suave">La importación es todo o nada: si falla una fila, no se guarda ninguna y los datos quedan como estaban.</p>
+            <div>
+              <label for="motivo-carga" class="mb-1 block">Motivo</label>
+              <input type="text" name="motivo" id="motivo-carga" maxlength="200" required autocomplete="off" aria-describedby="motivo-carga-ayuda">
+              <p id="motivo-carga-ayuda" class="ayuda mt-1">Queda en la bitácora.</p>
+            </div>
+            <button type="submit" class="boton boton-primario">Importar {{ resultado.total_filas }} fila{{ resultado.total_filas|pluralize }}</button>
+          </form>
+        {% else %}
+          <div class="aviso mt-4 max-w-3xl bg-peligro-fondo text-peligro" role="alert">
+            <p class="font-semibold">No se puede importar: corrige los errores y vuelve a validar.</p>
+          </div>
+        {% endif %}
+
+          {% if errores_visibles %}
+            <div class="panel mt-4">
+              <table class="tabla tabla-apilable tabla-errores-carga">
+                <caption class="sr-only">Observaciones de la planilla por fila</caption>
+                <thead>
+                  <tr>
+                    <th scope="col" class="cifra">Fila</th>
+                    <th scope="col">Columna</th>
+                    <th scope="col">Problema</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for error in errores_visibles %}
+                    <tr>
+                      {# El número es la fila que la administradora ve en Excel, encabezado incluido #}
+                      <td class="cifra celda-fila" data-etiqueta="Fila">{{ error.fila }}</td>
+                      <td class="celda-columna" data-etiqueta="Columna">{% if error.columna %}<code class="nombre-columna">{{ error.columna }}</code>{% else %}<span class="text-tinta-suave">Toda la fila</span>{% endif %}</td>
+                      <td class="wrap-anywhere" data-etiqueta="Problema">{% if not error.grave %}<strong>Advertencia:</strong> {% endif %}{{ error.mensaje }}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+              {% if resultado.errores_omitidos > 0 %}
+                <p class="nota-errores">Se omitieron {{ resultado.errores_omitidos }} observaciones de la tabla.</p>
+              {% endif %}
+            </div>
+          {% endif %}
+      {% endif %}
+    </section>
+  {% endif %}
+
+  {# Zona 3: cargas anteriores, de la bitácora #}
+  <section aria-labelledby="anteriores-titulo" class="mt-10">
+    <h2 id="anteriores-titulo" class="text-2xl">Cargas anteriores</h2>
+
+    {% if cargas_recientes %}
+      <ol class="panel historial mt-3">
+        {% for registro in cargas_recientes %}
+          <li>
+            <p class="historial-cabeza">
+              <span class="estado estado-neutro">{{ registro.accion_legible }}</span>
+              <time datetime="{{ registro.creado_en|date:'c' }}" class="text-sm text-tinta-suave">{{ registro.creado_en|date:"d-m-Y H:i" }}</time>
+            </p>
+            <p class="mt-1 text-sm">Por {{ registro.usuario.nombre|default:registro.usuario.correo }}</p>
+            <p class="mt-1">{% if registro.motivo %}{{ registro.motivo }}{% else %}<span class="text-tinta-suave">Sin motivo registrado</span>{% endif %}</p>
+          </li>
+        {% endfor %}
+      </ol>
+    {% else %}
+      <div class="panel mt-3 px-5 py-8">
+        <p class="text-tinta-suave">Aún no hay cargas.</p>
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

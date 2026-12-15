@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% load l10n humanize %}
+{% block titulo %}Mi cuenta{% endblock %}
+{% block contenido %}
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <h1 class="text-3xl sm:text-4xl">Mi cuenta</h1>
+      <p><a href="{% url 'privacidad:centro' %}">Mis datos y derechos</a></p>
+      <p class="mt-2 text-tinta-suave">{{ request.user.nombre }} · {{ request.user.correo }}</p>
+    </div>
+    <a href="{% url 'tienda:inicio' %}" class="boton boton-primario">Ir a la tienda</a>
+  </div>
+
+  {% if solicitud_pendiente %}
+    <div class="aviso mt-5 bg-info-fondo text-info" role="status">
+      <p class="font-semibold">{% if solicitud_pendiente.estado == 'pendiente' %}Tu solicitud está en revisión.{% else %}{{ solicitud_pendiente.get_estado_display }}.{% endif %}</p>
+      <p class="mt-1"><a href="{% url 'solicitud_mayorista' %}">Ver el estado de la solicitud de {{ solicitud_pendiente.razon_social }}</a>.</p>
+    </div>
+  {% elif request.user.rol == 'cliente_empresa' %}
+    <p class="aviso mt-5 bg-info-fondo text-info">Los pedidos de tu empresa están en el <a href="{% url 'portal:solicitar' %}">portal de empresas</a>. Aquí ves tus compras al por menor.</p>
+  {% elif request.user.rol == 'consumidor' %}
+    <p class="mt-4 text-sm text-tinta-suave">¿Compras para una empresa? <a href="{% url 'solicitud_mayorista' %}">Solicita una cuenta mayorista</a>.</p>
+  {% endif %}
+
+  <div class="mt-6 grid gap-6 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+    <section aria-labelledby="titulo-encargos">
+      <h2 id="titulo-encargos" class="text-2xl">Mis encargos</h2>
+      {% if encargos %}
+        <ul class="mt-3 space-y-3">
+          {% for pedido in encargos %}
+            <li class="panel p-4">
+              <a href="{% url 'mi_encargo' pedido.numero %}" class="font-semibold">Encargo N° {{ pedido.numero|unlocalize }}</a>
+              <span class="estado {{ pedido.estado_cliente.clase }}">{{ pedido.estado_cliente.texto }}</span>
+              <p class="mt-1 text-sm text-tinta-suave">
+                {{ pedido.total_correas|default:0|intcomma }} correa{{ pedido.total_correas|pluralize }} · {{ pedido.creado_en|date:"d-m-Y" }}
+                {% if pedido.rotulo_fecha %} · {{ pedido.rotulo_fecha }}{% if pedido.fecha_para_cliente %}: {{ pedido.fecha_para_cliente|date:"d-m-Y" }}{% endif %}{% endif %}
+              </p>
+            </li>
+          {% endfor %}
+        </ul>
+        {% include "sitio/parciales/_paginacion.html" with pagina=page_obj etiqueta="Páginas de mis encargos" botones=True %}
+      {% else %}
+        <p class="panel mt-3 p-4">Aún no tienes encargos. <a href="{% url 'tienda:inicio' %}">Arma tu primer encargo en la tienda</a>.</p>
+      {% endif %}
+    </section>
+
+    <section class="panel self-start p-4 sm:p-5" aria-labelledby="titulo-entrega">
+      <h2 id="titulo-entrega" class="text-2xl">Datos de entrega</h2>
+      <p class="mt-1 text-sm text-tinta-suave">Los usamos para tu próxima compra.</p>
+      <form method="post" class="formulario mt-3 space-y-3" novalidate>
+        {% csrf_token %}
+        {% with form=formulario %}{% include "account/_campos.html" %}{% endwith %}
+        <button type="submit" class="boton boton-primario">Guardar datos</button>
+      </form>
+    </section>
+  </div>
+{% endblock %}

@@ -1,0 +1,46 @@
+{
+  "fecha": "2026-11-12",
+  "backend": {
+    "aprobadas": 1163,
+    "omitidas": 27,
+    "e2e_separadas": 16,
+    "cobertura_general": 93.09710078232858,
+    "cobertura_notificaciones": 90.06410256410257
+  },
+  "postgresql": {
+    "version": 17,
+    "aprobadas": 185,
+    "contenedor_temporal_retirado": true
+  },
+  "navegador": {
+    "aprobadas": 16,
+    "motor": "Edge",
+    "anchos": [
+      390,
+      800,
+      1280
+    ]
+  },
+  "frontend": {
+    "aprobadas": 46,
+    "typecheck": true,
+    "eslint": true,
+    "build": true
+  },
+  "checks": [
+    "Ruff",
+    "mypy 233 archivos",
+    "Bandit módulo notificaciones",
+    "Django check",
+    "makemigrations --check"
+  ],
+  "servidor_remoto_modificado": false,
+  "correos_reales_enviados": false,
+  "dependencias_agregadas": false,
+  "pendientes": [
+    "tablet física",
+    "aceptación empresarial",
+    "umbrales y política de atención",
+    "verificación de despliegue"
+  ]
+}

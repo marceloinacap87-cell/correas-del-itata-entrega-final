@@ -1,0 +1,96 @@
+{% comment %}
+Dashboard al inicio de «Gráficos» (D-74): cuatro cifras, barras por año, dona de OTIF,
+área de ventas reales y estimadas, y próximos meses del motor. Los gráficos los dibuja
+src/analitica/tablero.ts desde «datos-tablero»; cada uno tiene su tabla en «Ver cifras».
+{% endcomment %}
+<section class="tablero mt-5" aria-labelledby="tablero-titulo">
+  <h2 id="tablero-titulo" class="sr-only">Resumen del negocio</h2>
+  <div class="tablero-kpis">
+    <article class="tablero-kpi tablero-kpi-destacado">
+      <h3>Ventas netas del mes</h3>
+      <strong>${{ dashboard.ventas_netas|floatformat:"0g" }}</strong>
+      <p>{{ dashboard.nombre_mes }} · sin IVA, con notas de crédito</p>
+    </article>
+    <article class="tablero-kpi">
+      <h3>Correas entregadas</h3>
+      <strong>{{ dashboard.correas_mes|floatformat:"0g" }}</strong>
+      <p>{{ dashboard.nombre_mes }} · según despachos entregados</p>
+    </article>
+    <article class="tablero-kpi">
+      <h3>OTIF</h3>
+      {% if dashboard.otif.porcentaje != None %}<strong>{{ dashboard.otif.porcentaje }} %</strong>{% else %}<strong class="tablero-kpi-vacio">Sin entregas</strong>{% endif %}
+      <p>Últimos {{ dashboard.otif.meses }} meses · a tiempo y completos</p>
+    </article>
+    <article class="tablero-kpi">
+      <h3>Estimado del mes</h3>
+      {% if dashboard.estimado_mes %}
+        <strong>{{ dashboard.estimado_mes.correas|floatformat:"0g" }}</strong>
+        <p>Correas en {{ dashboard.estimado_mes.nombre }} · ejecución N° {{ dashboard.ejecucion.numero }} del motor</p>
+      {% else %}
+        <strong>—</strong>
+        <p>Sin ejecución del motor · <a href="{% url 'motor_predictivo' %}">Calcular pronóstico</a></p>
+      {% endif %}
+    </article>
+  </div>
+
+  <div class="tablero-fila">
+    <section class="panel tablero-bloque" aria-labelledby="tablero-anual-titulo">
+      <div class="tablero-cabecera">
+        <h3 id="tablero-anual-titulo">Correas por mes: {% for a in dashboard.anual %}{{ a.ano|stringformat:"d" }}{% if not forloop.last %} y {% endif %}{% endfor %}</h3>
+        <a href="#detalle" class="boton boton-secundario tablero-accion">Ver detalle</a>
+      </div>
+      <div data-tablero="anual" class="tablero-lienzo"></div>
+      <details class="tablero-cifras">
+        <summary>Ver cifras</summary>
+        <div class="analisis-tabla"><table>
+          <thead><tr><th>Año</th><th>Ene</th><th>Feb</th><th>Mar</th><th>Abr</th><th>May</th><th>Jun</th><th>Jul</th><th>Ago</th><th>Sep</th><th>Oct</th><th>Nov</th><th>Dic</th></tr></thead>
+          <tbody>{% for a in dashboard.anual %}<tr><th>{{ a.ano|stringformat:"d" }}</th>{% for v in a.valores %}<td>{% if v != None %}{{ v|floatformat:"0g" }}{% else %}—{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody>
+        </table></div>
+      </details>
+      <p class="tablero-nota">Fuente por mes: {{ dashboard.fuentes|join:" y "|default:"sin datos" }}. Lo registrado reemplaza a la demanda del caso cuando existe.</p>
+    </section>
+
+    <section class="panel tablero-bloque tablero-lateral" aria-labelledby="tablero-otif-titulo">
+      <h3 id="tablero-otif-titulo">Pedidos a tiempo</h3>
+      <div data-tablero="otif" class="tablero-dona"{% if dashboard.otif.porcentaje != None %} data-porcentaje="{{ dashboard.otif.porcentaje }}"{% endif %}></div>
+      <ul class="tablero-lista">
+        <li><span class="tablero-punto tablero-punto-ok" aria-hidden="true"></span>A tiempo y completos <strong>{{ dashboard.otif.a_tiempo }}</strong></li>
+        <li><span class="tablero-punto tablero-punto-alerta" aria-hidden="true"></span>Fuera de plazo o incompletos <strong>{{ dashboard.otif.fuera }}</strong></li>
+        <li>Pedidos entregados <strong>{{ dashboard.otif.entregados }}</strong></li>
+      </ul>
+      <a href="{% url 'tablero' %}" class="boton boton-primario tablero-accion">Ver indicadores</a>
+    </section>
+  </div>
+
+  <div class="tablero-fila">
+    <section class="panel tablero-bloque" aria-labelledby="tablero-tendencia-titulo">
+      <div class="tablero-cabecera">
+        <h3 id="tablero-tendencia-titulo">Ventas reales y estimadas</h3>
+        <a href="{% url 'motor_predictivo' %}" class="boton boton-secundario tablero-accion">Abrir motor</a>
+      </div>
+      <div data-tablero="tendencia" class="tablero-lienzo"></div>
+      <details class="tablero-cifras">
+        <summary>Ver cifras</summary>
+        <div class="analisis-tabla"><table>
+          <thead><tr><th>Mes</th><th>Real (correas)</th><th>Estimado (correas)</th><th>Fuente</th></tr></thead>
+          <tbody>{% for f in dashboard.tendencia %}<tr><th>{{ f.nombre }}</th><td>{% if f.real != None %}{{ f.real|floatformat:"0g" }}{% else %}—{% endif %}</td><td>{% if f.estimado != None %}{{ f.estimado|floatformat:"0g" }}{% else %}—{% endif %}</td><td>{{ f.fuente|default:"Sin datos" }}</td></tr>{% endfor %}</tbody>
+        </table></div>
+      </details>
+      <p class="tablero-nota">Real: últimos 12 meses cerrados. Estimado: desde el mes en curso, el escenario de la última ejecución del motor. La estimación es orientativa.</p>
+    </section>
+
+    <section class="panel tablero-bloque tablero-lateral" aria-labelledby="tablero-proximos-titulo">
+      <h3 id="tablero-proximos-titulo">Próximos meses</h3>
+      {% if dashboard.proximos %}
+        <ol class="tablero-lista">
+          {% for p in dashboard.proximos %}<li>{{ p.nombre }} <strong>{{ p.correas|floatformat:"0g" }}</strong></li>{% endfor %}
+        </ol>
+        <p class="tablero-nota">Correas estimadas · ejecución N° {{ dashboard.ejecucion.numero }} del {{ dashboard.ejecucion.fecha|date:"d-m-Y" }}</p>
+      {% else %}
+        <p>Aún no hay una ejecución del motor guardada.</p>
+      {% endif %}
+      <a href="{% url 'motor_predictivo' %}" class="boton boton-primario tablero-accion">Pronóstico y planificación</a>
+    </section>
+  </div>
+</section>
+{{ graficos_dashboard|json_script:"datos-tablero" }}

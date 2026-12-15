@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% load l10n %}
+
+{% block titulo %}Trabajos{% endblock %}
+
+{% block contenido %}
+  <div class="flex flex-wrap items-baseline justify-between gap-2">
+    <div>
+      <h1 class="text-3xl sm:text-4xl">Trabajos</h1>
+      <p class="mt-1 text-tinta-suave">
+        Lista compartida de pedidos y etapas según tu perfil activo ({{ request.user.get_rol_display }}) · {{ total_trabajos }} trabajo{{ total_trabajos|pluralize }}.
+      </p>
+    </div>
+    <a href="{% url 'flujo:por_atender' %}" class="boton boton-secundario">Por atender</a>
+  </div>
+
+  <section class="panel mt-6 p-4" aria-labelledby="filtros-trabajos-titulo">
+    <h2 id="filtros-trabajos-titulo" class="sr-only">Filtros de trabajos</h2>
+    <form method="get" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-6 items-end">
+      <div>
+        <label for="{{ filtros.buscar.id_for_label }}" class="block text-sm font-medium">{{ filtros.buscar.label }}</label>
+        {{ filtros.buscar }}
+      </div>
+      <div>
+        <label for="{{ filtros.etapa.id_for_label }}" class="block text-sm font-medium">{{ filtros.etapa.label }}</label>
+        {{ filtros.etapa }}
+      </div>
+      <div>
+        <label for="{{ filtros.tipo_fecha.id_for_label }}" class="block text-sm font-medium">{{ filtros.tipo_fecha.label }}</label>
+        {{ filtros.tipo_fecha }}
+      </div>
+      <div>
+        <label for="{{ filtros.desde.id_for_label }}" class="block text-sm font-medium">{{ filtros.desde.label }}</label>
+        {{ filtros.desde }}
+      </div>
+      <div>
+        <label for="{{ filtros.hasta.id_for_label }}" class="block text-sm font-medium">{{ filtros.hasta.label }}</label>
+        {{ filtros.hasta }}
+      </div>
+      <div class="flex gap-2">
+        <button type="submit" class="boton flex-1">Filtrar</button>
+        <a href="{% url 'flujo:trabajos' %}" class="boton boton-secundario">Limpiar</a>
+      </div>
+      {% if filtros.errors %}
+        <div class="sm:col-span-2 lg:col-span-6 text-sm text-red-700" role="alert">
+          {{ filtros.errors }}
+        </div>
+      {% endif %}
+    </form>
+  </section>
+
+  {% if filas %}
+    <div class="panel mt-6 overflow-x-auto">
+      <table class="tabla min-w-[38rem]">
+        <caption class="sr-only">Lista de trabajos con pedido, cliente, etapa, sección responsable y fecha comprometida</caption>
+        <thead>
+          <tr>
+            <th scope="col">Pedido</th>
+            <th scope="col">Cliente</th>
+            <th scope="col">Etapa</th>
+            <th scope="col">Sección responsable</th>
+            <th scope="col">Fecha comprometida</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for fila in filas %}
+            <tr data-trabajo-numero="{{ fila.pedido.numero|unlocalize }}">
+              <th scope="row">
+                <a href="{% url 'flujo:trabajo_detalle' fila.pedido.numero %}">Pedido N° {{ fila.pedido.numero|unlocalize }}</a>
+              </th>
+              <td>{{ fila.pedido.cliente.razon_social }}</td>
+              <td>
+                {% if fila.etapa %}
+                  {{ fila.etapa.etapa.label }}
+                {% else %}
+                  {{ fila.pedido.get_estado_display }}
+                {% endif %}
+              </td>
+              <td>{{ fila.seccion }}</td>
+              <td>
+                {% if fila.pedido.fecha_comprometida %}
+                  {{ fila.pedido.fecha_comprometida|date:"d-m-Y" }}
+                {% else %}
+                  <span class="text-tinta-suave">Sin definir</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% include "sitio/parciales/_paginacion.html" with pagina=page_obj etiqueta="Páginas de trabajos" botones=True %}
+  {% else %}
+    <div class="panel mt-6 p-6">
+      <p class="text-tinta-suave">No hay trabajos que coincidan con los filtros seleccionados.</p>
+    </div>
+  {% endif %}
+{% endblock %}

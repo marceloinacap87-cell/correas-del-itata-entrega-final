@@ -1,0 +1,23 @@
+{% load static %}<!doctype html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Etiqueta OT {{ lote.orden.numero }} · lote {{ lote.posicion }}</title>
+  {% if vista_impresion %}<link rel="stylesheet" href="{% static 'produccion/etiqueta.css' %}">{% endif %}
+</head>
+<body>
+  {% if vista_impresion %}
+    <p class="instrucciones">Imprime a escala 100 % o guarda como PDF desde el menú de impresión del navegador.</p>
+  {% endif %}
+  <main class="etiqueta">
+    <img src="{{ qr }}" alt="Código QR para identificar el lote">
+    <div class="datos">
+      <h1>OT {{ lote.orden.numero }} · Lote {{ lote.posicion }}</h1>
+      <p>Pedido {{ lote.orden.pedido.numero }}</p>
+      <p>{{ lote.linea_pedido.variante }}</p>
+      <p>{{ lote.cantidad }} correa{{ lote.cantidad|pluralize }}</p>
+    </div>
+  </main>
+</body>
+</html>

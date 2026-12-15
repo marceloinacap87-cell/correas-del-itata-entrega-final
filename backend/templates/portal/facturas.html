@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load montos l10n %}
+{% block titulo %}Facturas{% endblock %}
+
+{% block contenido %}
+  <h1 class="text-3xl sm:text-4xl">Facturas</h1>
+  <p class="mt-2 max-w-prose text-tinta-suave">Documentos emitidos a tu empresa, por despacho y por período. Ábrelos para verlos, imprimirlos o guardarlos en PDF.</p>
+  {% if pagina.object_list %}
+    <div class="panel mt-5 overflow-x-auto">
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th scope="col">Documento</th><th scope="col">Folio</th>
+            <th scope="col">Corresponde a</th><th scope="col">Fecha de emisión</th>
+            <th scope="col">Neto</th><th scope="col">IVA</th><th scope="col">Total</th>
+            <th scope="col"><span class="sr-only">Acciones</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for factura in pagina %}
+            <tr>
+              <th scope="row">{{ factura.get_tipo_display }}</th>
+              <td>{{ factura.folio|stringformat:"d" }}</td>
+              <td>{% if factura.periodo %}{{ factura.periodo|date:"F Y"|capfirst }}{% else %}Pedido N.º {{ factura.despacho.pedido.numero|unlocalize }}{% endif %}</td>
+              <td>{{ factura.fecha_emision|date:"d-m-Y" }}</td>
+              <td>{{ factura.neto|clp }}</td><td>{{ factura.iva|clp }}</td><td>{{ factura.total|clp }}</td>
+              <td><a href="{% url 'portal:factura' factura.pk %}" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center">Ver e imprimir<span class="sr-only"> {{ factura.get_tipo_display|lower }} N.º {{ factura.folio|stringformat:"d" }} (se abre en otra pestaña)</span></a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include "sitio/parciales/_paginacion.html" with pagina=pagina etiqueta="Páginas de facturas" %}
+  {% else %}
+    <p class="mt-4">Tu empresa todavía no tiene facturas emitidas.</p>
+  {% endif %}
+{% endblock %}

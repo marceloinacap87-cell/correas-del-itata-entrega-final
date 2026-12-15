@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block titulo %}Centro de notificaciones{% endblock %}
+{% block contenido %}
+<div class="centro-titulo"><div><p class="centro-ceja">Mi cuenta / Seguimiento</p><h1>Centro de notificaciones</h1><p>Lo que ocurre y las acciones que te corresponden.</p></div>
+{% if request.user.rol == 'dueno' %}<a class="boton boton-secundario" href="{% url 'notificaciones:configurar' %}">Configurar</a>{% endif %}</div>
+<nav class="centro-pestanas" aria-label="Vistas de notificaciones">
+  <a href="{% url 'notificaciones:centro' %}"{% if not historial and not filtros.lectura and not filtros.pendientes and not filtros.archivo %} aria-current="page"{% endif %}>Mi bandeja</a>
+  <a href="{% url 'notificaciones:centro' %}?lectura=no_leidas"{% if filtros.lectura == 'no_leidas' %} aria-current="page"{% endif %}>No leídas</a>
+  <a href="{% url 'notificaciones:centro' %}?pendientes=1"{% if filtros.pendientes %} aria-current="page"{% endif %}>Pendientes de atención</a>
+  <a href="{% url 'notificaciones:centro' %}?archivo=1"{% if filtros.archivo %} aria-current="page"{% endif %}>Incluidas archivadas</a>
+  {% if request.user.rol == 'dueno' %}<a href="{% url 'notificaciones:centro' %}?historial=1"{% if historial %} aria-current="page"{% endif %}>Historial operativo</a>{% endif %}
+</nav>
+{% if historial %}<p class="centro-ayuda">Historial operativo autorizado. Los movimientos normales no requieren una interrupción.</p>{% endif %}
+<form method="get" class="centro-filtros formulario" aria-label="Filtrar notificaciones">
+  {% if historial %}<input type="hidden" name="historial" value="1">{% endif %}
+  {% if filtros.lectura %}<input type="hidden" name="lectura" value="{{ filtros.lectura }}">{% endif %}
+  {% if filtros.pendientes %}<input type="hidden" name="pendientes" value="1">{% endif %}
+  {% if filtros.archivo %}<input type="hidden" name="archivo" value="1">{% endif %}
+  <label>Prioridad<select name="prioridad"><option value="">Todas</option>{% for valor,texto in prioridades %}<option value="{{ valor }}" {% if filtros.prioridad == valor %}selected{% endif %}>{{ texto }}</option>{% endfor %}</select></label>
+  <label>Área<select name="area"><option value="">Todas</option>{% for valor,texto in areas %}<option value="{{ valor }}" {% if filtros.area == valor %}selected{% endif %}>{{ texto }}</option>{% endfor %}</select></label>
+  <div>{{ fechas.desde.label_tag }}{{ fechas.desde }}{{ fechas.desde.errors }}</div>
+  <div>{{ fechas.hasta.label_tag }}{{ fechas.hasta }}{{ fechas.hasta.errors }}</div>
+  <button type="submit" class="boton boton-primario">Aplicar filtros</button>
+</form>
+<p class="centro-ayuda">{{ pagina.paginator.count }} resultados. «No leída» indica lectura personal; «abierta» indica un problema pendiente.</p>
+<ol class="centro-lista">
+{% for aviso in pagina %}
+  <li class="centro-tarjeta centro-{{ aviso.prioridad }}">
+    <div class="centro-tarjeta-cabecera"><span class="centro-prioridad">{% if aviso.prioridad == 'critica' %}⚠{% elif aviso.prioridad == 'advertencia' %}△{% elif aviso.prioridad == 'confirmacion' %}✓{% else %}ⓘ{% endif %} {{ aviso.get_prioridad_display }}</span><time datetime="{{ aviso.actualizado_en|date:'c' }}">{{ aviso.actualizado_en|date:"d/m/Y H:i" }}</time></div>
+    <h2><a href="{% url 'notificaciones:detalle' aviso.pk %}">{{ aviso.titulo }}</a>{% if aviso.no_leida %} <span class="centro-no-leida">No leída</span>{% endif %}</h2>
+    <p>{{ aviso.texto }}</p>
+    <p class="centro-ayuda">{{ aviso.area|capfirst }}{% if aviso.pedido_id %} · Pedido {{ aviso.pedido.numero }}{% endif %}{% if aviso.lote_id %} · Lote {{ aviso.lote_id }}{% endif %}
+    {% if aviso.requiere_atencion %} · <strong>{{ aviso.get_estado_display }}</strong>{% endif %}
+    {% if aviso.responsable and request.user.es_interno %} · Responsable: {{ aviso.responsable.nombre }}{% endif %}</p>
+    <a class="centro-detalle" href="{% url 'notificaciones:detalle' aviso.pk %}">Ver detalle y acciones →</a>
+  </li>
+{% empty %}<li class="centro-vacio"><h2>No hay notificaciones para esta vista</h2><p>Los eventos que te correspondan aparecerán aquí. Puedes cambiar los filtros.</p></li>{% endfor %}
+</ol>
+{% include "sitio/parciales/_paginacion.html" with pagina=pagina etiqueta="Paginación" clase="centro-pestanas" %}
+{% endblock %}

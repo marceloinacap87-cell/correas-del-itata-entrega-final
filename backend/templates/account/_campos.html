@@ -1,0 +1,15 @@
+{% comment %}Campos de un formulario con etiqueta visible y errores asociados.{% endcomment %}
+{% for campo in form %}
+  {% if campo.is_hidden %}{{ campo }}{% else %}
+    <div>
+      {% if campo.field.widget.input_type == "checkbox" %}
+        <label class="flex min-h-11 items-start gap-2" for="{{ campo.id_for_label }}">{{ campo }} <span>{{ campo.label }}{% if campo.name == "acepta_privacidad" and url_privacidad %} (<a href="{{ url_privacidad }}" target="_blank" rel="noopener">leer la política</a>){% endif %}</span></label>
+      {% else %}
+        <label class="mb-1 block" for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+        {{ campo }}
+        {% if campo.help_text and campo.name != "password1" %}<p class="mt-1 text-sm text-tinta-suave">{{ campo.help_text }}</p>{% endif %}
+      {% endif %}
+      {% for error in campo.errors %}<p class="mt-1 text-sm text-peligro" role="alert">{{ error }}</p>{% endfor %}
+    </div>
+  {% endif %}
+{% endfor %}

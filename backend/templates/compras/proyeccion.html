@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% load l10n %}
+
+{% block titulo %}Proyección de demanda{% endblock %}
+
+{% block contenido %}
+  {% if perms.compras.aprobar_orden %}<a class="boton boton-secundario mb-3" href="{% url 'temporada' %}">Escenarios de temporada</a>{% endif %}
+  <h1 class="text-3xl sm:text-4xl">Proyección de demanda</h1>
+  <p class="mt-2 max-w-prose text-tinta-suave">Estimación mensual a partir de las ventas registradas, con promedio móvil ponderado e índice estacional.</p>
+  <form method="get" action="{% url 'proyeccion' %}" class="formulario panel mt-6 max-w-xl space-y-4 p-4 sm:p-5">
+    {{ formulario.as_div }}
+    <button class="boton boton-primario" type="submit">Ver proyección</button>
+  </form>
+
+  {% if error %}
+    <p class="aviso mt-4 bg-alerta-fondo text-alerta" role="status">{{ error }}</p>
+  {% elif resultado %}
+    <section class="mt-8" aria-labelledby="proyeccion-titulo">
+      <h2 id="proyeccion-titulo" class="text-2xl">Demanda mensual {% if producto %}de {{ producto }}{% endif %}</h2>
+      <p class="mt-2 text-tinta-suave">Último mes registrado {{ ultimo_mes|date:"F Y" }}.</p>
+      {% if resultado.mape is not None %}
+        <p class="mt-2 text-tinta-suave">Error porcentual absoluto medio del total (MAPE) de {{ resultado.mape|floatformat:"1" }} % sobre {{ resultado.meses_con_error }} mes{{ resultado.meses_con_error|pluralize:"es" }} evaluables.</p>
+      {% else %}
+        <p class="mt-2 text-tinta-suave">El historial todavía no permite calcular el error del pronóstico.</p>
+      {% endif %}
+      {% if producto %}
+        <p class="mt-2 text-tinta-suave">El reparto por producto usa las proporciones del caso (Tabla B.3).</p>
+      {% endif %}
+      <div class="panel mt-3 max-w-xl overflow-x-auto">
+        <table class="tabla">
+          <thead><tr><th scope="col">Mes</th><th scope="col" class="cifra">Correas estimadas</th>{% if capacidad %}<th scope="col">Capacidad</th>{% endif %}</tr></thead>
+          <tbody>
+            {% for periodo, cantidad, excede in filas %}
+              <tr><th scope="row">{{ periodo|date:"F Y" }}</th><td class="cifra">{{ cantidad|floatformat:"0g" }}</td>{% if capacidad %}<td>{% if excede %}<span class="estado estado-alerta">Demanda sobre capacidad</span>{% else %}Dentro de capacidad{% endif %}</td>{% endif %}</tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if capacidad %}
+        <p class="mt-2 text-sm text-tinta-suave">La capacidad compara minutos productivos con la carga de fabricación proyectada.</p>
+      {% else %}
+        <p class="mt-2 text-sm text-tinta-suave">Faltan tiempos estándar para comparar con la capacidad del taller.</p>
+      {% endif %}
+    </section>
+    {% if color %}
+      <section class="mt-8" aria-labelledby="materiales-proyectados">
+        <h2 id="materiales-proyectados" class="text-2xl">Necesidades de material · {{ color }}</h2>
+        <p class="mt-2 text-tinta-suave">Este escenario aplica el color seleccionado a toda la demanda de los productos elegidos.</p>
+        {% if error_materiales %}
+          <p class="aviso mt-3 bg-alerta-fondo text-alerta">{{ error_materiales }}</p>
+        {% else %}
+          {% for periodo, insumos in materiales %}
+            <details class="panel mt-3 p-4">
+              <summary class="font-semibold">{{ periodo|date:"F Y" }}</summary>
+              <dl class="ficha mt-3">
+                {% for codigo, cantidad, tope in insumos %}
+                  <div>
+                    <dt>{{ codigo }}</dt>
+                    <dd>{{ cantidad|floatformat:"2g" }}
+                      {% if tope is not None and cantidad > tope %}
+                        <span class="estado estado-alerta">Supera el tope mensual de {{ tope|floatformat:"-2g" }}</span>
+                      {% endif %}
+                    </dd>
+                  </div>
+                {% endfor %}
+              </dl>
+            </details>
+          {% endfor %}
+        {% endif %}
+      </section>
+      {% if simulaciones %}
+        <section class="mt-8" aria-labelledby="simulacion-reorden">
+          <h2 id="simulacion-reorden" class="text-2xl">Simulación de reorden</h2>
+          <p class="mt-2 max-w-prose text-tinta-suave">El cálculo usa el stock disponible, la demanda del escenario y las recepciones pendientes de órdenes emitidas con fecha futura. Evalúa cada material por separado.</p>
+          <ul class="mt-3 space-y-3">
+            {% for fila in simulaciones %}
+              <li class="panel p-4">
+                <p class="font-semibold">{{ fila.material }} · {{ fila.resultado.proveedor }}{% if fila.respaldo %} (respaldo){% endif %}</p>
+                {% if fila.resultado.requiere_alerta %}<p class="mt-2"><span class="estado estado-alerta">Revisar abastecimiento</span></p>{% endif %}
+                <dl class="ficha mt-2">
+                  <div><dt>Punto de reorden</dt><dd>{{ fila.resultado.punto_reorden|floatformat:"2g" }}</dd></div>
+                  <div><dt>Quiebre estimado</dt><dd>{{ fila.resultado.fecha_quiebre|date:"d-m-Y"|default:"Sin quiebre proyectado" }}</dd></div>
+                  <div><dt>Cantidad para cubrir la demanda</dt><dd>{{ fila.resultado.cantidad_objetivo|floatformat:"-2g" }}</dd></div>
+                  <div><dt>Cantidad que cabe</dt><dd>{{ fila.resultado.cantidad_posible|floatformat:"-2g" }}</dd></div>
+                  <div><dt>Costo neto</dt><dd>${{ fila.resultado.costo_neto|floatformat:"0g" }}</dd></div>
+                </dl>
+                {% if fila.credito_pendiente %}<p class="mt-2 text-alerta">Falta confirmar la deuda vigente para calcular el crédito disponible.</p>{% endif %}
+                {% if fila.resultado.restricciones %}<p class="mt-2 text-alerta">Restricciones: {{ fila.resultado.restricciones|join:", " }}.</p>{% endif %}
+                {% if perms.compras.aprobar_orden and fila.resultado.cantidad_posible %}
+                  <a class="boton boton-secundario mt-3" href="{% url 'ordenes_compra' %}?oferta={{ fila.oferta_id|unlocalize }}&amp;cantidad={{ fila.resultado.cantidad_posible|unlocalize }}&amp;fecha={{ fila.fecha_estimada|date:'Y-m-d' }}">Revisar compra</a>
+                {% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        </section>
+      {% elif not error_materiales %}
+        <p class="mt-3 text-sm text-tinta-suave">No hay sugerencias para este escenario. La simulación requiere proveedores configurados y proyección suficiente para cubrir el plazo y 30 días adicionales.</p>
+      {% endif %}
+    {% endif %}
+  {% endif %}
+{% endblock %}

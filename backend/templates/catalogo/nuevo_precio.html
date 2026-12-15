@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block titulo %}Registrar precio{% endblock %}
+
+{% block contenido %}
+  <p><a href="{% url 'catalogo:precios' %}" class="inline-flex min-h-11 items-center">Volver a precios</a></p>
+
+  <h1 class="mt-2 text-3xl sm:text-4xl">Registrar precio</h1>
+  <p class="mt-2 max-w-prose text-tinta-suave">
+    No se edita un precio: se registra uno nuevo con su fecha. Los pedidos ya registrados conservan su precio.
+  </p>
+
+  <form method="post" action="{% url 'catalogo:nuevo' %}" class="formulario mt-6 max-w-3xl space-y-6">
+    {% csrf_token %}
+    {{ formulario.clave_operacion }}
+
+    {% if formulario.non_field_errors or formulario.clave_operacion.errors %}
+      <div class="aviso errores-formulario bg-peligro-fondo text-peligro" role="alert">
+        <p class="font-semibold">Revisa el precio antes de registrarlo:</p>
+        {{ formulario.non_field_errors }}
+        {{ formulario.clave_operacion.errors }}
+      </div>
+    {% elif formulario.errors %}
+      <div class="aviso bg-peligro-fondo text-peligro" role="alert">
+        <p class="font-semibold">Hay datos por corregir. Revisa los campos marcados.</p>
+      </div>
+    {% endif %}
+
+    <fieldset class="panel p-4 sm:p-5">
+      <legend class="px-1 font-titulo text-xl font-semibold">A qué se aplica</legend>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div class="sm:col-span-2">
+          <label for="{{ formulario.producto.id_for_label }}" class="mb-1 block">Producto</label>
+          {{ formulario.producto }}
+          {% if formulario.producto.help_text %}<p id="{{ formulario.producto.auto_id }}_helptext" class="ayuda mt-1">{{ formulario.producto.help_text }}</p>{% endif %}
+          {% if formulario.producto.errors %}<p id="{{ formulario.producto.auto_id }}_error" class="error-campo">{{ formulario.producto.errors|join:" " }}</p>{% endif %}
+        </div>
+        <div>
+          <label for="{{ formulario.canal.id_for_label }}" class="mb-1 block">Canal</label>
+          {{ formulario.canal }}
+          {% if formulario.canal.help_text %}<p id="{{ formulario.canal.auto_id }}_helptext" class="ayuda mt-1">{{ formulario.canal.help_text }}</p>{% endif %}
+          {% if formulario.canal.errors %}<p id="{{ formulario.canal.auto_id }}_error" class="error-campo">{{ formulario.canal.errors|join:" " }}</p>{% endif %}
+        </div>
+        <div>
+          <label for="{{ formulario.cliente.id_for_label }}" class="mb-1 block">Cliente <span class="font-normal text-tinta-suave">(opcional)</span></label>
+          {{ formulario.cliente }}
+          {% if formulario.cliente.help_text %}<p id="{{ formulario.cliente.auto_id }}_helptext" class="ayuda mt-1">{{ formulario.cliente.help_text }}</p>{% endif %}
+          {% if formulario.cliente.errors %}<p id="{{ formulario.cliente.auto_id }}_error" class="error-campo">{{ formulario.cliente.errors|join:" " }}</p>{% endif %}
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset class="panel p-4 sm:p-5">
+      <legend class="px-1 font-titulo text-xl font-semibold">Monto y vigencia</legend>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label for="{{ formulario.monto.id_for_label }}" class="mb-1 block">Monto en pesos</label>
+          {{ formulario.monto }}
+          {% if formulario.monto.help_text %}<p id="{{ formulario.monto.auto_id }}_helptext" class="ayuda mt-1">{{ formulario.monto.help_text }}</p>{% endif %}
+          {% if formulario.monto.errors %}<p id="{{ formulario.monto.auto_id }}_error" class="error-campo">{{ formulario.monto.errors|join:" " }}</p>{% endif %}
+        </div>
+        <fieldset {% if formulario.tipo_monto.aria_describedby %}aria-describedby="{{ formulario.tipo_monto.aria_describedby }}"{% endif %}>
+          <legend class="mb-1 font-semibold">El monto es</legend>
+          <div class="opciones">
+            {% for opcion in formulario.tipo_monto %}
+              <label for="{{ opcion.id_for_label }}" class="opcion">{{ opcion.tag }} {{ opcion.choice_label }}</label>
+            {% endfor %}
+          </div>
+          {% if formulario.tipo_monto.help_text %}<p id="{{ formulario.tipo_monto.auto_id }}_helptext" class="ayuda mt-1">{{ formulario.tipo_monto.help_text }}</p>{% endif %}
+          {% if formulario.tipo_monto.errors %}<p id="{{ formulario.tipo_monto.auto_id }}_error" class="error-campo">{{ formulario.tipo_monto.errors|join:" " }}</p>{% endif %}
+        </fieldset>
+        <div>
+          <label for="{{ formulario.vigente_desde.id_for_label }}" class="mb-1 block">Vigente desde</label>
+          {{ formulario.vigente_desde }}
+          {% if formulario.vigente_desde.help_text %}<p id="{{ formulario.vigente_desde.auto_id }}_helptext" class="ayuda mt-1">{{ formulario.vigente_desde.help_text }}</p>{% endif %}
+          {% if formulario.vigente_desde.errors %}<p id="{{ formulario.vigente_desde.auto_id }}_error" class="error-campo">{{ formulario.vigente_desde.errors|join:" " }}</p>{% endif %}
+        </div>
+        <div class="sm:col-span-2">
+          <label for="{{ formulario.motivo.id_for_label }}" class="mb-1 block">Motivo del cambio</label>
+          {{ formulario.motivo }}
+          {% if formulario.motivo.help_text %}<p id="{{ formulario.motivo.auto_id }}_helptext" class="ayuda mt-1">{{ formulario.motivo.help_text }}</p>{% endif %}
+          {% if formulario.motivo.errors %}<p id="{{ formulario.motivo.auto_id }}_error" class="error-campo">{{ formulario.motivo.errors|join:" " }}</p>{% endif %}
+        </div>
+      </div>
+    </fieldset>
+
+    <div class="flex flex-wrap items-center gap-4">
+      <button type="submit" class="boton boton-primario">Registrar precio</button>
+      <a href="{% url 'catalogo:precios' %}" class="boton boton-secundario">Cancelar</a>
+    </div>
+  </form>
+{% endblock %}

@@ -1,0 +1,276 @@
+{% extends "base.html" %}
+{% load l10n %}
+
+{% block titulo %}Trabajo · Pedido N° {{ pedido.numero|unlocalize }}{% endblock %}
+
+{% block contenido %}
+  <p><a href="{% url 'flujo:trabajos' %}" class="inline-flex min-h-11 items-center">← Volver a Trabajos</a></p>
+
+  <div class="mt-2 flex flex-wrap items-baseline justify-between gap-3">
+    <div>
+      <h1 class="text-3xl sm:text-4xl">Pedido N° {{ pedido.numero|unlocalize }}</h1>
+      <p class="mt-1 text-tinta-suave">
+        Cliente: <strong>{{ pedido.cliente.razon_social }}</strong> · Estado: <strong>{{ pedido.get_estado_display }}</strong>
+        {% if pedido.fecha_comprometida %} · Comprometida: <strong>{{ pedido.fecha_comprometida|date:"d-m-Y" }}</strong>{% endif %}
+      </p>
+    </div>
+    {% if etapa_actual %}
+      <span class="estado estado-ok">{{ etapa_actual.etapa.label }}</span>
+    {% endif %}
+  </div>
+
+  <section class="panel mt-6 p-4" aria-labelledby="resumen-trabajo-titulo">
+    <h2 id="resumen-trabajo-titulo" class="text-xl font-semibold">Resumen y próxima acción</h2>
+    <div class="mt-3 grid gap-3 sm:grid-cols-3">
+      <div>
+        <p class="text-xs uppercase text-tinta-suave">Próxima acción</p>
+        <p class="mt-1 font-medium">{{ desc_proxima }}</p>
+      </div>
+      <div>
+        <p class="text-xs uppercase text-tinta-suave">Sección responsable</p>
+        <p class="mt-1 font-medium">
+          {% if seccion_proxima %}
+            {{ seccion_proxima }}{% if responsable_etapa %} ({{ responsable_etapa }}){% endif %}
+          {% else %}
+            Sin etapa pendiente
+          {% endif %}
+        </p>
+      </div>
+      <div>
+        <p class="text-xs uppercase text-tinta-suave">Cantidad total</p>
+        <p class="mt-1 font-medium">{{ total_correas }} correa{{ total_correas|pluralize }}</p>
+        {% if puede_ver_importes and total_neto is not None %}
+          <p class="text-sm text-tinta-suave">Neto: ${{ total_neto|floatformat:0 }}</p>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if accion_principal or acciones %}
+      <div class="mt-4 flex flex-wrap gap-2 border-t border-borde pt-4">
+        {% if accion_principal %}
+          {% if accion_principal.metodo == "POST" %}
+            <form method="post" action="{{ accion_principal.url }}">
+              {% csrf_token %}
+              <button type="submit" class="boton">{{ accion_principal.etiqueta }}</button>
+            </form>
+          {% else %}
+            <a href="{{ accion_principal.url }}" class="boton">{{ accion_principal.etiqueta }}</a>
+          {% endif %}
+        {% endif %}
+        {% for accion in acciones %}
+          {% if not accion_principal or accion.url != accion_principal.url %}
+            {% if accion.metodo == "POST" %}
+              <form method="post" action="{{ accion.url }}">
+                {% csrf_token %}
+                <button type="submit" class="boton boton-secundario">{{ accion.etiqueta }}</button>
+              </form>
+            {% else %}
+              <a href="{{ accion.url }}" class="boton boton-secundario">{{ accion.etiqueta }}</a>
+            {% endif %}
+          {% endif %}
+        {% endfor %}
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="panel mt-6 p-4" aria-labelledby="productos-trabajo-titulo">
+    <h2 id="productos-trabajo-titulo" class="text-xl font-semibold">Productos y cantidades</h2>
+    <div class="mt-3 overflow-x-auto">
+      <table class="tabla min-w-[28rem]">
+        <thead>
+          <tr>
+            <th scope="col">Producto y variante</th>
+            <th scope="col" class="cifra">Cantidad</th>
+            {% if puede_ver_importes %}
+              <th scope="col" class="cifra">Precio neto</th>
+              <th scope="col" class="cifra">Subtotal</th>
+            {% endif %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for linea in lineas %}
+            <tr>
+              <td>{{ linea.variante }}</td>
+              <td class="cifra">{{ linea.cantidad }}</td>
+              {% if puede_ver_importes %}
+                <td class="cifra">${{ linea.precio_neto|floatformat:0 }}</td>
+                <td class="cifra">${{ linea.subtotal|floatformat:0 }}</td>
+              {% endif %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel mt-6 p-4" aria-labelledby="produccion-trabajo-titulo">
+    <h2 id="produccion-trabajo-titulo" class="text-xl font-semibold">Producción</h2>
+    {% if orden %}
+      <p class="mt-2 text-sm text-tinta-suave">
+        Orden de trabajo N° <strong>{{ orden.numero|unlocalize }}</strong> · Estado: <strong>{{ orden.get_estado_display }}</strong>
+      </p>
+      {% if lotes %}
+        <div class="mt-3 overflow-x-auto">
+          <table class="tabla min-w-[28rem]">
+            <thead>
+              <tr>
+                <th scope="col">Lote</th>
+                <th scope="col">Variante</th>
+                <th scope="col" class="cifra">Cantidad</th>
+                <th scope="col">Estado</th>
+                {% if es_operario %}
+                  <th scope="col">Taller</th>
+                {% endif %}
+              </tr>
+            </thead>
+            <tbody>
+              {% for lote in lotes %}
+                <tr>
+                  <td>Lote {{ lote.posicion }}</td>
+                  <td>{{ lote.linea_pedido.variante }}</td>
+                  <td class="cifra">{{ lote.cantidad }}</td>
+                  <td>{{ lote.get_estado_display }}</td>
+                  {% if es_operario %}
+                    <td><a href="{% url 'produccion:taller_lote' lote.codigo_qr %}">Registrar avance</a></td>
+                  {% endif %}
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% endif %}
+    {% else %}
+      <p class="mt-2 text-sm text-tinta-suave">Aún no se ha generado una orden de trabajo para este pedido.</p>
+    {% endif %}
+  </section>
+
+  <section class="panel mt-6 p-4" aria-labelledby="entregas-trabajo-titulo">
+    <h2 id="entregas-trabajo-titulo" class="text-xl font-semibold">Entregas y despachos</h2>
+    {% if despachos %}
+      <div class="mt-3 overflow-x-auto">
+        <table class="tabla min-w-[32rem]">
+          <thead>
+            <tr>
+              <th scope="col">Despacho</th>
+              <th scope="col">Fecha</th>
+              <th scope="col">Medio</th>
+              <th scope="col" class="cifra">Bultos</th>
+              <th scope="col">Estado</th>
+              {% if puede_ver_envio %}
+                <th scope="col">Envío</th>
+              {% endif %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for despacho in despachos %}
+              <tr>
+                <td>#{{ despacho.pk }}</td>
+                <td>{{ despacho.fecha|date:"d-m-Y" }}</td>
+                <td>{{ despacho.get_medio_display }}</td>
+                <td class="cifra">{{ despacho.bultos }}</td>
+                <td>{{ despacho.get_estado_display }}</td>
+                {% if puede_ver_envio %}
+                  <td>
+                    <a href="{% url 'flujo:doc_datos_envio' pedido.numero despacho.pk %}">Ver envío</a> ·
+                    <a href="{% url 'flujo:doc_datos_envio' pedido.numero despacho.pk %}?formato=pdf">PDF</a>
+                  </td>
+                {% endif %}
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="mt-2 text-sm text-tinta-suave">Sin despachos registrados todavía.</p>
+    {% endif %}
+  </section>
+
+  <section class="panel mt-6 p-4" aria-labelledby="documentos-trabajo-titulo">
+    <h2 id="documentos-trabajo-titulo" class="text-xl font-semibold">Documentos</h2>
+    <div class="mt-4 grid gap-4 md:grid-cols-2">
+      <div class="border border-borde rounded p-4" data-bloque-documentos="operativos">
+        <h3 class="text-lg font-semibold">Documentos operativos (uso interno, sin validez tributaria)</h3>
+        <ul class="mt-3 space-y-2 text-sm">
+          {% if puede_ver_ficha_doc %}
+            <li>
+              <strong>Ficha de trabajo:</strong>
+              <a href="{% url 'flujo:doc_ficha_trabajo' pedido.numero %}" target="_blank" rel="noopener">Vista previa / Imprimir<span class="sr-only"> (se abre en otra pestaña)</span></a> ·
+              <a href="{% url 'flujo:doc_ficha_trabajo' pedido.numero %}?formato=pdf">Descargar PDF</a>
+            </li>
+          {% endif %}
+          {% if puede_ver_boleta_doc %}
+            <li>
+              <strong>Boleta operativa del pedido:</strong>
+              <a href="{% url 'flujo:doc_boleta_operativa' pedido.numero %}" target="_blank" rel="noopener">Vista previa / Imprimir<span class="sr-only"> (se abre en otra pestaña)</span></a> ·
+              <a href="{% url 'flujo:doc_boleta_operativa' pedido.numero %}?formato=pdf">Descargar PDF</a>
+            </li>
+          {% endif %}
+          {% if puede_ver_envio and despachos %}
+            {% for despacho in despachos %}
+              <li>
+                <strong>Datos de envío (Despacho #{{ despacho.pk }}):</strong>
+                <a href="{% url 'flujo:doc_datos_envio' pedido.numero despacho.pk %}" target="_blank" rel="noopener">Vista previa / Imprimir<span class="sr-only"> (se abre en otra pestaña)</span></a> ·
+                <a href="{% url 'flujo:doc_datos_envio' pedido.numero despacho.pk %}?formato=pdf">Descargar PDF</a>
+              </li>
+            {% endfor %}
+          {% endif %}
+          {% if not puede_ver_ficha_doc and not puede_ver_boleta_doc and not puede_ver_envio %}
+            <li class="text-tinta-suave">Sin documentos operativos habilitados en esta etapa o para tu perfil.</li>
+          {% endif %}
+        </ul>
+      </div>
+
+      {% if not es_operario %}
+        <div class="border border-borde rounded p-4" data-bloque-documentos="tributarios">
+          <h3 class="text-lg font-semibold">Documentos tributarios (DTE)</h3>
+          {% if documentos_tributarios %}
+            <ul class="mt-3 space-y-2 text-sm">
+              {% for doc in documentos_tributarios %}
+                <li>
+                  <strong>{{ doc.get_tipo_display }}</strong>
+                  {% if doc.folio %}Folio {{ doc.folio|unlocalize }}{% else %}(pendiente){% endif %}
+                  · {{ doc.get_estado_display }} · {{ doc.fecha_emision|date:"d-m-Y" }}
+                  {% if puede_ver_importes %} · Total ${{ doc.total|floatformat:0 }}{% endif %}
+                </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="mt-3 text-sm text-tinta-suave">Sin documentos tributarios emitidos aún.</p>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="panel mt-6 p-4" aria-labelledby="trazabilidad-trabajo-titulo">
+    <h2 id="trazabilidad-trabajo-titulo" class="text-xl font-semibold">Trazabilidad</h2>
+    <div class="mt-3 overflow-x-auto">
+      <table class="tabla min-w-[36rem]">
+        <thead>
+          <tr>
+            <th scope="col">Etapa</th>
+            <th scope="col">Sección</th>
+            <th scope="col">Estado</th>
+            <th scope="col">Responsable</th>
+            <th scope="col">Rol</th>
+            <th scope="col">Fecha</th>
+            <th scope="col">Detalle</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for hito in hitos %}
+            <tr>
+              <td>{{ hito.etapa }}</td>
+              <td>{{ hito.seccion }}</td>
+              <td>{{ hito.estado }}</td>
+              <td>{{ hito.responsable|default:"—" }}</td>
+              <td>{{ hito.rol_activo|default:"—" }}</td>
+              <td>{% if hito.ocurrido_en %}{{ hito.ocurrido_en|date:"d-m-Y H:i" }}{% else %}—{% endif %}</td>
+              <td>{{ hito.detalle|default:"—" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endblock %}

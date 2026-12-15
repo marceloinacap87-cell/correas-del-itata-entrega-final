@@ -1,0 +1,17 @@
+{% extends "account/base_entrance.html" %}
+{% load static %}
+{% block head_title %}Confirmar ingreso por correo{% endblock %}
+{% block content %}
+  <h1>Confirma tu ingreso por correo</h1>
+  <p class="mt-3">Abre el enlace del correo en este mismo navegador. Vence en cinco minutos.</p>
+  {% include "account/_errores_formulario.html" with form=verify_form %}
+  <form method="post" class="mt-5" data-confirmar-enlace hidden>
+    {% csrf_token %}
+    <input type="hidden" name="code">
+    <button type="submit" class="boton boton-primario">Confirmar e ingresar</button>
+  </form>
+  <p class="mt-5"><a href="/">Volver al inicio</a></p>
+{% endblock %}
+{% block extra_body %}
+  <script src="{% static 'cuentas/confirmar-enlace-defensa.js' %}" defer></script>
+{% endblock %}

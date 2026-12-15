@@ -1,0 +1,13 @@
+{% load l10n %}
+<div data-traspasos-url="{% url 'portal:solicitar' %}?traspasos=1" data-traspasos-rol="{{ request.user.rol }}" aria-live="polite">
+  {% if propuestas_para_responder %}
+    <section class="panel mt-6 space-y-3 p-4" aria-labelledby="propuestas-pendientes">
+      <h2 id="propuestas-pendientes" class="text-xl">Propuestas de entrega por responder</h2>
+      <ul class="space-y-2">
+        {% for numero in propuestas_para_responder %}
+          <li><a class="inline-flex min-h-11 items-center" href="{% url 'portal:solicitud' numero %}">Revisar pedido N° {{ numero|unlocalize }}</a></li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+</div>

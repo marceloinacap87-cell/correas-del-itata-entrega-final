@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% load l10n humanize %}
+
+{% block titulo %}Mis pedidos{% endblock %}
+
+{% block contenido %}
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <h1 class="text-3xl sm:text-4xl">Mis pedidos</h1>
+      <p class="mt-2 text-lg">Pedidos de <span class="font-semibold">{{ cliente.razon_social }}</span></p>
+    </div>
+    <a href="{% url 'portal:solicitar' %}" class="boton boton-primario">Armar un pedido nuevo</a>
+  </div>
+
+  {% if pedidos %}
+    <p class="mt-6 text-sm text-tinta-suave">{{ page_obj.paginator.count|intcomma }} pedido{{ page_obj.paginator.count|pluralize }}, del más reciente al más antiguo. Abre uno para ver sus correas y entregas.</p>
+
+    <div class="panel mt-2">
+      <table class="tabla tabla-pedidos tabla-mis-pedidos">
+        <caption class="sr-only">Pedidos de {{ cliente.razon_social }}, del más reciente al más antiguo</caption>
+        <thead>
+          <tr>
+            <th scope="col">N°</th>
+            <th scope="col">Estado</th>
+            <th scope="col">Entrega</th>
+            <th scope="col" class="cifra">Correas</th>
+            <th scope="col">Fecha del pedido</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for pedido in pedidos %}
+            <tr>
+              <td class="celda-numero">
+                <a href="{% url 'portal:solicitud' pedido.numero %}" class="enlace-fila numero-pedido"><span class="sr-only">Pedido N° </span>{{ pedido.numero|unlocalize }}</a>
+              </td>
+              <td class="celda-estado"><span class="estado {{ pedido.estado_cliente.clase }}">{{ pedido.estado_cliente.texto }}</span></td>
+              <td class="celda-entrega{% if not pedido.rotulo_fecha %} sin-fecha{% endif %}">
+                {% if pedido.rotulo_fecha %}
+                  <span class="rotulo-entrega">{{ pedido.rotulo_fecha }}</span>
+                  {% if pedido.fecha_para_cliente %}
+                    <span class="fecha-entrega">{{ pedido.fecha_para_cliente|date:"d-m-Y" }}</span>
+                  {% else %}
+                    <span class="fecha-entrega fecha-por-confirmar">Por confirmar</span>
+                  {% endif %}
+                {% endif %}
+              </td>
+              <td class="cifra celda-correas" data-etiqueta="Correas">{{ pedido.total_correas|default:0|intcomma }}</td>
+              <td class="celda-registrado" data-etiqueta="Fecha del pedido"><span class="whitespace-nowrap">{{ pedido.creado_en|date:"d-m-Y" }}</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% include "sitio/parciales/_paginacion.html" with pagina=page_obj etiqueta="Páginas de mis pedidos" botones=True %}
+  {% else %}
+    <div class="panel mt-6 px-5 py-8">
+      <h2 class="text-xl">Aún no tienes pedidos</h2>
+      <p class="mt-2 max-w-prose text-tinta-suave">Cuando envíes una solicitud desde el carro, aparecerá aquí con su número y su estado, y podrás seguirla hasta la entrega.</p>
+      <p class="mt-4"><a href="{% url 'portal:solicitar' %}" class="boton boton-primario">Ir a tu carro</a></p>
+    </div>
+  {% endif %}
+{% endblock %}

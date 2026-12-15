@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block titulo %}Conflictos de Taller{% endblock %}
+
+{% block contenido %}
+  <p><a href="{% url 'produccion:bandeja' %}">Volver a Producción</a></p>
+  <h1 class="mt-2 text-3xl sm:text-4xl">Conflictos de Taller</h1>
+  <p class="mt-2 text-tinta-suave">Últimos registros rechazados por el servidor.</p>
+  <ul class="mt-4 space-y-2">
+    {% for conflicto in conflictos %}
+      <li class="panel p-4">
+        <p class="font-semibold">{{ conflicto.lote|default:"Lote no disponible" }} · {{ conflicto.evento.usuario }}</p>
+        <p>{{ conflicto.detalle }}</p>
+        <p class="text-sm text-tinta-suave">{{ conflicto.evento.recibido_en|date:"d-m-Y H:i" }} · {{ conflicto.evento.clave_cliente }}</p>
+      </li>
+    {% empty %}
+      <li>Aún no hay conflictos registrados.</li>
+    {% endfor %}
+  </ul>
+{% endblock %}

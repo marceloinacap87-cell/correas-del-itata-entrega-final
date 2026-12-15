@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block titulo %}Registrar pedido{% endblock %}
+
+{% block contenido %}
+  <p><a href="{% url 'ventas:bandeja' %}" class="inline-flex min-h-11 items-center">Volver a la bandeja</a></p>
+
+  <h1 class="mt-2 text-3xl sm:text-4xl">Registrar pedido</h1>
+  <p class="mt-2 max-w-prose text-tinta-suave">
+    Sirve para cualquier canal. Al guardarlo, el pedido recibe su número y queda pendiente de revisión.
+    Los pedidos de empresas deben sumar al menos {{ pedido_minimo }} correas.
+  </p>
+
+  <form method="post" action="{% url 'ventas:nuevo' %}" class="formulario mt-6 space-y-6">
+    {% csrf_token %}
+    {{ formulario.clave_operacion }}
+
+    {% if formulario.non_field_errors or lineas.non_form_errors or formulario.clave_operacion.errors %}
+      <div class="aviso errores-formulario bg-peligro-fondo text-peligro" role="alert">
+        <p class="font-semibold">Revisa el pedido antes de registrarlo:</p>
+        {{ formulario.non_field_errors }}
+        {{ formulario.clave_operacion.errors }}
+        {{ lineas.non_form_errors }}
+      </div>
+    {% elif formulario.errors or lineas.total_error_count %}
+      <div class="aviso bg-peligro-fondo text-peligro" role="alert">
+        <p class="font-semibold">Hay datos por corregir. Revisa los campos marcados.</p>
+      </div>
+    {% endif %}
+
+    <fieldset class="panel p-4 sm:p-5">
+      <legend class="px-1 font-titulo text-xl font-semibold">Datos del pedido</legend>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div class="sm:col-span-2">
+          <label for="{{ formulario.cliente.id_for_label }}" class="mb-1 block">Cliente</label>
+          {{ formulario.cliente }}
+          {% if formulario.cliente.help_text %}<p id="{{ formulario.cliente.auto_id }}_helptext" class="ayuda mt-1">{{ formulario.cliente.help_text }}</p>{% endif %}
+          {% if formulario.cliente.errors %}<p id="{{ formulario.cliente.auto_id }}_error" class="error-campo">{{ formulario.cliente.errors|join:" " }}</p>{% endif %}
+        </div>
+        <div>
+          <label for="{{ formulario.canal.id_for_label }}" class="mb-1 block">Canal</label>
+          {{ formulario.canal }}
+          {% if formulario.canal.help_text %}<p id="{{ formulario.canal.auto_id }}_helptext" class="ayuda mt-1">{{ formulario.canal.help_text }}</p>{% endif %}
+          {% if formulario.canal.errors %}<p id="{{ formulario.canal.auto_id }}_error" class="error-campo">{{ formulario.canal.errors|join:" " }}</p>{% endif %}
+        </div>
+        <div>
+          <label for="{{ formulario.fecha_solicitada.id_for_label }}" class="mb-1 block">Fecha solicitada <span class="font-normal text-tinta-suave">(opcional)</span></label>
+          {{ formulario.fecha_solicitada }}
+          {% if formulario.fecha_solicitada.help_text %}<p id="{{ formulario.fecha_solicitada.auto_id }}_helptext" class="ayuda mt-1">{{ formulario.fecha_solicitada.help_text }}</p>{% endif %}
+          {% if formulario.fecha_solicitada.errors %}<p id="{{ formulario.fecha_solicitada.auto_id }}_error" class="error-campo">{{ formulario.fecha_solicitada.errors|join:" " }}</p>{% endif %}
+        </div>
+        <div class="sm:col-span-2">
+          <label for="{{ formulario.monto_abono.id_for_label }}" class="mb-1 block">{{ formulario.monto_abono.label }} <span class="font-normal text-tinta-suave">(opcional)</span></label>
+          {{ formulario.monto_abono }}
+          <p id="{{ formulario.monto_abono.auto_id }}_helptext" class="ayuda mt-1">{{ formulario.monto_abono.help_text }}</p>
+          {% if formulario.monto_abono.errors %}<p id="{{ formulario.monto_abono.auto_id }}_error" class="error-campo">{{ formulario.monto_abono.errors|join:" " }}</p>{% endif %}
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset class="panel py-4 sm:py-5">
+      <legend class="px-1 ml-3 font-titulo text-xl font-semibold sm:ml-4">Correas del pedido</legend>
+      <p class="ayuda px-4 pb-3">
+        Completa una fila por cada variante. Las filas vacías se ignoran.
+        Deja vacío el precio neto para usar el precio vigente del cliente o canal.
+      </p>
+      {{ lineas.management_form }}
+
+      <div class="lineas-cabecera" aria-hidden="true">
+        <span></span>
+        <span>Producto, color y largo</span>
+        <span>Cantidad</span>
+        <span>Precio neto</span>
+      </div>
+
+      {% for formulario_linea in lineas %}
+        <div class="linea-pedido" role="group" aria-label="Línea {{ forloop.counter }}">
+          <span class="numero-linea" aria-hidden="true">{{ forloop.counter }}</span>
+          {% for oculto in formulario_linea.hidden_fields %}{{ oculto }}{% endfor %}
+
+          <div class="campo-variante">
+            <label for="{{ formulario_linea.variante.id_for_label }}" class="etiqueta-linea">Producto, color y largo</label>
+            {{ formulario_linea.variante }}
+            {% if formulario_linea.variante.errors %}<p id="{{ formulario_linea.variante.auto_id }}_error" class="error-campo">{{ formulario_linea.variante.errors|join:" " }}</p>{% endif %}
+          </div>
+          <div>
+            <label for="{{ formulario_linea.cantidad.id_for_label }}" class="etiqueta-linea">Cantidad</label>
+            {{ formulario_linea.cantidad }}
+            {% if formulario_linea.cantidad.help_text %}<span id="{{ formulario_linea.cantidad.auto_id }}_helptext" class="sr-only">{{ formulario_linea.cantidad.help_text }}</span>{% endif %}
+            {% if formulario_linea.cantidad.errors %}<p id="{{ formulario_linea.cantidad.auto_id }}_error" class="error-campo">{{ formulario_linea.cantidad.errors|join:" " }}</p>{% endif %}
+          </div>
+          <div>
+            <label for="{{ formulario_linea.precio_neto.id_for_label }}" class="etiqueta-linea">Precio neto</label>
+            {{ formulario_linea.precio_neto }}
+            {% if formulario_linea.precio_neto.help_text %}<span id="{{ formulario_linea.precio_neto.auto_id }}_helptext" class="sr-only">{{ formulario_linea.precio_neto.help_text }}</span>{% endif %}
+            {% if formulario_linea.precio_neto.errors %}<p id="{{ formulario_linea.precio_neto.auto_id }}_error" class="error-campo">{{ formulario_linea.precio_neto.errors|join:" " }}</p>{% endif %}
+          </div>
+
+          {% if formulario_linea.non_field_errors %}
+            <p class="error-campo col-span-full">{{ formulario_linea.non_field_errors|join:" " }}</p>
+          {% endif %}
+        </div>
+      {% endfor %}
+
+      <div class="mt-4 px-4 sm:px-5">
+        <label for="{{ formulario.motivo_precio.id_for_label }}" class="mb-1 block">{{ formulario.motivo_precio.label }} <span class="font-normal text-tinta-suave">(solo si cambias un precio)</span></label>
+        {{ formulario.motivo_precio }}
+        <p id="{{ formulario.motivo_precio.auto_id }}_helptext" class="ayuda mt-1">{{ formulario.motivo_precio.help_text }}</p>
+        {% if formulario.motivo_precio.errors %}<p id="{{ formulario.motivo_precio.auto_id }}_error" class="error-campo">{{ formulario.motivo_precio.errors|join:" " }}</p>{% endif %}
+      </div>
+    </fieldset>
+
+    <div class="flex flex-wrap items-center gap-4">
+      <button type="submit" class="boton boton-primario">Registrar pedido</button>
+      <a href="{% url 'ventas:bandeja' %}" class="boton boton-secundario">Cancelar</a>
+    </div>
+  </form>
+{% endblock %}

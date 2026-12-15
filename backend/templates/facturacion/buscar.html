@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% load montos l10n %}
+
+{% block titulo %}Buscar facturas{% endblock %}
+
+{% block contenido %}
+  <p><a href="{% url 'finanzas' %}" class="inline-flex min-h-11 items-center">Volver a Finanzas</a></p>
+  <h1 class="titulo-panel mt-1 text-3xl sm:text-4xl">Buscar facturas</h1>
+
+  <form method="get" class="formulario panel mt-5 space-y-4 p-5" aria-label="Filtros de facturas">
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div>{{ formulario.folio.label_tag }}{{ formulario.folio }}{{ formulario.folio.errors }}</div>
+      <div>{{ formulario.cliente.label_tag }}{{ formulario.cliente }}{{ formulario.cliente.errors }}</div>
+    </div>
+    <fieldset aria-describedby="ayuda-fechas-factura" class="min-w-0">
+      <legend class="mb-2 font-semibold">Fecha de emisión</legend>
+      <div class="grid gap-4 sm:grid-cols-3">
+        <div>{{ formulario.mes.label_tag }}{{ formulario.mes }}{{ formulario.mes.errors }}</div>
+        <div>{{ formulario.desde.label_tag }}{{ formulario.desde }}{{ formulario.desde.errors }}</div>
+        <div>{{ formulario.hasta.label_tag }}{{ formulario.hasta }}{{ formulario.hasta.errors }}</div>
+      </div>
+      <p id="ayuda-fechas-factura" class="mt-2 text-sm text-tinta-suave">Elige un mes o un rango. Para buscar un día, pon la misma fecha en Desde y Hasta.</p>
+    </fieldset>
+    <div class="flex flex-wrap gap-3">
+      <button type="submit" class="boton boton-primario">Buscar facturas</button>
+      <a href="{% url 'buscar_facturas' %}" class="boton boton-secundario">Limpiar filtros</a>
+    </div>
+  </form>
+
+  {% if not formulario.errors %}
+    <section class="mt-6" aria-labelledby="facturas-resultados">
+      <h2 id="facturas-resultados" class="mb-3 text-2xl">{{ pagina.paginator.count }} factura{{ pagina.paginator.count|pluralize }}</h2>
+      {% if pagina.object_list %}
+        <div class="panel overflow-x-auto">
+          <table class="tabla tabla-apilable">
+            <thead>
+              <tr>
+                <th scope="col">Folio</th><th scope="col">Cliente</th>
+                <th scope="col">Emisión</th><th scope="col">Origen</th>
+                <th scope="col" class="cifra">Total</th><th scope="col">Documento</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for factura in pagina %}
+                  <tr>
+                    <th scope="row" data-etiqueta="Folio">
+                      {{ factura.folio|unlocalize }}
+                      {% if factura.ambiente == "falso" %}<span class="block text-sm text-tinta-suave">Simulación</span>{% endif %}
+                    </th>
+                    <td data-etiqueta="Cliente">
+                      {{ factura.cliente_nombre }}
+                      {% if factura.cliente_rut %}<span class="block text-sm text-tinta-suave">{{ factura.cliente_rut }}</span>{% endif %}
+                    </td>
+                    <td data-etiqueta="Emisión">{{ factura.fecha_emision|date:"d-m-Y" }}</td>
+                    <td data-etiqueta="Origen">
+                      {% if factura.periodo %}Período {{ factura.periodo|date:"m-Y" }}
+                      {% else %}Pedido N.º {{ factura.despacho.pedido.numero|unlocalize }}{% endif %}
+                    </td>
+                    <td data-etiqueta="Total" class="cifra">{{ factura.total|clp }}</td>
+                    <td data-etiqueta="Documento">
+                      <a href="{% url 'imprimir_documento' factura.pk %}" class="inline-flex min-h-11 items-center">
+                        Abrir factura<span class="sr-only"> {{ factura.folio|unlocalize }}</span>
+                      </a>
+                    </td>
+                  </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% include "sitio/parciales/_paginacion.html" with etiqueta="Páginas de facturas" botones=True %}
+      {% else %}
+        <p class="panel p-5 text-tinta-suave">No hay facturas emitidas que coincidan con los filtros.</p>
+      {% endif %}
+    </section>
+  {% endif %}
+{% endblock %}

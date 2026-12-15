@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block titulo %}Materiales{% endblock %}
+
+{% block contenido %}
+  <h1 class="text-3xl sm:text-4xl">Materiales</h1>
+  <p class="mt-2 max-w-prose text-tinta-suave">
+    Stock de cada material y lista de materiales de cada correa. Con estas listas se calcula lo que exige un pedido.
+  </p>
+
+  <section aria-labelledby="stock-titulo" class="mt-8">
+    <h2 id="stock-titulo" class="text-2xl">Stock en bodega</h2>
+    <p class="mt-1 max-w-prose text-sm text-tinta-suave">
+      Hoy el stock sale de la carga inicial (Tabla B.12); los movimientos de inventario llegan con el incremento I2.
+      Lo disponible es el físico menos lo reservado y menos lo que ya se cortó sin existencia registrada y aún no se concilia.
+    </p>
+
+    {% if materiales %}
+      <div class="panel mt-3">
+        <table class="tabla tabla-apilable">
+          <caption class="sr-only">Stock físico, reservado y disponible de cada material</caption>
+          <thead>
+            <tr>
+              <th scope="col">Material</th>
+              <th scope="col">Unidad</th>
+              <th scope="col" class="cifra">Físico</th>
+              <th scope="col" class="cifra">Reservado</th>
+              <th scope="col" class="cifra">Disponible</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for material in materiales %}
+              <tr>
+                <td>
+                  <span class="font-semibold">{{ material.nombre }}</span>
+                  <span class="block text-sm text-tinta-suave">
+                    {{ material.codigo }}, {{ material.get_tipo_display|lower }}{% if material.color %}, {{ material.get_color_display|lower }}{% endif %}
+                  </span>
+                  {% if material.tope_mensual is not None %}
+                    <span class="block text-sm text-tinta-suave">Tope mensual del proveedor: {{ material.tope_mensual|floatformat:"-2g" }}</span>
+                  {% endif %}
+                </td>
+                <td data-etiqueta="Unidad">{% if material.unidad == "piel" %}Piel{% else %}Unidad{% endif %}</td>
+                <td class="cifra" data-etiqueta="Físico">{{ material.stock_fisico|floatformat:"-2g" }}</td>
+                <td class="cifra" data-etiqueta="Reservado">{{ material.stock_reservado|floatformat:"-2g" }}</td>
+                <td class="cifra font-semibold" data-etiqueta="Disponible">{{ material.disponible_real|floatformat:"-2g" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="panel mt-3 px-5 py-8">
+        <h3 class="text-xl">Aún no hay materiales registrados</h3>
+        <p class="mt-2 text-tinta-suave">Los materiales se cargan con la carga inicial del caso.</p>
+      </div>
+    {% endif %}
+  </section>
+
+  <section aria-labelledby="listas-titulo" class="mt-10">
+    <h2 id="listas-titulo" class="text-2xl">Listas de materiales por correa</h2>
+    <p class="mt-1 max-w-prose text-sm text-tinta-suave">
+      Cada color y largo tiene su propia lista, con versiones fechadas. Elige una para ver sus materiales y su historial.
+    </p>
+
+    {% if productos %}
+      <div class="mt-3 grid gap-4 md:grid-cols-2">
+        {% for fila in productos %}
+          <section aria-labelledby="producto-{{ forloop.counter }}" class="panel p-4">
+            <h3 id="producto-{{ forloop.counter }}" class="text-xl">
+              <span class="mr-1 text-base text-tinta-suave">{{ fila.producto.codigo }}</span>
+              {{ fila.producto.nombre }}
+            </h3>
+            {% regroup fila.variantes by variante.get_color_display as por_color %}
+            {# Columnas: los largos del primer color; se asume que todos los colores tienen los mismos largos. #}
+            <table class="grilla-variantes mt-3">
+              <caption class="sr-only">Versión vigente de la lista de materiales de {{ fila.producto.nombre }}, por color y largo</caption>
+              <thead>
+                <tr>
+                  <th scope="col"><span class="sr-only">Color</span></th>
+                  {% for item in por_color.0.list %}
+                    <th scope="col">{{ item.variante.largo_cm }} cm</th>
+                  {% endfor %}
+                </tr>
+              </thead>
+              <tbody>
+                {% for grupo in por_color %}
+                  <tr>
+                    <th scope="row">{{ grupo.grouper }}</th>
+                    {% for item in grupo.list %}
+                      <td>
+                        <a href="{% url 'materiales:variante' item.variante.pk %}" class="{% if not item.lista %}sin-lista{% endif %}">
+                          <span class="sr-only">{{ fila.producto.codigo }} {{ grupo.grouper }} {{ item.variante.largo_cm }} cm: </span>
+                          {% if item.lista %}v{{ item.lista.version }}{% else %}Sin lista{% endif %}
+                        </a>
+                      </td>
+                    {% endfor %}
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </section>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="panel mt-3 px-5 py-8">
+        <h3 class="text-xl">No hay productos activos</h3>
+        <p class="mt-2 text-tinta-suave">Cuando haya productos activos en el catálogo, sus listas de materiales aparecerán aquí.</p>
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

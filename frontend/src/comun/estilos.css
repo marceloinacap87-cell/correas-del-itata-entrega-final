@@ -1,0 +1,1224 @@
+/*
+ * Talabartería Chillán (Correas del Itata SpA): estilos compartidos por todas las plantillas Django.
+ *
+ * - Los colores, fuentes y radios salen de tokens.css; aquí no van valores sueltos.
+ * - @layer base: elementos HTML sin clase. @layer components: clases propias que usan
+ *   las plantillas; las utilidades de Tailwind (capa utilities) les ganan si se combinan.
+ * - Breakpoint único de 40rem (640 px), el mismo que "sm:" de Tailwind, para que las
+ *   utilidades sm: de las plantillas y estas reglas cambien en el mismo ancho. Bajo 40rem
+ *   es teléfono (tablas apiladas como fichas); la tablet del taller (800 px = 50rem)
+ *   queda siempre sobre ese ancho y ve las tablas completas.
+ * - Zona táctil mínima de 44 px (min-height: 44px) en enlaces, botones y campos, por el
+ *   uso en tablet (WCAG 2.5.5).
+ */
+@import "tailwindcss";
+@import "./tokens.css";
+
+/* Tailwind solo genera las utilidades que encuentra escritas. Escanea las plantillas y
+   también backend/apps, porque el código Python puede devolver clases (hoy,
+   apps/portal/estados.py con las clases estado-*). */
+@source "../../../backend/templates";
+@source "../../../backend/apps";
+
+@layer base {
+  html {
+    color-scheme: light; /* sin modo oscuro todavía */
+    -webkit-text-size-adjust: 100%; /* iOS no agranda el texto al girar a horizontal */
+  }
+
+  body {
+    background-color: var(--superficie-pagina);
+    color: var(--texto);
+    font-family: var(--familia-texto);
+    font-size: 1rem;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--familia-titulo);
+    font-weight: 600;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  a {
+    color: var(--accion);
+    text-underline-offset: 0.2em;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--foco);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* Cabecera de cuero con pespunte de bronce: el único adorno del sistema */
+  .cabecera {
+    position: relative;
+    background-color: var(--superficie-marca);
+    color: var(--texto-sobre-marca);
+    padding-bottom: 14px; /* deja sitio a la costura bajo el contenido */
+  }
+  /* Pespunte: puntadas de 9 px con huecos de 6 px, a 6 px del borde inferior */
+  .cabecera::after {
+    content: "";
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 6px;
+    height: 2px;
+    background-image: repeating-linear-gradient(90deg, var(--pespunte) 0 9px, transparent 9px 15px);
+  }
+  .cabecera :focus-visible {
+    outline-color: var(--foco-sobre-marca);
+  }
+  .cabecera a {
+    color: var(--texto-sobre-marca);
+  }
+
+  /* Enlaces de la navegación principal (base.html); las secciones sin URL van con
+     aria-disabled y el rótulo .pronto */
+  .enlace-nav {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    min-height: 44px;
+    padding: 0.6rem 0.75rem;
+    border-radius: var(--radio-control);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .enlace-nav:hover:not([aria-disabled="true"]) {
+    text-decoration: underline;
+  }
+  .enlace-nav[aria-current="page"] {
+    background-color: color-mix(in srgb, var(--hilo-crudo) 14%, transparent);
+    box-shadow: inset 0 -2px 0 var(--pespunte);
+  }
+  .enlace-nav[aria-disabled="true"] {
+    cursor: not-allowed;
+    color: color-mix(in srgb, var(--hilo-crudo) 72%, var(--cuero-vaqueta)); /* 6:1 sobre vaqueta */
+  }
+  .enlace-nav .pronto {
+    font-size: 0.8125rem;
+    font-style: italic;
+  }
+
+  /* Botón base: se combina con .boton-primario, .boton-secundario o .boton-peligro */
+  .boton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0.55rem 1.1rem;
+    border: 1px solid transparent;
+    border-radius: var(--radio-control);
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color 120ms ease;
+  }
+  .boton-primario {
+    background-color: var(--accion);
+    color: var(--texto-sobre-accion);
+  }
+  .boton-primario:hover {
+    background-color: var(--accion-intensa);
+  }
+  .boton-exito {
+    background-color: var(--ok);
+    color: #ffffff;
+  }
+  .boton-exito:hover {
+    background-color: color-mix(in srgb, var(--ok) 80%, #000000);
+  }
+  .boton-secundario {
+    background-color: transparent;
+    border-color: currentColor;
+    color: inherit;
+  }
+  .boton-secundario:hover {
+    background-color: color-mix(in srgb, currentColor 10%, transparent);
+  }
+
+  /* Estados: siempre con texto visible; el color solo refuerza */
+  .estado {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.15rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .estado-ok {
+    color: var(--ok);
+    background-color: var(--ok-fondo);
+  }
+  .estado-alerta {
+    color: var(--alerta);
+    background-color: var(--alerta-fondo);
+  }
+  .estado-peligro {
+    color: var(--peligro);
+    background-color: var(--peligro-fondo);
+  }
+  .estado-info {
+    color: var(--info);
+    background-color: var(--info-fondo);
+  }
+  .estado-pendiente {
+    color: var(--pendiente);
+    background-color: var(--pendiente-fondo);
+  }
+
+  /* Estados del pedido (HU-01). Lo que espera revisión llama la atención; lo que avanza
+     sin problemas queda neutro para no competir con lo que sí requiere acción.
+     Los nombres deben coincidir con los valores de Pedido.estado (EstadoPedido en
+     apps/ventas/models.py): bandeja.html y detalle.html arman la clase como
+     estado-{{ pedido.estado }}, así que una búsqueda no las encuentra y un cambio de
+     valor en el modelo las deja sin estilo en silencio. El neutro da 6,7:1. */
+  .estado-neutro,
+  .estado-en_produccion,
+  .estado-parcialmente_despachado,
+  .estado-despachado,
+  .estado-entregado {
+    color: var(--texto-suave);
+    background-color: var(--mesa-ceniza);
+    box-shadow: inset 0 0 0 1px var(--borde);
+  }
+  .estado-pendiente_revision,
+  .estado-pendiente_pago {
+    color: var(--alerta);
+    background-color: var(--alerta-fondo);
+  }
+  .estado-evaluado {
+    color: var(--info);
+    background-color: var(--info-fondo);
+  }
+  .estado-aprobado,
+  .estado-confirmado {
+    color: var(--ok);
+    background-color: var(--ok-fondo);
+  }
+  .estado-cancelado,
+  .estado-rechazado {
+    color: var(--peligro);
+    background-color: var(--peligro-fondo);
+  }
+
+  /* Superficie de lectura: lámina con borde fino, sin sombra */
+  .panel {
+    background-color: var(--superficie-panel);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio-panel);
+  }
+
+  /* El número de pedido es el identificador común (RN-01) */
+  .numero-pedido {
+    font-family: var(--familia-titulo);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums lining-nums;
+    letter-spacing: 0;
+  }
+
+  /* Tablas operativas: base de la bandeja, mis pedidos, precios y carro; .cifra alinea
+     cantidades y montos a la derecha */
+  .tabla {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+  }
+  .tabla th {
+    padding: 0.6rem 0.6rem;
+    text-align: left;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--texto-suave);
+    border-bottom: 2px solid var(--borde);
+    white-space: nowrap;
+  }
+  .tabla td {
+    padding: 0.7rem 0.6rem;
+    border-bottom: 1px solid var(--borde);
+    vertical-align: top;
+  }
+  .tabla .cifra {
+    text-align: right;
+    white-space: nowrap;
+  }
+  .tabla tfoot td,
+  .tabla tfoot th {
+    border-bottom: 0;
+    border-top: 2px solid var(--borde);
+    color: var(--texto);
+    font-weight: 700;
+  }
+
+  /* Bandeja: toda la fila abre el pedido, sin JavaScript. La fila es el bloque
+     contenedor (position: relative) y el ::after del único enlace, .enlace-fila, se
+     estira sobre ella con inset: 0, así que un clic en cualquier celda cae en el enlace.
+     El lector de pantalla sigue viendo un solo enlace por fila. */
+  .tabla-pedidos tbody tr {
+    position: relative;
+  }
+  .tabla-pedidos .estado {
+    white-space: nowrap;
+  }
+  .tabla-pedidos tbody tr:hover {
+    background-color: color-mix(in srgb, var(--hilo-crudo) 30%, var(--mesa-lamina));
+  }
+  .tabla-pedidos .enlace-fila {
+    color: var(--texto);
+    text-decoration: none;
+    font-size: 1.25rem;
+    line-height: 1.2;
+  }
+  .tabla-pedidos .enlace-fila::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .tabla-pedidos .enlace-fila:hover {
+    text-decoration: underline;
+  }
+  /* El foco no se quita: pasa del texto del enlace a su ::after, para que el contorno
+     rodee toda la fila. El desplazamiento negativo lo dibuja por dentro, así el
+     overflow-x-auto del panel no lo recorta. */
+  .tabla-pedidos .enlace-fila:focus-visible {
+    outline: none;
+  }
+  .tabla-pedidos .enlace-fila:focus-visible::after {
+    outline: 3px solid var(--foco);
+    outline-offset: -3px;
+  }
+
+  /* En teléfono cada pedido se apila como ficha, sin scroll horizontal. El breakpoint
+     de 40rem se explica en el encabezado del archivo. */
+  @media (width < 40rem) {
+    /* Oculto a la vista y legible para lectores de pantalla: mismas propiedades que la
+       utilidad sr-only de Tailwind. Se repite en .etiqueta-linea, .tabla-apilable thead
+       y .etiqueta-cantidad. */
+    .tabla-pedidos thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .tabla-pedidos,
+    .tabla-pedidos tbody {
+      display: block;
+    }
+    /* minmax(0, ...) y min-width: 0 en las celdas permiten que un nombre largo se
+       ajuste en varias líneas en vez de ensanchar la ficha */
+    .tabla-pedidos tbody tr {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-areas:
+        "numero estado"
+        "cliente cliente"
+        "canal correas"
+        "solicitada registrado";
+      gap: 0.3rem 1rem;
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid var(--borde);
+    }
+    .tabla-pedidos td {
+      display: block;
+      min-width: 0;
+      padding: 0;
+      border: 0;
+    }
+    /* Con el thead oculto, cada celda repite el rótulo de su columna (data-etiqueta) */
+    .tabla-pedidos td[data-etiqueta]::before {
+      content: attr(data-etiqueta) ": ";
+      color: var(--texto-suave);
+    }
+    .tabla-pedidos .celda-numero {
+      grid-area: numero;
+    }
+    .tabla-pedidos .celda-estado {
+      grid-area: estado;
+      justify-self: end;
+    }
+    .tabla-pedidos .celda-cliente {
+      grid-area: cliente;
+    }
+    .tabla-pedidos .celda-canal {
+      grid-area: canal;
+    }
+    .tabla-pedidos .celda-correas {
+      grid-area: correas;
+      text-align: left;
+    }
+    .tabla-pedidos .celda-solicitada {
+      grid-area: solicitada;
+    }
+    .tabla-pedidos .celda-registrado {
+      grid-area: registrado;
+    }
+  }
+  @media (width >= 40rem) {
+    /* Mantiene legible la razón social cuando la tablet reparte el ancho entre columnas */
+    .tabla-pedidos .celda-cliente {
+      min-width: 11rem;
+    }
+  }
+
+  /* Formularios operativos: Django ya pone aria-invalid y aria-describedby */
+  .formulario label {
+    font-weight: 600;
+  }
+  .formulario :is(input:not([type="hidden"], [type="checkbox"], [type="radio"]), select, textarea) {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid var(--borde-campo);
+    border-radius: var(--radio-control);
+    background-color: var(--superficie-panel);
+    color: var(--texto);
+  }
+  .formulario [aria-invalid="true"] {
+    border-color: var(--peligro);
+    box-shadow: inset 0 0 0 1px var(--peligro);
+  }
+  .formulario .ayuda {
+    font-size: 0.875rem;
+    color: var(--texto-suave);
+  }
+  .error-campo {
+    margin-top: 0.3rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--peligro);
+  }
+  .errores-formulario ul,
+  .errores-formulario .errorlist {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Líneas del pedido: grilla en tablet y escritorio, ficha por línea en teléfono.
+     Columnas: n.º de línea, variante, cantidad y precio neto. */
+  .lineas-cabecera,
+  .linea-pedido {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr) 7.5rem 10rem;
+    gap: 0.5rem 0.75rem;
+    align-items: start;
+  }
+  .lineas-cabecera {
+    padding: 0 1rem 0.4rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--texto-suave);
+    border-bottom: 2px solid var(--borde);
+  }
+  .linea-pedido {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--borde);
+  }
+  .linea-pedido .numero-linea {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    color: var(--texto-suave);
+    font-weight: 600;
+  }
+  /* Cada campo tiene su <label> real (.etiqueta-linea). En tablet se oculta a la vista
+     porque los rótulos visibles los da .lineas-cabecera, que lleva aria-hidden para que
+     el lector no los lea dos veces; en teléfono la cabecera desaparece y se muestra la
+     etiqueta. Si se quita el aria-hidden o la etiqueta, el campo queda mal rotulado. */
+  .linea-pedido .etiqueta-linea {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  @media (width < 40rem) {
+    .lineas-cabecera {
+      display: none;
+    }
+    .linea-pedido {
+      grid-template-columns: 1fr 1fr;
+    }
+    .linea-pedido .numero-linea {
+      grid-column: 1 / -1;
+      min-height: 0;
+    }
+    .linea-pedido .campo-variante {
+      grid-column: 1 / -1;
+    }
+    .linea-pedido .etiqueta-linea {
+      position: static;
+      width: auto;
+      height: auto;
+      overflow: visible;
+      clip-path: none;
+      display: block;
+      margin-bottom: 0.3rem;
+    }
+  }
+
+  .total-solicitud {
+    padding: 0.75rem 1rem;
+    border-top: 2px solid var(--borde);
+    text-align: right;
+    font-weight: 700;
+  }
+  @media (width < 40rem) {
+    .total-solicitud {
+      text-align: left;
+    }
+  }
+
+  /* Ficha de datos del pedido. 9rem es lo que ocupa "Fecha comprometida" en una línea. */
+  .ficha {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    gap: 1rem 1.5rem;
+  }
+  .ficha dt {
+    font-size: 0.875rem;
+    color: var(--texto-suave);
+  }
+  .ficha dd {
+    margin: 0.15rem 0 0;
+    font-weight: 600;
+  }
+
+  /* Anterior y siguiente bajo los listados paginados (bandeja, mis pedidos, precios) */
+  .paginacion {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  /* Mensaje destacado; el color lo pone la clase de estado que lo acompaña (estado-alerta...) */
+  .aviso {
+    padding: 0.75rem 1rem;
+    border-left: 4px solid currentColor;
+    border-radius: var(--radio-panel);
+  }
+
+  /* Acción irreversible (anular): rojo de peligro con texto blanco, 7,9:1 */
+  .boton-peligro {
+    background-color: var(--peligro);
+    color: #ffffff;
+  }
+  .boton-peligro:hover {
+    background-color: color-mix(in srgb, var(--peligro) 80%, #000000);
+  }
+
+  /* Opciones de radio con zona táctil de 44 px */
+  .opciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+  }
+  .formulario .opcion {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 44px;
+    font-weight: 400;
+    cursor: pointer;
+  }
+  .opcion input[type="radio"] {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0;
+    accent-color: var(--accion);
+  }
+  /* Anula el box-shadow inset de .formulario [aria-invalid], que en un radio no se ve,
+     y marca el error con un contorno redondo */
+  .formulario .opcion input[aria-invalid="true"] {
+    box-shadow: none;
+    outline: 2px solid var(--peligro);
+    outline-offset: 1px;
+    border-radius: 999px;
+  }
+
+  /* Precios vigentes (HU-06): un grupo por producto, con programados y especiales debajo */
+  .tabla-precios .grupo-precio + .grupo-precio td,
+  .tabla-precios .grupo-precio + .grupo-precio th {
+    border-top: 1px solid var(--borde);
+  }
+  .tabla-precios tbody td,
+  .tabla-precios tbody th {
+    border-bottom: 0;
+  }
+  /* El producto es un th scope="row": se le quita el estilo de encabezado de .tabla th
+     para que se lea como una celda más */
+  .tabla-precios tbody th {
+    padding: 0.7rem 0.6rem;
+    text-align: left;
+    font-size: 0.9375rem;
+    font-weight: 400;
+    color: var(--texto);
+    white-space: normal;
+    vertical-align: top;
+  }
+  .tabla-precios .fila-detalle td {
+    padding-top: 0;
+    font-size: 0.875rem;
+    color: var(--texto-suave);
+  }
+  .tabla-precios .monto {
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+  /* Lista sin viñetas dentro de una celda (precios programados y especiales) */
+  .lista-detalle {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .lista-detalle li + li {
+    margin-top: 0.2rem;
+  }
+
+  /* Tabla que en teléfono se apila como ficha, con la etiqueta de cada dato */
+  @media (width < 40rem) {
+    /* Patrón sr-only: ver .tabla-pedidos thead */
+    .tabla-apilable thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .tabla-apilable,
+    .tabla-apilable tbody,
+    .tabla-apilable tr {
+      display: block;
+    }
+    .tabla-apilable tr {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--borde);
+    }
+    .tabla-apilable tbody > tr > :is(td, th) {
+      display: block;
+      padding: 0.15rem 0;
+      border: 0;
+      text-align: left;
+    }
+    .tabla-apilable .cifra {
+      text-align: left;
+    }
+    .tabla-apilable [data-etiqueta]::before {
+      content: attr(data-etiqueta) ": ";
+      color: var(--texto-suave);
+      font-weight: 400;
+    }
+    /* En precios, cada tbody (.grupo-precio) es un producto: el borde va en el grupo y
+       no entre sus filas, para que el producto y sus precios formen una sola ficha */
+    .tabla-precios .grupo-precio {
+      border-bottom: 1px solid var(--borde);
+    }
+    .tabla-precios .grupo-precio tr {
+      border-bottom: 0;
+    }
+    .tabla-precios .fila-detalle {
+      padding-top: 0;
+    }
+  }
+
+  /* Precio anulado: queda a la vista en la bitácora, tachado y con su motivo */
+  .fila-anulada {
+    color: var(--texto-suave);
+  }
+  .fila-anulada .monto-anulado {
+    text-decoration: line-through;
+  }
+
+  /* Carro del portal (HU-03): carro y agregar a la izquierda; fecha estimada y envío al lado
+     desde 64rem. En tablet vertical (800 px) y teléfono queda en una columna, en orden. */
+  .carro-disposicion {
+    display: grid;
+    gap: 2rem;
+  }
+  @media (width >= 64rem) {
+    .carro-disposicion {
+      grid-template-columns: minmax(0, 1fr) 22rem;
+      align-items: start;
+    }
+  }
+  /* Carro: tabla de líneas, cada una con su formulario de cantidad y su botón quitar */
+  .ayuda-carro {
+    padding: 0.75rem 1rem 0.25rem;
+    font-size: 0.875rem;
+    color: var(--texto-suave);
+  }
+  .tabla-carro td {
+    vertical-align: middle;
+  }
+  .tabla-carro .cantidad-linea {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .tabla-carro .cantidad-linea input[type="number"] {
+    width: 6rem;
+  }
+  /* Como .etiqueta-linea: en tablet el rótulo visible es la columna "Cantidad" del thead;
+     en teléfono el thead se oculta y se muestra esta etiqueta */
+  .tabla-carro .etiqueta-cantidad {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .tabla-carro .celda-quitar {
+    text-align: right;
+  }
+  @media (width < 40rem) {
+    .tabla-carro .etiqueta-cantidad {
+      position: static;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+      clip-path: none;
+      font-weight: 400;
+      color: var(--texto-suave);
+    }
+    .tabla-apilable.tabla-carro tbody > tr > .celda-cantidad {
+      padding-top: 0.5rem;
+    }
+    .tabla-apilable.tabla-carro tbody > tr > .celda-quitar {
+      padding-top: 0.5rem;
+    }
+  }
+  .carro-vacio {
+    padding: 1.25rem 1rem;
+  }
+
+  /* Agregar correas al carro: variante, cantidad y botón en una fila desde 40rem */
+  .agregar-campos {
+    display: grid;
+    gap: 1rem;
+  }
+  @media (width >= 40rem) {
+    .agregar-campos {
+      grid-template-columns: minmax(0, 1fr) 8rem auto;
+      gap: 0.75rem;
+      align-items: start;
+    }
+    /* Alinea el botón con los campos: alto de la etiqueta (1,5rem) más su margen */
+    .agregar-campos .campo-boton {
+      padding-top: 1.75rem;
+    }
+  }
+
+  /* Fecha estimada: el momento central de la página. Lámina de hilo crudo con borde
+     discontinuo de suela: se lee como provisoria, nunca con el verde de lo confirmado. */
+  .estimacion {
+    padding: 1.1rem 1.25rem 1.25rem;
+    border: 2px dashed var(--accion);
+    border-radius: var(--radio-panel);
+    background-color: color-mix(in srgb, var(--hilo-crudo) 45%, var(--mesa-lamina));
+    color: var(--texto);
+  }
+  .estimacion .estimacion-rotulo {
+    font-family: var(--familia-texto);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: var(--accion-intensa); /* 9:1 sobre el fondo de la estimación */
+  }
+  .estimacion-fecha {
+    margin-top: 0.5rem;
+  }
+  .estimacion-entrega {
+    display: block;
+    font-weight: 600;
+  }
+  .estimacion-dia {
+    display: block;
+    font-family: var(--familia-titulo);
+    font-size: 1.875rem;
+    font-weight: 700;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+  .estimacion-nota {
+    margin-top: 0.85rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid color-mix(in srgb, var(--accion) 35%, transparent);
+    font-size: 0.875rem;
+    color: var(--texto-suave); /* 6:1 sobre el fondo de la estimación */
+  }
+
+  /* Envío: deshabilitado mientras el carro no cumple, con el motivo escrito al lado */
+  .enviar-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+  }
+  /* WCAG no exige contraste a un botón deshabilitado, pero aquí se mantiene legible
+     (6,7:1) porque el cliente debe entender qué le falta para enviar */
+  .boton-enviar:disabled {
+    background-color: var(--mesa-ceniza);
+    border-color: var(--borde-campo);
+    color: var(--texto-suave);
+    cursor: not-allowed;
+  }
+  .motivo-no-enviar {
+    flex: 1 1 12rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--alerta);
+  }
+
+  /* Mis pedidos (HU-04): misma fila clicable de la bandeja, con la fecha de entrega
+     como segundo dato. En teléfono: número y estado, luego la fecha, luego el resto. */
+  .rotulo-entrega {
+    display: block;
+    font-size: 0.875rem;
+    color: var(--texto-suave);
+  }
+  .fecha-entrega {
+    display: block;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .fecha-por-confirmar {
+    font-weight: 400;
+    font-style: italic;
+    color: var(--texto-suave);
+  }
+  @media (width < 40rem) {
+    .tabla-pedidos.tabla-mis-pedidos tbody tr {
+      grid-template-areas:
+        "numero estado"
+        "entrega entrega"
+        "correas registrado";
+    }
+    .tabla-mis-pedidos .celda-entrega {
+      grid-area: entrega;
+    }
+    /* Solo en la ficha se quita la celda vacía; en tablet se conserva para no descuadrar
+       las columnas */
+    .tabla-mis-pedidos .celda-entrega.sin-fecha {
+      display: none;
+    }
+  }
+
+  /* Detalle del pedido en el portal: la fecha de entrega va primero, con el tamaño de la
+     fecha estimada del carro, pero en la lámina normal porque ya no es provisoria. */
+  .entrega-pedido {
+    margin-bottom: 1.25rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--borde);
+  }
+  .entrega-dia {
+    font-family: var(--familia-titulo);
+    font-size: 1.875rem;
+    font-weight: 700;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+  .entrega-dia.fecha-por-confirmar {
+    font-family: var(--familia-texto);
+    font-size: 1.25rem;
+  }
+
+  /* Pedidas, entregadas y pendientes: en teléfono el total se apila como las filas */
+  @media (width < 40rem) {
+    .tabla-apilable.tabla-entregas tfoot,
+    .tabla-apilable.tabla-entregas tfoot tr {
+      display: block;
+    }
+    .tabla-apilable.tabla-entregas tfoot tr {
+      border-top: 2px solid var(--borde);
+      border-bottom: 0;
+    }
+    .tabla-apilable.tabla-entregas tfoot :is(th, td) {
+      display: block;
+      padding: 0.15rem 0;
+      border: 0;
+      text-align: left;
+    }
+  }
+
+  /* Listas de materiales (HU-08): grilla color × largo de cada producto, con la versión
+     vigente en cada celda. Es una tabla real (th de fila y de columna) para que el lector
+     de pantalla anuncie el color y el largo; cada enlace además los repite en sr-only.
+     table-layout: fixed reparte el ancho en partes iguales y nunca se ensancha: con
+     3 colores × 4 largos cabe en 375 px sin scroll horizontal (celdas de unos 60 px). */
+  .grilla-variantes {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+  }
+  .grilla-variantes th {
+    padding: 0.3rem 0.25rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--texto-suave);
+    text-align: center;
+  }
+  .grilla-variantes tbody th {
+    width: 4.5rem;
+    text-align: left;
+    color: var(--texto);
+  }
+  .grilla-variantes td {
+    padding: 0.2rem;
+  }
+  /* Cada versión es una casilla táctil de 44 px que llena la celda */
+  .grilla-variantes a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.25rem;
+    border: 1px solid var(--borde);
+    border-radius: var(--radio-control);
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    line-height: 1.15;
+  }
+  .grilla-variantes a:hover {
+    text-decoration: underline;
+    background-color: color-mix(in srgb, var(--hilo-crudo) 30%, var(--mesa-lamina));
+  }
+  /* Variante sin lista vigente: el texto "Sin lista" lo dice; el color de alerta y el
+     borde discontinuo solo refuerzan (7:1 sobre alerta-fondo) */
+  .grilla-variantes a.sin-lista {
+    border-style: dashed;
+    border-color: var(--alerta);
+    background-color: var(--alerta-fondo);
+    color: var(--alerta);
+    font-size: 0.8125rem;
+  }
+
+  /* Casilla de verificación con su texto: zona táctil de 44 px en toda la etiqueta.
+     Mismo trato de error que .opcion (el box-shadow inset no se ve en un checkbox). */
+  .formulario .casilla {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 44px;
+    font-weight: 400;
+    cursor: pointer;
+  }
+  .casilla input[type="checkbox"] {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0;
+    accent-color: var(--accion);
+  }
+  .formulario .casilla input[aria-invalid="true"] {
+    box-shadow: none;
+    outline: 2px solid var(--peligro);
+    outline-offset: 1px;
+  }
+
+  /* Material que falta para un pedido (HU-09): fondo de peligro suave en la fila. La
+     insignia "Faltan N" de la columna Falta da el dato con texto; el fondo solo
+     ayuda a ubicarla al recorrer la tabla. */
+  .tabla .fila-faltante {
+    background-color: color-mix(in srgb, var(--peligro-fondo) 55%, var(--mesa-lamina));
+  }
+
+  /* Usuarios (HU-54): misma fila clicable de la bandeja, sobre .tabla-apilable para que
+     en teléfono cada usuario sea una ficha. Las reglas de .tabla-pedidos no se reutilizan
+     porque su grilla de teléfono tiene áreas fijas de pedido. */
+  .tabla-usuarios tbody tr {
+    position: relative;
+  }
+  .tabla-usuarios tbody tr:hover {
+    background-color: color-mix(in srgb, var(--hilo-crudo) 30%, var(--mesa-lamina));
+  }
+  .tabla-usuarios .enlace-fila {
+    color: var(--texto);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .tabla-usuarios .enlace-fila::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .tabla-usuarios .enlace-fila:hover {
+    text-decoration: underline;
+  }
+  /* Foco en toda la fila, dibujado por dentro (ver .tabla-pedidos .enlace-fila) */
+  .tabla-usuarios .enlace-fila:focus-visible {
+    outline: none;
+  }
+  .tabla-usuarios .enlace-fila:focus-visible::after {
+    outline: 3px solid var(--foco);
+    outline-offset: -3px;
+  }
+  /* Un correo no tiene espacios: sin esto ensancha la celda y obliga al scroll horizontal */
+  .tabla-usuarios .correo,
+  .correo-fijo {
+    overflow-wrap: anywhere;
+  }
+  .tabla-usuarios .estado {
+    white-space: nowrap;
+  }
+
+  /* Varias insignias juntas (acceso y segundo factor), que bajan de línea si no caben */
+  .insignias {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  /* Qué ve cada rol, junto al selector de rol: rol a la izquierda y descripción al lado
+     desde 40rem; en teléfono, uno bajo el otro */
+  .guia-roles {
+    display: grid;
+    gap: 0.5rem;
+    font-size: 0.9375rem;
+  }
+  .guia-roles dt {
+    font-weight: 600;
+  }
+  .guia-roles dd {
+    margin: 0;
+    color: var(--texto-suave);
+  }
+  @media (width >= 40rem) {
+    .guia-roles > div {
+      display: grid;
+      grid-template-columns: 9.5rem minmax(0, 1fr);
+      gap: 1rem;
+    }
+  }
+
+  /* Cada acción de acceso es un formulario propio; el botón queda abajo aunque los
+     textos tengan distinto largo, para que las dos tarjetas se lean alineadas */
+  .accion-acceso {
+    display: flex;
+    flex-direction: column;
+  }
+  .accion-acceso .boton {
+    align-self: flex-start;
+    margin-top: auto;
+  }
+  .accion-acceso input {
+    margin-bottom: 1rem;
+  }
+
+  /* Historial de la bitácora de un usuario: un registro por fila. La acción viene tal
+     cual del servidor (usuario_desactivado...), sin espacios, y puede cortarse. */
+  .historial {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .historial li {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--borde);
+  }
+  .historial li:last-child {
+    border-bottom: 0;
+  }
+  .historial-cabeza {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.75rem;
+  }
+  .historial .estado {
+    overflow-wrap: anywhere;
+  }
+
+  /* Carga de datos (HU-13): formulario a la izquierda y columnas de cada planilla al
+     lado desde 64rem; en la tablet vertical (800 px) y en teléfono, uno bajo el otro */
+  .carga-disposicion {
+    display: grid;
+    gap: 1.5rem;
+  }
+  @media (width >= 64rem) {
+    .carga-disposicion {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+  /* El botón "Elegir archivo" lo dibuja el navegador con unos 25 px de alto: se lleva a
+     la zona táctil de 44 px y al estilo de .boton-secundario. El input ya tiene el borde
+     de .formulario, así que el padding vertical se reduce para que no crezca de más. */
+  .formulario-carga input[type="file"] {
+    padding-block: 0.3rem;
+  }
+  .formulario-carga input[type="file"]::file-selector-button {
+    min-height: 36px;
+    margin-right: 0.75rem;
+    padding: 0.4rem 0.9rem;
+    border: 1px solid currentColor;
+    border-radius: var(--radio-control);
+    background-color: transparent;
+    color: var(--accion);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .formulario-carga input[type="file"]::file-selector-button:hover {
+    background-color: color-mix(in srgb, var(--accion) 10%, transparent);
+  }
+
+  /* Guía de columnas por tipo de planilla: un <details> por tipo, sin JavaScript. El
+     summary es toda la franja de 44 px; el marcador nativo se conserva para que se
+     entienda que se abre. */
+  .guia-carga summary {
+    display: list-item;
+    min-height: 44px;
+    padding: 0.65rem 1rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .guia-carga summary:hover {
+    text-decoration: underline;
+  }
+  .guia-carga[open] summary {
+    border-bottom: 1px solid var(--borde);
+  }
+  .guia-carga-cuerpo {
+    padding: 0.75rem 1rem 0.5rem;
+    font-size: 0.9375rem;
+  }
+  .columnas-carga {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .columnas-carga li + li {
+    margin-top: 0.6rem;
+  }
+  .columnas-carga-cabeza {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+  }
+  /* Nombre de columna tal como va en la fila 1 de la planilla (codigo, razon_social...):
+     monoespaciado para que se copie exacto; puede cortarse porque no lleva espacios */
+  .nombre-columna {
+    padding: 0.05rem 0.35rem;
+    border-radius: var(--radio-panel);
+    background-color: var(--mesa-ceniza);
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+  }
+  /* Un nombre de archivo sin espacios no debe ensanchar la ficha del resultado */
+  .nombre-archivo {
+    overflow-wrap: anywhere;
+  }
+
+  /* Errores de la planilla: la fila es angosta y va primero porque así se busca en Excel.
+     En teléfono .tabla-apilable la convierte en ficha; Columna y Problema se leen con su
+     rótulo (data-etiqueta). */
+  @media (width >= 40rem) {
+    .tabla-errores-carga .celda-fila {
+      width: 4.5rem;
+    }
+    .tabla-errores-carga .celda-columna {
+      width: 12rem;
+    }
+  }
+  .tabla-errores-carga .celda-fila {
+    font-weight: 600;
+  }
+  .nota-errores {
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--texto-suave);
+  }
+
+  /* Formularios de allauth (ingreso, segundo factor, recuperación). allauth genera el
+     HTML de los campos y botones sin dejar poner clases, así que aquí se repiten por
+     selector los estilos de .formulario y .boton-primario. */
+  .formulario-cuenta h1 {
+    font-size: 1.75rem;
+    margin-bottom: 1rem;
+  }
+  .formulario-cuenta p {
+    margin-block: 0 1rem;
+  }
+  .formulario-cuenta label {
+    display: block;
+    margin-bottom: 0.3rem;
+    font-weight: 600;
+  }
+  .formulario-cuenta input[type="checkbox"] + label,
+  .formulario-cuenta input[type="radio"] + label {
+    display: inline;
+    margin-left: 0.4rem;
+    font-weight: 400;
+  }
+  .formulario-cuenta input:not([type="checkbox"], [type="radio"], [type="hidden"]),
+  .formulario-cuenta textarea,
+  .formulario-cuenta select {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid var(--borde-campo);
+    border-radius: var(--radio-control);
+    background-color: var(--superficie-panel);
+  }
+  .formulario-cuenta input[type="checkbox"],
+  .formulario-cuenta input[type="radio"] {
+    width: 1.25rem;
+    height: 1.25rem;
+    accent-color: var(--accion);
+    vertical-align: middle;
+  }
+  .formulario-cuenta button {
+    min-height: 44px;
+    padding: 0.55rem 1.1rem;
+    border-radius: var(--radio-control);
+    background-color: var(--accion);
+    color: var(--texto-sobre-accion);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .formulario-cuenta button:hover {
+    background-color: var(--accion-intensa);
+  }
+  .formulario-cuenta .errorlist {
+    margin: 0 0 0.5rem;
+    padding: 0.5rem 0.75rem;
+    list-style: none;
+    color: var(--peligro);
+    background-color: var(--peligro-fondo);
+    border-radius: var(--radio-panel);
+  }
+}

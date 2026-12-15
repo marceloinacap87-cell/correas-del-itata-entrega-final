@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load l10n %}
+{% block titulo %}Devoluciones y garantías{% endblock %}
+{% block contenido %}
+<a href="{% url 'ventas:despachos' numero %}">Volver a despachos</a>
+<h1 class="mt-3 text-3xl">Devoluciones y garantías</h1>
+<p class="mt-2">Entrega {{ despacho.pk }} del pedido {{ numero }}</p>
+<form method="post" class="formulario panel mt-4 max-w-xl space-y-3 p-4">
+{% csrf_token %}{{ formulario.as_div }}<button class="boton boton-primario">Registrar reclamo</button>
+</form>
+{% for fila in filas %}<article class="panel mt-4 space-y-2 p-4">
+<h2 class="text-xl">{{ fila.get_tipo_display }} · {{ fila.linea.lote }}</h2>
+<p>{{ fila.cantidad }} correas · {{ fila.motivo }}{% if fila.documento %} · {{ fila.documento }}{% endif %}</p>
+{% if fila.resuelto_en %}<p>{{ fila.get_resultado_display }} · {{ fila.resolucion }}</p>{% else %}
+<form method="post" class="formulario max-w-xl space-y-2">{% csrf_token %}
+<input type="hidden" name="reclamo" value="{{ fila.pk|unlocalize }}">
+<label for="resultado-{{ fila.pk|unlocalize }}">Resultado</label>
+<select id="resultado-{{ fila.pk|unlocalize }}" name="resultado"><option value="aceptado">Aceptado</option><option value="rechazado">Rechazado</option></select>
+<label for="resolver-{{ fila.pk|unlocalize }}">Resolución del reclamo</label>
+<input id="resolver-{{ fila.pk|unlocalize }}" name="resolucion" maxlength="200" required>
+<button name="accion" value="resolver" class="boton boton-secundario">Cerrar reclamo</button>
+</form>{% endif %}
+</article>{% empty %}<p class="mt-4">Sin reclamos registrados.</p>{% endfor %}
+{% endblock %}

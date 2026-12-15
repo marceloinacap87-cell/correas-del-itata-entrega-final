@@ -1,0 +1,14 @@
+/* Trazabilidad del pedido (PDF con WeasyPrint y vista de impresión si falta Pango).
+   Va en archivo aparte porque la CSP (style-src 'self') bloquea los <style> en línea. */
+@page { size: A4; margin: 16mm; }
+body { font-family: Arial, Helvetica, sans-serif; color: #221b16; font-size: 10pt; line-height: 1.4; }
+h1 { font-size: 16pt; margin: 0 0 4pt 0; color: #3e2617; }
+.meta { color: #5a5049; font-size: 9pt; margin: 0 0 12pt 0; }
+table { width: 100%; border-collapse: collapse; margin-top: 8pt; }
+th, td { border: 1px solid #d8cfc2; padding: 6pt 7pt; text-align: left; vertical-align: top; }
+th { background: #f3efea; color: #221b16; font-weight: bold; }
+.ok { color: #24613a; font-weight: bold; }
+.pendiente { color: #7a4d00; font-weight: bold; }
+.neutro { color: #5a5049; }
+.rol { display: block; color: #5a5049; font-size: 8.5pt; }
+.pie { margin-top: 14pt; font-size: 8.5pt; color: #5a5049; }

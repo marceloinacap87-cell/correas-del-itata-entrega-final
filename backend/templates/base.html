@@ -1,0 +1,72 @@
+{% load django_vite static sitio %}{% with es_trabajador=request.user|trabajador %}<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1a1a1a">
+  <title>{% block titulo_completo %}{% block titulo %}Inicio{% endblock %} | {{ nombre_sitio }}{% endblock titulo_completo %}</title>
+  <meta name="robots" content="{% block robots %}noindex, nofollow{% endblock %}">
+  {% if not es_trabajador %}{% block metadatos %}
+    {# Metadatos para buscadores y enlaces compartidos (HU-68); el personal no los necesita. #}
+    <meta name="description" content="{% block descripcion %}{{ sitio.pie_texto|default:sitio.portada_lema }}{% endblock %}">
+    {% url_absoluta request.path as url_pagina %}
+    <link rel="canonical" href="{{ url_pagina }}">
+    <meta property="og:site_name" content="{{ nombre_sitio }}">
+    <meta property="og:locale" content="es_CL">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ url_pagina }}">
+    <meta property="og:title" content="{% block og_titulo %}{{ nombre_sitio }}{% endblock %}">
+    <meta property="og:description" content="{% block og_descripcion %}{{ sitio.portada_lema|default:sitio.pie_texto }}{% endblock %}">
+    {% block og_imagen %}{% if sitio.portada_imagen_url %}
+      {% url_absoluta sitio.portada_imagen_url as imagen_og %}
+      <meta property="og:image" content="{{ imagen_og }}">
+      {% if sitio.portada_imagen_alt %}<meta property="og:image:alt" content="{{ sitio.portada_imagen_alt }}">{% endif %}
+    {% endif %}{% endblock og_imagen %}
+  {% endblock metadatos %}{% endif %}
+  <link rel="icon" href="{% static 'sitio/marca.svg' %}" type="image/svg+xml">
+  {% vite_hmr_client nonce=request.csp_nonce %}
+  {% vite_react_refresh nonce=request.csp_nonce %}
+  {% vite_asset 'src/comun/main.ts' nonce=request.csp_nonce %}
+  {% vite_asset 'src/publico/main.ts' nonce=request.csp_nonce %}
+  {% block cabeza %}{% endblock %}
+</head>
+<body class="min-h-dvh flex flex-col {% if es_trabajador %}tema-interno{% else %}tema-publico{% endif %}"{% if es_trabajador %} data-rol="{{ request.user.rol }}"{% endif %}>
+  <a href="#contenido" class="saltar">Saltar al contenido</a>
+
+  {% if es_trabajador %}
+    {% include "sitio/parciales/_encabezado_trabajador.html" %}
+    {% include "notificaciones/_campana.html" %}
+  {% else %}
+    {% include "sitio/parciales/_encabezado_publico.html" %}
+  {% endif %}
+  {% if es_trabajador %}{% vistas_dueno request.user as vistas_dueno %}{% endif %}
+  {% if vistas_dueno %}<div class="con-barra-dueno">{% include "sitio/parciales/_barra_dueno.html" with vistas=vistas_dueno %}{% endif %}
+  <main id="contenido" tabindex="-1" class="flex-1 min-w-0">
+    {% if privacidad_pendiente %}<aside role="status" class="p-4 border-b border-borde"><p>Hay una versión de la política de privacidad que aún no consta como aceptada: {{ privacidad_pendiente.version }}. <a href="{% url 'privacidad:centro' %}">Revisarla y consultar mis derechos</a>.</p></aside>{% endif %}
+    {% block pagina %}
+      <div class="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+        {% include "sitio/parciales/_mensajes.html" %}
+        {% block contenido %}{% endblock %}
+      </div>
+    {% endblock pagina %}
+  </main>
+  {% if vistas_dueno %}</div>{% endif %}
+
+  {% if es_trabajador %}
+    <footer class="pie-interno">
+      <p class="mx-auto max-w-6xl px-4 py-4 text-sm sm:px-6">{{ nombre_sitio }}, {{ razon_social }}. {{ dominio_sitio }}</p>
+    </footer>
+  {% else %}
+    {% include "sitio/parciales/_pie_publico.html" %}
+    {% include "sitio/parciales/_preguntas_frecuentes.html" %}
+    {% if sitio.enlace_whatsapp %}
+      <a href="{{ sitio.enlace_whatsapp }}" class="boton-whatsapp" target="_blank" rel="noopener noreferrer">
+        {% include "sitio/iconos/whatsapp.svg" %}
+        <span class="sr-only">Escríbenos por WhatsApp (se abre en una ventana nueva)</span>
+      </a>
+    {% endif %}
+  {% endif %}
+
+  {% block islas %}{% endblock %}
+</body>
+</html>{% endwith %}

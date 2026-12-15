@@ -1,0 +1,14 @@
+# HU-84 Tablero visual de análisis y apoyo a decisiones
+
+Como dueño, quiero explorar ventas, materiales, producción y abastecimiento mediante gráficos y filtros, para identificar patrones y problemas, revisar su evidencia y decidir las acciones que corresponden.
+
+RF-24, Must, I9, relacionado con HU-82/HU-83 y RF-20. Puntos/calendario por estimar. Diseño autorizado el 12-11-2026; implementación local verificada al 13-11-2026; aceptación empresarial pendiente.
+
+- **CA-84.1 Inicio:** tablero privado del dueño con ventas entregadas del período, pedidos activos, materiales con faltante y compras pendientes al corte actual. Cada tarjeta declara si responde al período o al estado actual.
+- **CA-84.2 Ventas:** gráfico mensual de unidades entregadas y devueltas, comparación entre años por mes y mapa de intensidad año/mes. Mostrar observado, sin datos, parcial y revisado; no unir meses ausentes. Valor neto entregado y devoluciones se calculan sin IVA, a precios de las líneas, sin confundirlos con cobros o facturación.
+- **CA-84.3 Filtros:** selección de meses, producto y color para ventas y producción, con máximo 36 meses y sin futuro. Inventario actual, consumo por pedido y proveedores indican su alcance global cuando no existe atribución fiable por variante; no se aplican falsos filtros. Referencia DemandaHistorica solo global, diferenciada del histórico transaccional.
+- **CA-84.4 Operación:** gráficos separados de físico/reservado/necesidad adicional por material; lotes creados en período planificados frente a terminados al corte; materiales planificados frente a consumos y mermas registrados para la cohorte de pedidos; plazos esperados frente a recepciones aceptadas por proveedor/material. No sumar unidades incompatibles ni confundir holgura con merma real.
+- **CA-84.5 Evidencia y acción:** tablas accesibles con valores exactos y definiciones junto a los gráficos; enlaces a pedidos, producción, calidad, recepción e HU-82. Gráficos y CSV reflejan el mismo filtro, corte y clasificación. No atribuir causalidad a fechas comerciales sintéticas.
+- **CA-84.6 Proyección:** sección explica que el nuevo motor todavía no entrega pronósticos ni intervalos. No se inventan ventas futuras, rangos de confianza, rankings de ahorro ni recomendaciones automáticas. Se conserva el acceso a la proyección existente como herramienta separada.
+- **CA-84.7 Interacción:** gráficos reales con leyendas/tooltip, controles accesibles y detalle; sin JavaScript, tablas y filtros siguen disponibles. Moneda CLP, ejes con unidades, colores distinguibles, estado textual, lectura a 390/800/1280 px y tablas con desplazamiento interno.
+- **CA-84.8 Verificación:** pruebas de totales, devolución/entrega sin duplicación, aislamiento, filtros inválidos, datos vacíos, cantidades cero, series discontinuas, exportación, gráficos renderizados y navegación a HU-82. La visualización local no acredita preparación productiva ni aceptación empresarial.

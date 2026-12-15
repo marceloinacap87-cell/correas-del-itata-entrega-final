@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block titulo %}Producción{% endblock %}
+
+{% block contenido %}
+  <h1 class="text-3xl sm:text-4xl">Órdenes de trabajo</h1>
+  {% if perms.produccion.generar_orden %}<p class="mt-2"><a href="{% url 'produccion:conflictos' %}">Revisar conflictos de sincronización</a></p>{% endif %}
+  <p class="mt-2 text-tinta-suave">Las órdenes se preparan desde el detalle de un pedido confirmado.</p>
+  <ul class="mt-4 space-y-2">
+    {% for orden in pagina %}
+      <li class="panel p-4"><a href="{% url 'produccion:detalle' orden.numero %}">Orden de trabajo {{ orden.numero }}</a> · Pedido {{ orden.pedido.numero }} · {{ orden.get_estado_display }}</li>
+    {% empty %}
+      <li>Aún no hay órdenes de trabajo.</li>
+    {% endfor %}
+  </ul>
+  {% include "sitio/parciales/_paginacion.html" with pagina=pagina etiqueta="Páginas de producción" %}
+{% endblock %}

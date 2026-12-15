@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block titulo %}Precios mayoristas{% endblock %}
+
+{% block contenido %}
+  <h1 class="text-3xl sm:text-4xl">Precios mayoristas</h1>
+  <p class="mt-3"><a class="boton boton-primario" href="{% url 'portal:solicitar' %}">Armar pedido</a></p>
+  <div class="panel mt-5 overflow-x-auto">
+    <table class="tabla">
+      <thead><tr><th scope="col">Producto</th><th scope="col">Precio unitario neto</th></tr></thead>
+      <tbody>
+        {% for producto, precio in filas %}
+          <tr id="producto-{{ producto.slug }}" class="scroll-mt-28">
+            <th scope="row"><a href="{% url 'sitio:producto' producto.slug %}">{{ producto.nombre }}</a></th>
+            <td>{{ precio }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="2">No hay productos publicados en el catálogo.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

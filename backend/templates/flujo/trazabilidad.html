@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% load l10n %}
+
+{% block titulo %}Trazabilidad · Pedido N° {{ pedido.numero|unlocalize }}{% endblock %}
+
+{% block contenido %}
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      {% if puede_ver_detalle %}
+        <p><a href="{% url 'ventas:detalle' pedido.numero %}" class="inline-flex min-h-11 items-center">Volver al detalle del pedido</a></p>
+      {% else %}
+        <p><a href="{% url 'flujo:por_atender' %}" class="inline-flex min-h-11 items-center">Volver a Por atender</a></p>
+      {% endif %}
+      <div class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2">
+        <h1 class="titulo-panel text-3xl sm:text-4xl">Trazabilidad · Pedido N° {{ pedido.numero|unlocalize }}</h1>
+        <span class="estado estado-{{ pedido.estado }} text-base">{{ pedido.get_estado_display }}</span>
+      </div>
+      <p class="mt-2 text-lg">
+        {% if pedido.cliente.codigo %}<span class="text-tinta-suave">{{ pedido.cliente.codigo }}</span>{% endif %}
+        <span class="font-semibold">{{ pedido.cliente.razon_social }}</span>
+        {% if puede_ver_importes and total_neto %}
+          <span class="ml-2 text-sm text-tinta-suave">· Neto {{ total_neto }}</span>
+        {% endif %}
+      </p>
+      {% if etapa_actual %}
+        <p class="mt-1 text-sm text-tinta-suave">
+          Etapa actual: <strong class="text-tinta">{{ etapa_actual.etapa.label }}</strong>
+          · Sección: <strong class="text-tinta">{{ etapa_actual.rol_responsable.label }}</strong>
+          {% if responsable_etapa and responsable_etapa != etapa_actual.rol_responsable %}
+            <span class="estado estado-alerta ml-1">Atiende {{ responsable_etapa.label }}</span>
+          {% endif %}
+          · Desde {{ etapa_actual.desde|date:"d-m-Y H:i" }}
+        </p>
+      {% endif %}
+    </div>
+    <div>
+      <a class="boton boton-primario" href="{% url 'ventas:trazabilidad' pedido.numero %}?formato=pdf">Exportar PDF</a>
+    </div>
+  </div>
+
+  {% if puede_ver_detalle %}
+    <nav class="mt-4 flex flex-wrap gap-3 border-b border-borde pb-2" aria-label="Vistas del pedido">
+      <a href="{% url 'ventas:detalle' pedido.numero %}" class="inline-flex min-h-11 items-center px-2">Detalle</a>
+      <a href="{% url 'ventas:trazabilidad' pedido.numero %}" aria-current="page" class="inline-flex min-h-11 items-center px-2 font-semibold underline">Trazabilidad</a>
+    </nav>
+  {% endif %}
+
+  <section class="panel mt-6 overflow-x-auto" aria-labelledby="linea-tiempo-titulo">
+    <h2 id="linea-tiempo-titulo" class="sr-only">Línea de tiempo del pedido</h2>
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th scope="col">Etapa</th>
+          <th scope="col">Estado</th>
+          <th scope="col">Sección</th>
+          <th scope="col">Responsable y rol activo</th>
+          <th scope="col">Fecha y hora</th>
+          <th scope="col">Detalle y registro</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for hito in hitos %}
+          <tr data-hito="{{ hito.clave }}">
+            <th scope="row">{{ hito.etapa }}</th>
+            <td>
+              {% if hito.estado == "completado" %}
+                <span class="estado estado-ok">Completado</span>
+              {% elif hito.estado == "no_aplica" %}
+                <span class="estado estado-neutro">No aplica</span>
+              {% else %}
+                <span class="estado estado-alerta">Pendiente</span>
+              {% endif %}
+            </td>
+            <td>{{ hito.seccion }}</td>
+            <td>
+              {% if hito.responsable %}
+                <span>{{ hito.responsable }}</span>
+                {% if hito.rol_activo %}
+                  <span class="block text-sm text-tinta-suave">{{ hito.rol_activo }}</span>
+                {% endif %}
+              {% else %}
+                <span class="text-tinta-suave">—</span>
+              {% endif %}
+            </td>
+            <td class="whitespace-nowrap">
+              {% if hito.ocurrido_en %}
+                {{ hito.ocurrido_en|date:"d-m-Y H:i" }}
+              {% else %}
+                <span class="text-tinta-suave">—</span>
+              {% endif %}
+            </td>
+            <td>
+              <p>{{ hito.detalle }}</p>
+              {% if hito.referencia and hito.enlace %}
+                <p class="mt-1"><a href="{{ hito.enlace }}">{{ hito.referencia }}</a></p>
+              {% elif hito.referencia %}
+                <p class="mt-1 text-sm text-tinta-suave">{{ hito.referencia }}</p>
+              {% elif hito.enlace %}
+                <p class="mt-1"><a href="{{ hito.enlace }}">Abrir sección</a></p>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block titulo %}{{ titulo }}{% endblock %}
+
+{% block contenido %}
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h1 class="titulo-panel text-3xl sm:text-4xl">{{ titulo }}</h1>
+    <a href="{% url 'flujo:por_atender' %}" class="boton boton-secundario">Bandeja por atender</a>
+  </div>
+  {% include "paneles/_traspasos.html" %}
+  {% if tareas %}
+    <section class="mt-6" aria-labelledby="tareas-titulo">
+      <h2 id="tareas-titulo" class="sr-only">Tareas del día</h2>
+      {% include "paneles/_tarjetas.html" with tarjetas=tareas %}
+    </section>
+  {% endif %}
+  {% if perms.planificacion.simular_urgencias %}
+    <section class="panel mt-6 p-5" aria-labelledby="simular-titulo">
+      <h2 id="simular-titulo" class="text-xl">Simular urgencia</h2>
+      <ul class="mt-2 space-y-1">
+        {% for numero in pedidos_simulables %}
+          <li><a class="inline-flex min-h-11 items-center" href="{% url 'ventas:simular' numero %}">Pedido {{ numero }}</a></li>
+        {% empty %}
+          <li>No hay pedidos disponibles para simular.</li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+{% endblock %}
+
+
+{% block islas %}
+  <script src="{% static 'flujo/traspasos.js' %}" defer></script>
+{% endblock %}

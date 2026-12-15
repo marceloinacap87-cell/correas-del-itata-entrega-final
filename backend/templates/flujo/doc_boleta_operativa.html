@@ -1,0 +1,88 @@
+{% extends "flujo/_doc_base.html" %}
+{% load l10n %}
+
+{% block url_pdf %}{% url 'flujo:doc_boleta_operativa' pedido.numero %}{% endblock %}
+
+{% block documento %}
+    <header class="doc-encabezado">
+      <div>
+        <p class="doc-marca">{{ nombre_sitio }}</p>
+        <p class="doc-submarca">{{ razon_social }} · {{ dominio_sitio }}</p>
+      </div>
+      <div>
+        <strong>Boleta operativa</strong><br>
+        Pedido N° {{ pedido.numero|unlocalize }}
+      </div>
+    </header>
+
+    <div class="doc-aviso-interno">{{ leyenda_no_tributaria }}</div>
+
+    <section class="doc-grid">
+      <div class="doc-campo"><strong>Cliente</strong>{{ cliente_nombre }}</div>
+      <div class="doc-campo"><strong>Estado del pedido</strong>{{ pedido.get_estado_display }}</div>
+      <div class="doc-campo"><strong>Total entregado confirmado</strong>{{ total_entregado }} de {{ total_pedido }} correas</div>
+      <div class="doc-campo"><strong>Saldo pendiente</strong>{{ total_pendiente }} correas</div>
+    </section>
+
+    <h2>Entregas confirmadas</h2>
+    {% for bloque in entregas %}
+      <h3>Despacho #{{ bloque.despacho.pk }} · {{ bloque.despacho.resuelto_en|date:"d-m-Y H:i"|default:bloque.despacho.fecha|date:"d-m-Y" }} ({{ bloque.despacho.get_medio_display }})</h3>
+      <table class="doc-tabla">
+        <thead>
+          <tr>
+            <th>Producto / Variante</th>
+            <th class="doc-num">Cantidad entregada</th>
+            {% if ver_importes %}
+              <th class="doc-num">Precio neto</th>
+              <th class="doc-num">Subtotal</th>
+            {% endif %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for fila in bloque.lineas %}
+            <tr>
+              <td>{{ fila.variante }}</td>
+              <td class="doc-num">{{ fila.cantidad }}</td>
+              {% if ver_importes %}
+                <td class="doc-num">${{ fila.precio_neto|floatformat:0 }}</td>
+                <td class="doc-num">${{ fila.subtotal|floatformat:0 }}</td>
+              {% endif %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% endfor %}
+
+    <h2>Resumen de saldos del pedido</h2>
+    <table class="doc-tabla">
+      <thead>
+        <tr>
+          <th>Producto / Variante</th>
+          <th class="doc-num">Pedido</th>
+          <th class="doc-num">Entregado</th>
+          <th class="doc-num">Saldo pendiente</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for fila in resumen_saldos %}
+          <tr>
+            <td>{{ fila.variante }}</td>
+            <td class="doc-num">{{ fila.pedido }}</td>
+            <td class="doc-num">{{ fila.entregado }}</td>
+            <td class="doc-num">{{ fila.pendiente }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    {% if ver_importes and montos %}
+      <h2>Totales referenciales de entregas confirmadas</h2>
+      <table class="doc-tabla">
+        <tbody>
+          <tr><th>Neto</th><td class="doc-num">${{ montos.neto|floatformat:0 }}</td></tr>
+          <tr><th>IVA (19 %)</th><td class="doc-num">${{ montos.iva|floatformat:0 }}</td></tr>
+          <tr><th>Total</th><td class="doc-num"><strong>${{ montos.total|floatformat:0 }}</strong></td></tr>
+        </tbody>
+      </table>
+    {% endif %}
+{% endblock %}

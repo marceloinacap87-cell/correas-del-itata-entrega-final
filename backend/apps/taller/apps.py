@@ -1,0 +1,9 @@
+"""Configuración de la app del taller (se construye en un incremento posterior)."""
+
+from django.apps import AppConfig
+
+
+class TallerConfig(AppConfig):
+    default_auto_field = "django.db.models.BigAutoField"
+    name = "apps.taller"
+    verbose_name = "Taller"

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% comment %}
+  Reemplaza el diseño de entrada de allauth (ingreso, segundo factor, recuperación).
+  Las plantillas de allauth definen head_title y content; aquí se mapean a los bloques propios.
+{% endcomment %}
+{% block titulo %}{% block head_title %}Ingreso{% endblock head_title %}{% endblock titulo %}
+
+{% block contenido %}
+  <div class="formulario-cuenta mx-auto max-w-md rounded-panel border border-borde bg-panel p-5 sm:p-8">
+    {% block content %}{% endblock content %}
+  </div>
+{% endblock contenido %}
+
+{% block islas %}{% block extra_body %}{% endblock extra_body %}{% endblock islas %}

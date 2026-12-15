@@ -1,0 +1,42 @@
+{# Pie del sitio público: marca, enlaces y recuadro de horario con redes (diseño del cliente). #}
+<footer class="pie">
+  <div class="pie-columnas">
+    <section aria-labelledby="pie-marca">
+      <h2 id="pie-marca" class="pie-titulo">{{ nombre_sitio }}</h2>
+      {% if sitio.pie_texto %}<p>{{ sitio.pie_texto }}</p>{% endif %}
+    </section>
+    <nav aria-labelledby="pie-enlaces">
+      <h2 id="pie-enlaces" class="pie-titulo">Enlaces</h2>
+      <ul class="pie-enlaces">
+        <li><a href="{% url 'inicio' %}">Inicio</a></li>
+        <li><a href="{% url 'sitio:catalogo' %}">Catálogo</a></li>
+        <li><a href="{% url 'sitio:nosotros' %}">Nosotros</a></li>
+        <li><a href="{% url 'sitio:contacto' %}">Contacto</a></li>
+        <li><a href="{% url 'tienda:inicio' %}">Tienda</a></li>
+        <li><a href="{% url 'ingreso_trabajadores' %}">Intranet</a></li>
+        <li><a href="{% url 'sitio:privacidad' %}">Política de privacidad</a></li>
+        <li><a href="{% url 'sitio:terminos' %}">Términos de venta</a></li>
+      </ul>
+    </nav>
+    <section class="pie-horario" aria-labelledby="pie-horario">
+      <h2 id="pie-horario" class="pie-horario-titulo">Horario de atención</h2>
+      {% for linea in sitio.horario %}<p class="pie-horario-linea">{{ linea }}</p>{% empty %}<p>Escríbenos para coordinar tu visita.</p>{% endfor %}
+      {% if sitio.direccion %}
+        <p class="pie-direccion">
+          {% include "sitio/iconos/mapa.svg" %}
+          {% if sitio.enlace_mapa %}<a href="{{ sitio.enlace_mapa }}" rel="noopener noreferrer">{{ sitio.direccion }}<span class="sr-only"> (ver en el mapa)</span></a>{% else %}{{ sitio.direccion }}{% endif %}
+        </p>
+      {% endif %}
+      <ul class="pie-redes" aria-label="Redes y contacto">
+        {% if sitio.enlace_whatsapp %}<li><a href="{{ sitio.enlace_whatsapp }}" class="red-circulo" rel="noopener noreferrer">{% include "sitio/iconos/whatsapp.svg" %}<span class="sr-only">WhatsApp {{ sitio.whatsapp }}</span></a></li>{% endif %}
+        {% if sitio.enlace_instagram %}<li><a href="{{ sitio.enlace_instagram }}" class="red-circulo" rel="noopener noreferrer">{% include "sitio/iconos/instagram.svg" %}<span class="sr-only">Instagram {{ sitio.instagram }}</span></a></li>{% endif %}
+        {% if sitio.enlace_telefono %}<li><a href="{{ sitio.enlace_telefono }}" class="red-circulo">{% include "sitio/iconos/telefono.svg" %}<span class="sr-only">Llamar al {{ sitio.telefono }}</span></a></li>{% endif %}
+        {% if sitio.enlace_correo %}<li><a href="{{ sitio.enlace_correo }}" class="red-circulo">{% include "sitio/iconos/correo.svg" %}<span class="sr-only">Escribir a {{ sitio.correo }}</span></a></li>{% endif %}
+        {% for red in sitio.redes_extra %}<li><a href="{{ red.url }}" class="red-circulo" rel="noopener noreferrer">{% include "sitio/iconos/enlace.svg" %}<span class="sr-only">{{ red.nombre }}</span></a></li>{% endfor %}
+      </ul>
+    </section>
+  </div>
+  <div class="pie-final">
+    <p>&copy; {% now "Y" %} {{ nombre_sitio }}. {{ razon_social }}, {{ dominio_sitio }}.</p>
+  </div>
+</footer>

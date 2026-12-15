@@ -1,0 +1,1121 @@
+{
+  "historia": "HU-87",
+  "meses": 34,
+  "fuente": "Referencia del caso",
+  "metodo": "vigente",
+  "metricas": [
+    {
+      "metodo": "estacional",
+      "nombre": "Mismo mes del año anterior",
+      "casos": 30,
+      "motivo": "",
+      "mae": "403.8333333333333333333333333",
+      "sesgo": "-403.8333333333333333333333333",
+      "rmse": "410.2529707387869726503062355",
+      "wape": "31.38601036269430051813471503"
+    },
+    {
+      "metodo": "vigente",
+      "nombre": "Promedio ponderado vigente",
+      "casos": 30,
+      "motivo": "",
+      "mae": "208.2848815235248720860085752",
+      "sesgo": "-25.10404726139397038819419977",
+      "rmse": "260.6696306407083105232328744",
+      "wape": "16.18794415985944601704729859"
+    },
+    {
+      "metodo": "suavizado",
+      "nombre": "Nivel suavizado con ajuste estacional aditivo",
+      "casos": 30,
+      "motivo": "",
+      "mae": "354.5938264207734428341457297",
+      "sesgo": "-354.5938264207734428341457297",
+      "rmse": "375.4882164210466301180223482",
+      "wape": "27.55910568037099296638438313"
+    }
+  ],
+  "cortes": 5,
+  "tiempos_nucleo_segundos": [
+    0.0013389999999162683,
+    0.0012255999999979394,
+    0.0011967000000367989,
+    0.0011812999998710438,
+    0.0012045999999372725
+  ],
+  "servicio_segundos": 0.26982440000006136,
+  "url_local": "/analisis/motor/1/",
+  "integridad_sqlite": true,
+  "ejecucion": 1,
+  "resultado": {
+    "version": "hu87-1",
+    "metodo": "vigente",
+    "nombre": "Promedio ponderado vigente",
+    "criterio": "Menor MAE en los mismos cortes; empate por referencia más simple.",
+    "cortes": [
+      "2025-12-01",
+      "2026-01-01",
+      "2026-02-01",
+      "2026-03-01",
+      "2026-04-01"
+    ],
+    "metricas": [
+      {
+        "metodo": "estacional",
+        "nombre": "Mismo mes del año anterior",
+        "casos": 30,
+        "motivo": "",
+        "mae": "403.8333333333333333333333333",
+        "sesgo": "-403.8333333333333333333333333",
+        "rmse": "410.2529707387869726503062355",
+        "wape": "31.38601036269430051813471503"
+      },
+      {
+        "metodo": "vigente",
+        "nombre": "Promedio ponderado vigente",
+        "casos": 30,
+        "motivo": "",
+        "mae": "208.2848815235248720860085752",
+        "sesgo": "-25.10404726139397038819419977",
+        "rmse": "260.6696306407083105232328744",
+        "wape": "16.18794415985944601704729859"
+      },
+      {
+        "metodo": "suavizado",
+        "nombre": "Nivel suavizado con ajuste estacional aditivo",
+        "casos": 30,
+        "motivo": "",
+        "mae": "354.5938264207734428341457297",
+        "sesgo": "-354.5938264207734428341457297",
+        "rmse": "375.4882164210466301180223482",
+        "wape": "27.55910568037099296638438313"
+      }
+    ],
+    "pruebas": [
+      {
+        "metodo": "estacional",
+        "origen": "2025-12-01",
+        "periodo": "2026-01-01",
+        "horizonte": 1,
+        "real": "1220",
+        "estimado": "760",
+        "error": "-460"
+      },
+      {
+        "metodo": "estacional",
+        "origen": "2025-12-01",
+        "periodo": "2026-02-01",
+        "horizonte": 2,
+        "real": "980",
+        "estimado": "640",
+        "error": "-340"
+      },
+      {
+        "metodo": "estacional",
+        "origen": "2025-12-01",
+        "periodo": "2026-03-01",
+        "horizonte": 3,
+        "real": "1280",
+        "estimado": "785",
+        "error": "-495"
+      },
+      {
+        "metodo": "estacional",
+        "origen": "2025-12-01",
+        "periodo": "2026-04-01",
+        "horizonte": 4,
+        "real": "1280",
+        "estimado": "820",
+        "error": "-460"
+      },
+      {
+        "metodo": "estacional",
+        "origen": "2025-12-01",
+        "periodo": "2026-05-01",
+        "horizonte": 5,
+        "real": "1340",
+        "estimado": "910",
+        "error": "-430"
+      },
+      {
+        "metodo": "estacional",
+        "origen": "2025-12-01",
+        "periodo": "2026-06-01",
+        "horizonte": 6,
+        "real": "1040",
+        "estimado": "730",
+        "error": "-310"
+      },
+      {
+        "metodo": "estacional",
+        "origen": "2026-01-01",
+        "periodo": "2026-02-01",
+        "horizonte": 1,
+        "real": "980",
+        "estimado": "640",
+        "error": "-340"
+      },
+      {
+        "metodo": "estacional",
+        "origen": "2026-01-01",
+        "periodo": "2026-03-01",
+        "horizonte": 2,
+        "real": "1280",
+        "estimado": "785",
+        "error": "-495"
+      },
+      {
+        "metodo": "estacional",
+        "origen": "2026-01-01",
+        "periodo": "2026-04-01",
+        "horizonte": 3,
+        "real": "1280",
+        "estimado": "820",
+        "error": "-460"
+      },
+      {
+        "metodo": "estacional",
+        "origen": "2026-01-01",
+        "periodo": "2026-05-01",
+        "horizonte": 4,
+        "real": "1340",
+        "estimado": "910",
+        "error": "-430"
+      },
+      {
+        "metodo": "estacional",
+        "origen": "2026-01-01",
+        "periodo": "2026-06-01",
+        "horizonte": 5,
+        "real": "1040",
+        "estimado": "730",
+        "error": "-310"
+      },
+      {
+        "metodo": "estacional",
+        "origen": "2026-01-01",
+        "periodo": "2026-07-01",
+        "horizonte": 6,
+        "real": "1040",
+        "estimado": "720",
+        "error": "-320"
+      },
+      {
+        "metodo": "estacional",
+        "origen": "2026-02-01",
+        "periodo": "2026-03-01",
+        "horizonte": 1,
+        "real": "1280",
+        "estimado": "785",
+        "error": "-495"
+      },
+      {
+        "metodo": "estacional",
+        "origen": "2026-02-01",
+        "periodo": "2026-04-01",
+        "horizonte": 2,
+        "real": "1280",
+        "estimado": "820",
+        "error": "-460"
+      },
+      {
+        "metodo": "estacional",
+        "origen": "2026-02-01",
+        "periodo": "2026-05-01",
+        "horizonte": 3,
+        "real": "1340",
+        "estimado": "910",
+        "error": "-430"
+      },
+      {
+        "metodo": "estacional",
+        "origen": "2026-02-01",
+        "periodo": "2026-06-01",
+        "horizonte": 4,
+        "real": "1040",
+        "estimado": "730",
+        "error": "-310"
+      },
+      {
+        "metodo": "estacional",
+        "origen": "2026-02-01",
+        "periodo": "2026-07-01",
+        "horizonte": 5,
+        "real": "1040",
+        "estimado": "720",
+        "error": "-320"
+      },
+      {
+        "metodo": "estacional",
+        "origen": "2026-02-01",
+        "periodo": "2026-08-01",
+        "horizonte": 6,
+        "real": "1520",
+        "estimado": "1065",
+        "error": "-455"
+      },
+      {
+        "metodo": "estacional",
+        "origen": "2026-03-01",
+        "periodo": "2026-04-01",
+        "horizonte": 1,
+        "real": "1280",
+        "estimado": "820",
+        "error": "-460"
+      },
+      {
+        "metodo": "estacional",
+        "origen": "2026-03-01",
+        "periodo": "2026-05-01",
+        "horizonte": 2,
+        "real": "1340",
+        "estimado": "910",
+        "error": "-430"
+      },
+      {
+        "metodo": "estacional",
+        "origen": "2026-03-01",
+        "periodo": "2026-06-01",
+        "horizonte": 3,
+        "real": "1040",
+        "estimado": "730",
+        "error": "-310"
+      },
+      {
+        "metodo": "estacional",
+        "origen": "2026-03-01",
+        "periodo": "2026-07-01",
+        "horizonte": 4,
+        "real": "1040",
+        "estimado": "720",
+        "error": "-320"
+      },
+      {
+        "metodo": "estacional",
+        "origen": "2026-03-01",
+        "periodo": "2026-08-01",
+        "horizonte": 5,
+        "real": "1520",
+        "estimado": "1065",
+        "error": "-455"
+      },
+      {
+        "metodo": "estacional",
+        "origen": "2026-03-01",
+        "periodo": "2026-09-01",
+        "horizonte": 6,
+        "real": "2220",
+        "estimado": "1725",
+        "error": "-495"
+      },
+      {
+        "metodo": "estacional",
+        "origen": "2026-04-01",
+        "periodo": "2026-05-01",
+        "horizonte": 1,
+        "real": "1340",
+        "estimado": "910",
+        "error": "-430"
+      },
+      {
+        "metodo": "estacional",
+        "origen": "2026-04-01",
+        "periodo": "2026-06-01",
+        "horizonte": 2,
+        "real": "1040",
+        "estimado": "730",
+        "error": "-310"
+      },
+      {
+        "metodo": "estacional",
+        "origen": "2026-04-01",
+        "periodo": "2026-07-01",
+        "horizonte": 3,
+        "real": "1040",
+        "estimado": "720",
+        "error": "-320"
+      },
+      {
+        "metodo": "estacional",
+        "origen": "2026-04-01",
+        "periodo": "2026-08-01",
+        "horizonte": 4,
+        "real": "1520",
+        "estimado": "1065",
+        "error": "-455"
+      },
+      {
+        "metodo": "estacional",
+        "origen": "2026-04-01",
+        "periodo": "2026-09-01",
+        "horizonte": 5,
+        "real": "2220",
+        "estimado": "1725",
+        "error": "-495"
+      },
+      {
+        "metodo": "estacional",
+        "origen": "2026-04-01",
+        "periodo": "2026-10-01",
+        "horizonte": 6,
+        "real": "1400",
+        "estimado": "1085",
+        "error": "-315"
+      },
+      {
+        "metodo": "vigente",
+        "origen": "2025-12-01",
+        "periodo": "2026-01-01",
+        "horizonte": 1,
+        "real": "1220",
+        "estimado": "734.6446256346459329471309843",
+        "error": "-485.3553743653540670528690157"
+      },
+      {
+        "metodo": "vigente",
+        "origen": "2025-12-01",
+        "periodo": "2026-02-01",
+        "horizonte": 2,
+        "real": "980",
+        "estimado": "635.2375868326004261749185603",
+        "error": "-344.7624131673995738250814397"
+      },
+      {
+        "metodo": "vigente",
+        "origen": "2025-12-01",
+        "periodo": "2026-03-01",
+        "horizonte": 3,
+        "real": "1280",
+        "estimado": "757.5364329054161793628372951",
+        "error": "-522.4635670945838206371627049"
+      },
+      {
+        "metodo": "vigente",
+        "origen": "2025-12-01",
+        "periodo": "2026-04-01",
+        "horizonte": 4,
+        "real": "1280",
+        "estimado": "798.2275311005420409904301934",
+        "error": "-481.7724688994579590095698066"
+      },
+      {
+        "metodo": "vigente",
+        "origen": "2025-12-01",
+        "periodo": "2026-05-01",
+        "horizonte": 5,
+        "real": "1340",
+        "estimado": "904.4324645725122354588666842",
+        "error": "-435.5675354274877645411333158"
+      },
+      {
+        "metodo": "vigente",
+        "origen": "2025-12-01",
+        "periodo": "2026-06-01",
+        "horizonte": 6,
+        "real": "1040",
+        "estimado": "727.0177275155185326368886683",
+        "error": "-312.9822724844814673631113317"
+      },
+      {
+        "metodo": "vigente",
+        "origen": "2026-01-01",
+        "periodo": "2026-02-01",
+        "horizonte": 1,
+        "real": "980",
+        "estimado": "845.1632798413457911196101510",
+        "error": "-134.8367201586542088803898490"
+      },
+      {
+        "metodo": "vigente",
+        "origen": "2026-01-01",
+        "periodo": "2026-03-01",
+        "horizonte": 2,
+        "real": "1280",
+        "estimado": "1033.805049285819147645212697",
+        "error": "-246.194950714180852354787303"
+      },
+      {
+        "metodo": "vigente",
+        "origen": "2026-01-01",
+        "periodo": "2026-04-01",
+        "horizonte": 3,
+        "real": "1280",
+        "estimado": "1128.470124334325710681188664",
+        "error": "-151.529875665674289318811336"
+      },
+      {
+        "metodo": "vigente",
+        "origen": "2026-01-01",
+        "periodo": "2026-05-01",
+        "horizonte": 4,
+        "real": "1340",
+        "estimado": "1250.246419508038036697269502",
+        "error": "-89.753580491961963302730498"
+      },
+      {
+        "metodo": "vigente",
+        "origen": "2026-01-01",
+        "periodo": "2026-06-01",
+        "horizonte": 5,
+        "real": "1040",
+        "estimado": "1009.275518159349200816494265",
+        "error": "-30.724481840650799183505735"
+      },
+      {
+        "metodo": "vigente",
+        "origen": "2026-01-01",
+        "periodo": "2026-07-01",
+        "horizonte": 6,
+        "real": "1040",
+        "estimado": "998.8438689663856777456346797",
+        "error": "-41.1561310336143222543653203"
+      },
+      {
+        "metodo": "vigente",
+        "origen": "2026-02-01",
+        "periodo": "2026-03-01",
+        "horizonte": 1,
+        "real": "1280",
+        "estimado": "1114.463793516182102685445440",
+        "error": "-165.536206483817897314554560"
+      },
+      {
+        "metodo": "vigente",
+        "origen": "2026-02-01",
+        "periodo": "2026-04-01",
+        "horizonte": 2,
+        "real": "1280",
+        "estimado": "1221.801646053536347925030591",
+        "error": "-58.198353946463652074969409"
+      },
+      {
+        "metodo": "vigente",
+        "origen": "2026-02-01",
+        "periodo": "2026-05-01",
+        "horizonte": 3,
+        "real": "1340",
+        "estimado": "1370.440514643039841084664201",
+        "error": "30.440514643039841084664201"
+      },
+      {
+        "metodo": "vigente",
+        "origen": "2026-02-01",
+        "periodo": "2026-06-01",
+        "horizonte": 4,
+        "real": "1040",
+        "estimado": "1098.570624618108150187866680",
+        "error": "58.570624618108150187866680"
+      },
+      {
+        "metodo": "vigente",
+        "origen": "2026-02-01",
+        "periodo": "2026-07-01",
+        "horizonte": 5,
+        "real": "1040",
+        "estimado": "1088.325935673033701320688812",
+        "error": "48.325935673033701320688812"
+      },
+      {
+        "metodo": "vigente",
+        "origen": "2026-02-01",
+        "periodo": "2026-08-01",
+        "horizonte": 6,
+        "real": "1520",
+        "estimado": "1605.947115863658006436867220",
+        "error": "85.947115863658006436867220"
+      },
+      {
+        "metodo": "vigente",
+        "origen": "2026-03-01",
+        "periodo": "2026-04-01",
+        "horizonte": 1,
+        "real": "1280",
+        "estimado": "1308.867368539841282786809392",
+        "error": "28.867368539841282786809392"
+      },
+      {
+        "metodo": "vigente",
+        "origen": "2026-03-01",
+        "periodo": "2026-05-01",
+        "horizonte": 2,
+        "real": "1340",
+        "estimado": "1478.977399090119495025173208",
+        "error": "138.977399090119495025173208"
+      },
+      {
+        "metodo": "vigente",
+        "origen": "2026-03-01",
+        "periodo": "2026-06-01",
+        "horizonte": 3,
+        "real": "1040",
+        "estimado": "1197.737638218972076385753620",
+        "error": "157.737638218972076385753620"
+      },
+      {
+        "metodo": "vigente",
+        "origen": "2026-03-01",
+        "periodo": "2026-07-01",
+        "horizonte": 4,
+        "real": "1040",
+        "estimado": "1178.777625655292052871854751",
+        "error": "138.777625655292052871854751"
+      },
+      {
+        "metodo": "vigente",
+        "origen": "2026-03-01",
+        "periodo": "2026-08-01",
+        "horizonte": 5,
+        "real": "1520",
+        "estimado": "1741.601888667861719624294057",
+        "error": "221.601888667861719624294057"
+      },
+      {
+        "metodo": "vigente",
+        "origen": "2026-03-01",
+        "periodo": "2026-09-01",
+        "horizonte": 6,
+        "real": "2220",
+        "estimado": "2691.392626888764396534730316",
+        "error": "471.392626888764396534730316"
+      },
+      {
+        "metodo": "vigente",
+        "origen": "2026-04-01",
+        "periodo": "2026-05-01",
+        "horizonte": 1,
+        "real": "1340",
+        "estimado": "1462.619984598947711180569426",
+        "error": "122.619984598947711180569426"
+      },
+      {
+        "metodo": "vigente",
+        "origen": "2026-04-01",
+        "periodo": "2026-06-01",
+        "horizonte": 2,
+        "real": "1040",
+        "estimado": "1183.270590974435311715242121",
+        "error": "143.270590974435311715242121"
+      },
+      {
+        "metodo": "vigente",
+        "origen": "2026-04-01",
+        "periodo": "2026-07-01",
+        "horizonte": 3,
+        "real": "1040",
+        "estimado": "1162.549262893066065152841137",
+        "error": "122.549262893066065152841137"
+      },
+      {
+        "metodo": "vigente",
+        "origen": "2026-04-01",
+        "periodo": "2026-08-01",
+        "horizonte": 4,
+        "real": "1520",
+        "estimado": "1719.448804168651081749855779",
+        "error": "199.448804168651081749855779"
+      },
+      {
+        "metodo": "vigente",
+        "origen": "2026-04-01",
+        "periodo": "2026-09-01",
+        "horizonte": 5,
+        "real": "2220",
+        "estimado": "2656.659313386146548289706747",
+        "error": "436.659313386146548289706747"
+      },
+      {
+        "metodo": "vigente",
+        "origen": "2026-04-01",
+        "periodo": "2026-10-01",
+        "horizonte": 6,
+        "real": "1400",
+        "estimado": "1742.525820052026085120298165",
+        "error": "342.525820052026085120298165"
+      },
+      {
+        "metodo": "suavizado",
+        "origen": "2025-12-01",
+        "periodo": "2026-01-01",
+        "horizonte": 1,
+        "real": "1220",
+        "estimado": "857.3184820753813402812146253",
+        "error": "-362.6815179246186597187853747"
+      },
+      {
+        "metodo": "suavizado",
+        "origen": "2025-12-01",
+        "periodo": "2026-02-01",
+        "horizonte": 2,
+        "real": "980",
+        "estimado": "774.8184820753813402812146253",
+        "error": "-205.1815179246186597187853747"
+      },
+      {
+        "metodo": "suavizado",
+        "origen": "2025-12-01",
+        "periodo": "2026-03-01",
+        "horizonte": 3,
+        "real": "1280",
+        "estimado": "877.3184820753813402812146253",
+        "error": "-402.6815179246186597187853747"
+      },
+      {
+        "metodo": "suavizado",
+        "origen": "2025-12-01",
+        "periodo": "2026-04-01",
+        "horizonte": 4,
+        "real": "1280",
+        "estimado": "907.3184820753813402812146253",
+        "error": "-372.6815179246186597187853747"
+      },
+      {
+        "metodo": "suavizado",
+        "origen": "2025-12-01",
+        "periodo": "2026-05-01",
+        "horizonte": 5,
+        "real": "1340",
+        "estimado": "987.3184820753813402812146253",
+        "error": "-352.6815179246186597187853747"
+      },
+      {
+        "metodo": "suavizado",
+        "origen": "2025-12-01",
+        "periodo": "2026-06-01",
+        "horizonte": 6,
+        "real": "1040",
+        "estimado": "847.3184820753813402812146253",
+        "error": "-192.6815179246186597187853747"
+      },
+      {
+        "metodo": "suavizado",
+        "origen": "2026-01-01",
+        "periodo": "2026-02-01",
+        "horizonte": 1,
+        "real": "980",
+        "estimado": "759.602770740657107382981830",
+        "error": "-220.397229259342892617018170"
+      },
+      {
+        "metodo": "suavizado",
+        "origen": "2026-01-01",
+        "periodo": "2026-03-01",
+        "horizonte": 2,
+        "real": "1280",
+        "estimado": "862.102770740657107382981830",
+        "error": "-417.897229259342892617018170"
+      },
+      {
+        "metodo": "suavizado",
+        "origen": "2026-01-01",
+        "periodo": "2026-04-01",
+        "horizonte": 3,
+        "real": "1280",
+        "estimado": "892.102770740657107382981830",
+        "error": "-387.897229259342892617018170"
+      },
+      {
+        "metodo": "suavizado",
+        "origen": "2026-01-01",
+        "periodo": "2026-05-01",
+        "horizonte": 4,
+        "real": "1340",
+        "estimado": "972.102770740657107382981830",
+        "error": "-367.897229259342892617018170"
+      },
+      {
+        "metodo": "suavizado",
+        "origen": "2026-01-01",
+        "periodo": "2026-06-01",
+        "horizonte": 5,
+        "real": "1040",
+        "estimado": "832.102770740657107382981830",
+        "error": "-207.897229259342892617018170"
+      },
+      {
+        "metodo": "suavizado",
+        "origen": "2026-01-01",
+        "periodo": "2026-07-01",
+        "horizonte": 6,
+        "real": "1040",
+        "estimado": "824.602770740657107382981830",
+        "error": "-215.397229259342892617018170"
+      },
+      {
+        "metodo": "suavizado",
+        "origen": "2026-02-01",
+        "periodo": "2026-03-01",
+        "horizonte": 1,
+        "real": "1280",
+        "estimado": "833.9168827542485824915479877",
+        "error": "-446.0831172457514175084520123"
+      },
+      {
+        "metodo": "suavizado",
+        "origen": "2026-02-01",
+        "periodo": "2026-04-01",
+        "horizonte": 2,
+        "real": "1280",
+        "estimado": "863.9168827542485824915479877",
+        "error": "-416.0831172457514175084520123"
+      },
+      {
+        "metodo": "suavizado",
+        "origen": "2026-02-01",
+        "periodo": "2026-05-01",
+        "horizonte": 3,
+        "real": "1340",
+        "estimado": "943.9168827542485824915479877",
+        "error": "-396.0831172457514175084520123"
+      },
+      {
+        "metodo": "suavizado",
+        "origen": "2026-02-01",
+        "periodo": "2026-06-01",
+        "horizonte": 4,
+        "real": "1040",
+        "estimado": "803.9168827542485824915479877",
+        "error": "-236.0831172457514175084520123"
+      },
+      {
+        "metodo": "suavizado",
+        "origen": "2026-02-01",
+        "periodo": "2026-07-01",
+        "horizonte": 5,
+        "real": "1040",
+        "estimado": "796.4168827542485824915479877",
+        "error": "-243.5831172457514175084520123"
+      },
+      {
+        "metodo": "suavizado",
+        "origen": "2026-02-01",
+        "periodo": "2026-08-01",
+        "horizonte": 6,
+        "real": "1520",
+        "estimado": "1066.416882754248582491547988",
+        "error": "-453.583117245751417508452012"
+      },
+      {
+        "metodo": "suavizado",
+        "origen": "2026-03-01",
+        "periodo": "2026-04-01",
+        "horizonte": 1,
+        "real": "1280",
+        "estimado": "866.9315779001969146766258633",
+        "error": "-413.0684220998030853233741367"
+      },
+      {
+        "metodo": "suavizado",
+        "origen": "2026-03-01",
+        "periodo": "2026-05-01",
+        "horizonte": 2,
+        "real": "1340",
+        "estimado": "946.9315779001969146766258633",
+        "error": "-393.0684220998030853233741367"
+      },
+      {
+        "metodo": "suavizado",
+        "origen": "2026-03-01",
+        "periodo": "2026-06-01",
+        "horizonte": 3,
+        "real": "1040",
+        "estimado": "806.9315779001969146766258633",
+        "error": "-233.0684220998030853233741367"
+      },
+      {
+        "metodo": "suavizado",
+        "origen": "2026-03-01",
+        "periodo": "2026-07-01",
+        "horizonte": 4,
+        "real": "1040",
+        "estimado": "799.4315779001969146766258633",
+        "error": "-240.5684220998030853233741367"
+      },
+      {
+        "metodo": "suavizado",
+        "origen": "2026-03-01",
+        "periodo": "2026-08-01",
+        "horizonte": 5,
+        "real": "1520",
+        "estimado": "1069.431577900196914676625863",
+        "error": "-450.568422099803085323374137"
+      },
+      {
+        "metodo": "suavizado",
+        "origen": "2026-03-01",
+        "periodo": "2026-09-01",
+        "horizonte": 6,
+        "real": "2220",
+        "estimado": "1541.931577900196914676625863",
+        "error": "-678.068422099803085323374137"
+      },
+      {
+        "metodo": "suavizado",
+        "origen": "2026-04-01",
+        "periodo": "2026-05-01",
+        "horizonte": 1,
+        "real": "1340",
+        "estimado": "943.8444877589821743302343787",
+        "error": "-396.1555122410178256697656213"
+      },
+      {
+        "metodo": "suavizado",
+        "origen": "2026-04-01",
+        "periodo": "2026-06-01",
+        "horizonte": 2,
+        "real": "1040",
+        "estimado": "803.8444877589821743302343787",
+        "error": "-236.1555122410178256697656213"
+      },
+      {
+        "metodo": "suavizado",
+        "origen": "2026-04-01",
+        "periodo": "2026-07-01",
+        "horizonte": 3,
+        "real": "1040",
+        "estimado": "796.3444877589821743302343787",
+        "error": "-243.6555122410178256697656213"
+      },
+      {
+        "metodo": "suavizado",
+        "origen": "2026-04-01",
+        "periodo": "2026-08-01",
+        "horizonte": 4,
+        "real": "1520",
+        "estimado": "1066.344487758982174330234379",
+        "error": "-453.655512241017825669765621"
+      },
+      {
+        "metodo": "suavizado",
+        "origen": "2026-04-01",
+        "periodo": "2026-09-01",
+        "horizonte": 5,
+        "real": "2220",
+        "estimado": "1538.844487758982174330234379",
+        "error": "-681.155512241017825669765621"
+      },
+      {
+        "metodo": "suavizado",
+        "origen": "2026-04-01",
+        "periodo": "2026-10-01",
+        "horizonte": 6,
+        "real": "1400",
+        "estimado": "1078.844487758982174330234379",
+        "error": "-321.155512241017825669765621"
+      }
+    ],
+    "pronostico": [
+      {
+        "periodo": "2026-11-01",
+        "cantidad": "1625.134523145813174913381449",
+        "inferior": "1139.779148780459107860512433",
+        "superior": "2110.489897511167241966250465",
+        "ejemplos_rango": 5,
+        "escenario": "1625.134523145813174913381449"
+      },
+      {
+        "periodo": "2026-12-01",
+        "cantidad": "2180.799918200036302177169744",
+        "inferior": "1836.037505032636728352088304",
+        "superior": "2525.562331367435876002251184",
+        "ejemplos_rango": 5,
+        "escenario": "2616.959901840043562612603693"
+      },
+      {
+        "periodo": "2027-01-01",
+        "cantidad": "975.6831588136621317545839918",
+        "inferior": "453.2195917190783111174212869",
+        "superior": "1498.146725908245952391746697",
+        "ejemplos_rango": 5,
+        "escenario": "975.6831588136621317545839918"
+      },
+      {
+        "periodo": "2027-02-01",
+        "cantidad": "846.3348464458943340417529575",
+        "inferior": "364.5623775464363750321831509",
+        "superior": "1328.107315345352293051322764",
+        "ejemplos_rango": 5,
+        "escenario": "846.3348464458943340417529575"
+      },
+      {
+        "periodo": "2027-03-01",
+        "cantidad": "1011.635860116842975728360075",
+        "inferior": "574.976546730696427438653328",
+        "superior": "1448.295173502989524018066822",
+        "ejemplos_rango": 5,
+        "escenario": "1011.635860116842975728360075"
+      },
+      {
+        "periodo": "2027-04-01",
+        "cantidad": "1064.056594834862350683514805",
+        "inferior": "592.663967946097954148784489",
+        "superior": "1535.449221723626747218245121",
+        "ejemplos_rango": 5,
+        "escenario": "1064.056594834862350683514805"
+      }
+    ],
+    "advertencias": [],
+    "plan": [
+      {
+        "periodo": "2026-11-01",
+        "prevision": "1625.134523145813174913381449",
+        "entregado": 0,
+        "firme": 530,
+        "adicional": "1095.134523145813174913381449",
+        "total": "1625.134523145813174913381449",
+        "capacidad_excedida": true
+      },
+      {
+        "periodo": "2026-12-01",
+        "prevision": "2616.959901840043562612603693",
+        "entregado": 0,
+        "firme": 0,
+        "adicional": "2616.959901840043562612603693",
+        "total": "2616.959901840043562612603693",
+        "capacidad_excedida": true
+      },
+      {
+        "periodo": "2027-01-01",
+        "prevision": "975.6831588136621317545839918",
+        "entregado": 0,
+        "firme": 0,
+        "adicional": "975.6831588136621317545839918",
+        "total": "975.6831588136621317545839918",
+        "capacidad_excedida": false
+      },
+      {
+        "periodo": "2027-02-01",
+        "prevision": "846.3348464458943340417529575",
+        "entregado": 0,
+        "firme": 0,
+        "adicional": "846.3348464458943340417529575",
+        "total": "846.3348464458943340417529575",
+        "capacidad_excedida": false
+      },
+      {
+        "periodo": "2027-03-01",
+        "prevision": "1011.635860116842975728360075",
+        "entregado": 0,
+        "firme": 0,
+        "adicional": "1011.635860116842975728360075",
+        "total": "1011.635860116842975728360075",
+        "capacidad_excedida": false
+      },
+      {
+        "periodo": "2027-04-01",
+        "prevision": "1064.056594834862350683514805",
+        "entregado": 0,
+        "firme": 0,
+        "adicional": "1064.056594834862350683514805",
+        "total": "1064.056594834862350683514805",
+        "capacidad_excedida": false
+      }
+    ],
+    "materiales": [
+      {
+        "codigo": "CUE-CAF",
+        "unidad": "piel",
+        "disponible": "5.00",
+        "operacion_actual": "10.82",
+        "adicional_previsto": "0.00",
+        "compras_pendientes": "0",
+        "neto": "5.82",
+        "sugerida": "10.00",
+        "proveedor": "Curtiembre, Santiago",
+        "costo": "1250000.0000",
+        "lote": "10.00",
+        "llegada_orientativa": "2026-11-21"
+      },
+      {
+        "codigo": "CUE-MIE",
+        "unidad": "piel",
+        "disponible": "2.00",
+        "operacion_actual": "1.45",
+        "adicional_previsto": "0.00",
+        "compras_pendientes": "0",
+        "neto": "0",
+        "sugerida": "0",
+        "proveedor": "Curtiembre, Santiago",
+        "costo": "0.00",
+        "lote": "10.00",
+        "llegada_orientativa": "2026-11-21"
+      },
+      {
+        "codigo": "CUE-NEG",
+        "unidad": "piel",
+        "disponible": "8.00",
+        "operacion_actual": "7.25",
+        "adicional_previsto": "277.81",
+        "compras_pendientes": "0",
+        "neto": "277.06",
+        "sugerida": "280.00",
+        "proveedor": "Curtiembre, Santiago",
+        "costo": "35000000.0000",
+        "lote": "10.00",
+        "llegada_orientativa": "2026-11-21"
+      },
+      {
+        "codigo": "HEB-EST",
+        "unidad": "unidad",
+        "disponible": "1000.00",
+        "operacion_actual": "470.00",
+        "adicional_previsto": "6658.58",
+        "compras_pendientes": "0",
+        "neto": "6128.58",
+        "sugerida": "6500.00",
+        "proveedor": "Importador, Santiago",
+        "costo": "3900000.0000",
+        "lote": "500.00",
+        "llegada_orientativa": "2026-11-29"
+      },
+      {
+        "codigo": "HEB-FRA",
+        "unidad": "unidad",
+        "disponible": "90.00",
+        "operacion_actual": "60.00",
+        "adicional_previsto": "951.23",
+        "compras_pendientes": "0",
+        "neto": "921.23",
+        "sugerida": "950.00",
+        "proveedor": "Herrero artesanal",
+        "costo": "1045000.0000",
+        "lote": "50.00",
+        "llegada_orientativa": "2026-12-14"
+      },
+      {
+        "codigo": "HIL-TIN",
+        "unidad": "unidad",
+        "disponible": "3.00",
+        "operacion_actual": "0.53",
+        "adicional_previsto": "7.61",
+        "compras_pendientes": "0",
+        "neto": "5.14",
+        "sugerida": "6.00",
+        "proveedor": "Distribuidor, Santiago",
+        "costo": "300000.0000",
+        "lote": "2.00",
+        "llegada_orientativa": "2026-11-19"
+      },
+      {
+        "codigo": "REM-PAS",
+        "unidad": "unidad",
+        "disponible": "3000.00",
+        "operacion_actual": "1060.00",
+        "adicional_previsto": "15219.61",
+        "compras_pendientes": "0",
+        "neto": "13279.61",
+        "sugerida": "14000.00",
+        "proveedor": "Proveedor local, Chillán",
+        "costo": "700000.0000",
+        "lote": "1000.00",
+        "llegada_orientativa": "2026-11-17"
+      }
+    ],
+    "avisos_plan": [
+      "Fotografía operativa actual; no reconstruye pedidos ni inventario de un corte pasado.",
+      "Capacidad agregada teórica con mezcla del caso; no descuenta trabajo ya ejecutado ni garantiza fechas, cupo de fragua o programación detallada.",
+      "La demanda adicional supone mezcla de productos y largos del caso, toda en color negro.",
+      "Cantidades de compra orientativas del horizonte; las recepciones pendientes no son stock. Plazos, crédito, bodega y topes se revalidan en HU82; no se aprueba ninguna compra."
+    ],
+    "origen": "Referencia mensual del caso; datos de partida"
+  }
+}

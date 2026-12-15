@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block titulo %}{% if categoria %}{{ categoria.nombre }}: catálogo{% else %}Catálogo{% endif %}{% endblock %}
+{% block descripcion %}Catálogo de {{ nombre_sitio }}{% if categoria %}: {{ categoria.nombre }}{% endif %}. Productos de cuero con precio con IVA o para cotizar.{% endblock %}
+{% block og_titulo %}Catálogo{% if categoria %}: {{ categoria.nombre }}{% endif %} | {{ nombre_sitio }}{% endblock %}
+{% block robots %}index, follow{% endblock %}
+
+{% block pagina %}
+  <section class="seccion-publica" aria-labelledby="titulo-catalogo">
+    {% include "sitio/parciales/_mensajes.html" %}
+    <h1 id="titulo-catalogo" class="titulo-seccion">{% if categoria %}{{ categoria.nombre }}{% else %}Nuestros productos{% endif %}</h1>
+    <p class="intro-seccion">Los productos con precio se compran en la tienda; el resto se hace a pedido y se cotiza por WhatsApp.</p>
+    {% include "sitio/parciales/_catalogo.html" %}
+  </section>
+{% endblock pagina %}

@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block titulo %}Atender solicitud de datos{% endblock %}
+{% block contenido %}<section class="prosa max-w-3xl mx-auto"><h1>Atender solicitud de datos</h1><p>{{ solicitud.referencia }} · {{ solicitud.get_tipo_display }}</p><p>{{ solicitud.detalle|linebreaksbr }}</p>
+<p>{% if solicitud.usuario %}La respuesta se muestra al titular.{% else %}Solicitud externa: {{ solicitud.contacto_externo }}. Entrega la respuesta por el canal seguro acordado y registra su evidencia; no se envía automáticamente.{% endif %} No incluyas datos de terceros. Registrar una respuesta no ejecuta rectificaciones, supresiones o cambios de pedidos: realiza y documenta las operaciones pertinentes antes de resolver.</p>
+<form method="post" class="formulario">{% csrf_token %}{{ formulario.as_div }}<button class="boton" type="submit">Guardar atención</button></form><p><a href="{% url 'privacidad:gestion' %}">Volver a la bandeja</a></p></section>{% endblock %}

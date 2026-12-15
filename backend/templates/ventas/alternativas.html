@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load montos %}
+
+{% block titulo %}Alternativas de entrega{% endblock %}
+
+{% block contenido %}
+  <p><a href="{% url 'ventas:detalle' pedido.numero %}" class="inline-flex min-h-11 items-center">Volver al pedido</a></p>
+  <h1 class="mt-2 text-3xl sm:text-4xl">Alternativas para el pedido {{ pedido.numero }}</h1>
+  <p class="mt-2">Fecha base recalculada: <strong>{{ comparacion.fecha_base|date:"d-m-Y" }}</strong>.</p>
+  <section class="panel mt-6 p-4" aria-labelledby="compras-titulo">
+    <h2 id="compras-titulo" class="text-xl">Proveedores de respaldo</h2>
+    <p class="mt-2 text-tinta-suave">Cada alternativa estima la fecha al cambiar el proveedor de un material. Compras verifica el cupo, el espacio y las órdenes pendientes al aprobar.</p>
+    <ul class="mt-2 space-y-2">
+      {% for compra in comparacion.compras %}
+        <li>{{ compra.proveedor }} · {{ compra.material }} · {{ compra.cantidad|floatformat:"-2g" }}{% if perms.cuentas.ver_costos %} · costo neto {{ compra.costo_neto|clp }}{% endif %} · entrega {{ compra.fecha|date:"d-m-Y" }}</li>
+      {% empty %}
+        <li>No hay un proveedor de respaldo que adelante la entrega en esta comparación.</li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% if pedido.fecha_solicitada and comparacion.fecha_base > pedido.fecha_solicitada %}
+    <section class="panel mt-4 p-4" aria-labelledby="parcial-titulo">
+      <h2 id="parcial-titulo" class="text-xl">Entrega parcial</h2>
+      <p class="mt-2">{{ comparacion.entrega_parcial }} de {{ comparacion.total_pendiente }} correas podrían entregarse al {{ pedido.fecha_solicitada|date:"d-m-Y" }}.</p>
+    </section>
+  {% endif %}
+  {% if perms.cuentas.ver_costos %}
+  <section class="panel mt-4 p-4" aria-labelledby="margen-titulo">
+    <h2 id="margen-titulo" class="text-xl">Margen estimado</h2>
+    <p class="mt-2">Ingreso neto pendiente: {{ comparacion.ingreso_neto|clp }}.</p>
+    {% if comparacion.margen is not None %}
+      <p>Costo de materiales a precios de referencia: {{ comparacion.costo_material|clp }}.</p>
+      <p>Margen sobre materiales: {{ comparacion.margen|clp }}.</p>
+    {% else %}
+      <p>Faltan precios de proveedores para estimar el costo completo de materiales.</p>
+    {% endif %}
+  </section>
+  {% endif %}
+  {% if credito %}
+    <section class="panel mt-4 p-4" aria-labelledby="credito-titulo">
+      <h2 id="credito-titulo" class="text-xl">Cupo de crédito</h2>
+      <p class="mt-2">Cupo registrado: {{ credito.cupo|clp }}. Saldo de pedidos registrados: {{ credito.comprometido|clp }}. Este pedido: {{ credito.pedido|clp }}.</p>
+      {% if credito.excede %}<p class="mt-2 text-alerta">Requiere autorización del dueño y motivo.</p>{% endif %}
+    </section>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,82 @@
+/* Estilos de frappe-gantt y su adaptación a los tokens. Se importan por ruta porque el "exports"
+   del paquete no publica el .css como subruta y postcss-import no usa su condición "style".
+   Vite los empaqueta en un .css servido desde 'self'. */
+@import "../../node_modules/frappe-gantt/dist/frappe-gantt.css";
+
+/* Las variables de frappe-gantt toman los tokens de tokens.css, solo dentro de la isla. */
+.isla-gantt {
+  --g-arrow-color: var(--texto-suave);
+  --g-bar-color: var(--info-fondo);
+  --g-bar-border: var(--info);
+  --g-tick-color: var(--borde);
+  --g-tick-color-thick: var(--borde-campo);
+  --g-border-color: var(--borde);
+  --g-row-border-color: var(--borde);
+  --g-text-muted: var(--texto-suave);
+  --g-text-light: var(--texto-sobre-accion);
+  --g-text-dark: var(--texto);
+  --g-progress-color: var(--borde);
+  --g-header-background: var(--superficie-panel);
+  --g-row-color: var(--superficie-panel);
+  --g-today-highlight: var(--accion);
+  --g-actions-background: var(--superficie-pagina);
+  --g-popup-actions: var(--superficie-pagina);
+  --g-weekend-highlight-color: var(--superficie-pagina);
+}
+
+.isla-gantt .gantt-container {
+  font-family: var(--familia-texto);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-panel);
+}
+
+.isla-gantt .gantt .bar-label {
+  font-family: var(--familia-texto);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Color por estado con borde del tono fuerte: el texto de la barra repite el estado. */
+.isla-gantt .gantt .bar-wrapper .bar {
+  stroke-width: 1.5;
+  outline: none;
+}
+.isla-gantt .gantt .bar-wrapper.barra-en_plazo .bar {
+  fill: var(--ok-fondo);
+  stroke: var(--ok);
+}
+.isla-gantt .gantt .bar-wrapper.barra-en_plazo .bar-label {
+  fill: var(--ok);
+}
+.isla-gantt .gantt .bar-wrapper.barra-en_riesgo .bar {
+  fill: var(--alerta-fondo);
+  stroke: var(--alerta);
+}
+.isla-gantt .gantt .bar-wrapper.barra-en_riesgo .bar-label {
+  fill: var(--alerta);
+}
+.isla-gantt .gantt .bar-wrapper.barra-atrasado .bar {
+  fill: var(--peligro-fondo);
+  stroke: var(--peligro);
+  stroke-dasharray: 4 2;
+}
+.isla-gantt .gantt .bar-wrapper.barra-atrasado .bar-label {
+  fill: var(--peligro);
+}
+
+.isla-gantt .gantt-container .popup-wrapper {
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-panel);
+}
+.isla-gantt .gantt-container .popup-wrapper .title {
+  font-size: 0.9375rem;
+}
+.isla-gantt .gantt-container .popup-wrapper .subtitle {
+  font-size: 0.875rem;
+}
+.isla-gantt .gantt-container .popup-wrapper .details {
+  color: var(--texto-suave);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  white-space: pre-line;
+}

@@ -1,0 +1,22 @@
+{# Barra lateral del dueño: cambia entre las vistas de cada rol del equipo (cambiar_vista_dueno). #}
+<aside class="barra-dueno" aria-labelledby="barra-dueno-titulo">
+  <div class="barra-dueno-fija">
+  <p id="barra-dueno-titulo" class="barra-dueno-titulo">Vistas</p>
+  <nav aria-label="Vistas por rol">
+    <ul class="barra-dueno-lista">
+      {% for vista in vistas %}
+        <li data-rol="{{ vista.rol }}">
+          <form method="post" action="{% url 'cambiar_vista_dueno' %}">
+            {% csrf_token %}
+            <input type="hidden" name="rol" value="{{ vista.rol }}">
+            <button type="submit" class="barra-dueno-opcion"{% if vista.actual %} aria-current="page"{% endif %}>
+              <span class="barra-dueno-punto" aria-hidden="true"></span>
+              <span>{{ vista.nombre }}</span>{% if vista.actual %}<span class="sr-only"> (vista actual)</span>{% endif %}
+            </button>
+          </form>
+        </li>
+      {% endfor %}
+    </ul>
+  </nav>
+  </div>
+</aside>

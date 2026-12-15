@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block titulo %}{% if producto %}{{ producto.codigo }} en el catálogo web{% else %}Producto nuevo{% endif %}{% endblock %}
+
+{% block contenido %}
+  <nav class="mb-4" aria-label="Volver"><a href="{% url 'catalogo_web:lista' %}">Volver al catálogo web</a></nav>
+  <h1 class="text-3xl sm:text-4xl">{% if producto %}{{ producto.codigo }} · {{ producto.nombre }}{% else %}Producto nuevo{% endif %}</h1>
+
+  {% if producto %}
+    <section class="mt-4" aria-labelledby="estado-titulo">
+      <h2 id="estado-titulo" class="sr-only">Estado de venta</h2>
+      {% if producto.modo_venta == "en_linea" and faltan %}
+        <div class="aviso bg-alerta-fondo text-alerta" role="note">
+          <p class="font-semibold">Todavía no se puede vender en línea:</p>
+          <ul class="list-disc pl-5">{% for falta in faltan %}<li>{{ falta }}</li>{% endfor %}</ul>
+          <p>Completa lo que falta en Precios, Materiales o Planificación, o publícalo para cotizar.</p>
+        </div>
+      {% elif producto.modo_venta == "en_linea" %}
+        <p class="aviso bg-ok-fondo text-ok">Cumple los requisitos para venderse en línea.</p>
+      {% endif %}
+      <form method="post" action="{% url 'catalogo_web:publicar' producto.pk %}" class="formulario panel mt-3 flex flex-wrap items-end gap-3 p-4">
+        {% csrf_token %}
+        <p class="w-full">Estado: <strong>{% if producto.publicado_web %}publicado{% else %}oculto{% endif %}</strong>.</p>
+        {{ publicar_form.publicar.as_hidden }}
+        <div>{{ publicar_form.motivo.as_field_group }}</div>
+        <button type="submit" class="boton boton-secundario">{% if producto.publicado_web %}Ocultar del sitio{% else %}Publicar en el sitio{% endif %}</button>
+      </form>
+    </section>
+  {% endif %}
+
+  <form method="post" class="formulario panel mt-6 max-w-3xl space-y-4 p-4">
+    {% csrf_token %}
+    <h2 class="text-2xl">Ficha del producto</h2>
+    {% if formulario.non_field_errors %}
+      <div class="aviso errores-formulario bg-peligro-fondo text-peligro" role="alert">{{ formulario.non_field_errors }}</div>
+    {% elif formulario.errors %}
+      <p class="aviso bg-peligro-fondo text-peligro" role="alert">Revisa los campos marcados.</p>
+    {% endif %}
+    {% for campo in formulario %}
+      {{ campo.as_field_group }}
+    {% endfor %}
+    <button type="submit" class="boton boton-primario">Guardar producto</button>
+  </form>
+
+  {% if producto %}
+    <section class="mt-8" aria-labelledby="fotos-titulo">
+      <h2 id="fotos-titulo" class="text-2xl">Fotos</h2>
+      <p class="mt-1 text-sm text-tinta-suave">Hasta {{ max_fotos }} fotos. La de menor orden es la de la tarjeta.</p>
+      <ul class="mt-3 grid gap-4 sm:grid-cols-2">
+        {% for foto, editar in fotos %}
+          <li class="panel space-y-3 p-4">
+            <img src="{{ foto.miniatura.url }}" alt="{{ foto.texto_alternativo }}" width="300" class="h-auto max-w-full rounded-control">
+            <form method="post" action="{% url 'catalogo_web:foto' foto.pk %}" class="formulario space-y-2">
+              {% csrf_token %}
+              <input type="hidden" name="accion" value="editar">
+              {{ editar.texto_alternativo.as_field_group }}
+              {{ editar.orden.as_field_group }}
+              {{ editar.motivo.as_field_group }}
+              <button type="submit" class="boton boton-secundario">Guardar foto <span class="sr-only">{{ foto.texto_alternativo }}</span></button>
+            </form>
+            <form method="post" action="{% url 'catalogo_web:foto' foto.pk %}" class="formulario flex flex-wrap items-end gap-2">
+              {% csrf_token %}
+              <input type="hidden" name="accion" value="quitar">
+              <label>Motivo para quitar <span class="sr-only">la foto {{ foto.texto_alternativo }}</span>
+                <input type="text" name="motivo" maxlength="120" required class="block">
+              </label>
+              <button type="submit" class="boton boton-secundario">Quitar foto <span class="sr-only">{{ foto.texto_alternativo }}</span></button>
+            </form>
+          </li>
+        {% empty %}
+          <li>Aún no tiene fotos.</li>
+        {% endfor %}
+      </ul>
+      <form method="post" action="{% url 'catalogo_web:subir_foto' producto.pk %}" enctype="multipart/form-data" class="formulario panel mt-4 max-w-xl space-y-3 p-4">
+        {% csrf_token %}
+        <h3 class="text-xl">Agregar foto</h3>
+        {{ foto_form.as_div }}
+        <button type="submit" class="boton boton-primario">Subir foto</button>
+      </form>
+    </section>
+
+    <section class="mt-8" aria-labelledby="variantes-titulo">
+      <h2 id="variantes-titulo" class="text-2xl">Variantes</h2>
+      <p class="mt-1 text-sm text-tinta-suave">Color y largo que se venden. Una variante nueva necesita su lista de materiales para venderse en línea.</p>
+      <div class="panel mt-3 overflow-x-auto">
+        <table class="tabla">
+          <caption class="sr-only">Variantes del producto</caption>
+          <thead><tr><th scope="col">Color</th><th scope="col" class="cifra">Largo</th><th scope="col">Estado</th><th scope="col">Cambiar</th></tr></thead>
+          <tbody>
+            {% for variante in variantes %}
+              <tr>
+                <th scope="row">{{ variante.get_color_display }}</th>
+                <td class="cifra">{{ variante.largo_cm }} cm</td>
+                <td>{% if variante.activa %}Activa{% else %}Inactiva{% endif %}</td>
+                <td>
+                  <form method="post" action="{% url 'catalogo_web:variante' variante.pk %}" class="flex flex-wrap items-end gap-2">
+                    {% csrf_token %}
+                    <input type="hidden" name="activa" value="{% if variante.activa %}0{% else %}1{% endif %}">
+                    <label class="text-sm">Motivo <span class="sr-only">para cambiar {{ variante }}</span>
+                      <input type="text" name="motivo" maxlength="120" required class="block">
+                    </label>
+                    <button type="submit" class="boton boton-secundario">{% if variante.activa %}Desactivar{% else %}Activar{% endif %} <span class="sr-only">{{ variante }}</span></button>
+                  </form>
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="4">Sin variantes: el producto solo puede cotizarse.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <form method="post" action="{% url 'catalogo_web:variante_nueva' producto.pk %}" class="formulario panel mt-4 max-w-xl space-y-3 p-4">
+        {% csrf_token %}
+        <h3 class="text-xl">Agregar variante</h3>
+        {{ variante_form.as_div }}
+        <button type="submit" class="boton boton-primario">Crear variante</button>
+      </form>
+    </section>
+  {% endif %}
+{% endblock %}

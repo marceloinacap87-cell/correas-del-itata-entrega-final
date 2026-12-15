@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% load l10n %}
+{% block titulo %}Disponibilidad y abastecimiento{% endblock %}
+{% block contenido %}
+<h1 class="text-3xl sm:text-4xl">Disponibilidad y abastecimiento</h1>
+<p class="mt-3">Evaluación global del {{ datos.fecha }}. Las compras pendientes no son existencia disponible hoy. Este cálculo no reserva materiales ni promete una fecha de producción.</p>
+<nav class="mt-3 flex flex-wrap gap-4" aria-label="Abastecimiento">
+  <a href="{% url 'disponibilidad_materiales' %}">Evaluar con datos actuales</a>
+  <a href="{% url 'ordenes_compra' %}">Órdenes de compra y recepción</a>
+  <a href="{% url 'inventario' %}">Inventario y conciliación</a>
+</nav>
+{% if evaluacion %}
+<section class="panel mt-5 p-4">
+  <h2 class="text-xl">Evaluación guardada {{ evaluacion.pk }}</h2>
+  <p>Fotografía del {{ evaluacion.creada_en|date:"d-m-Y H:i" }}, por {{ evaluacion.usuario }}. Se vuelve a calcular al aprobar; si algo cambió, se exige una evaluación nueva.</p>
+  {% for aplicacion in aplicaciones %}<p class="aviso estado-ok mt-2">Alternativa aplicada: orden {{ aplicacion.orden_id }}. {{ aplicacion.motivo }}. Para otra compra, guarda una nueva evaluación.</p>{% endfor %}
+</section>
+{% else %}
+<form method="post" class="panel formulario mt-5 p-4">
+  {% csrf_token %}{{ formulario.as_div }}
+  <button type="submit" class="boton boton-primario mt-3">Guardar evaluación y revisar propuestas</button>
+  <p class="mt-2">Guardar conserva el cálculo y su autor. La compra requiere una aprobación posterior del dueño.</p>
+</form>
+{% endif %}
+{% if datos.errores %}<section class="panel aviso estado-peligro mt-5 p-4" role="alert"><h2 class="text-xl">Evaluación incompleta</h2><p>No se pueden aprobar propuestas hasta completar las listas.</p><ul>{% for error in datos.errores %}<li>{{ error }}</li>{% endfor %}</ul></section>{% endif %}
+<h2 class="mt-6 text-2xl">Materiales y compra necesaria</h2>
+{% for material in datos.materiales %}
+<article class="panel mt-4 p-4">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <h3 class="text-xl">{{ material.codigo }} · {{ material.nombre }}</h3>
+    {% if material.neto != "0" and material.neto != "0.00" %}
+      <span class="estado estado-peligro">Neto por comprar: {{ material.neto }} {{ material.unidad }}</span>
+    {% elif material.faltante != "0" and material.faltante != "0.00" %}
+      <span class="estado estado-alerta">Cubierto con compra en tránsito</span>
+    {% else %}
+      <span class="estado estado-ok">Stock suficiente</span>
+    {% endif %}
+  </div>
+  <p class="mt-2">Unidad: {{ material.unidad }}. Físico: {{ material.fisico }} · Reservado: {{ material.reservado }} · Cortado sin existencia por conciliar: {{ material.hueco }}.</p>
+  <p>Disponible real: <strong>{{ material.disponible }}</strong> · Necesidad sin reserva: {{ material.necesidad }} · Faltante actual consolidado: <strong>{{ material.faltante }}</strong>.</p>
+  <p>Compras pendientes: {{ material.compras_pendientes }} · Neto por comprar: <strong>{{ material.neto }}</strong>.</p>
+  {% for compra in material.compras %}<p class="mt-2{% if compra.atrasada %} aviso estado-alerta{% endif %}">OC {{ compra.orden }} · {{ compra.proveedor }} · {{ compra.estado }} · pendiente {{ compra.pendiente }} · llegada {{ compra.fecha }}.{% if not compra.emitida %} Pendiente de emisión.{% endif %}{% if compra.atrasada %} <strong>ATENCIÓN: llegada vencida; revisar con proveedor antes de duplicar la compra.</strong>{% endif %}</p>{% endfor %}
+  {% for alternativa in material.alternativas %}
+  <section class="mt-4 border-t border-borde pt-3">
+    <h4 class="font-semibold">Alternativa: {{ alternativa.proveedor }}{% if alternativa.respaldo %} (respaldo){% endif %}</h4>
+    <p>Comprar {{ alternativa.cantidad|floatformat:"-2g" }} {{ material.unidad }}; múltiplo {{ alternativa.lote_minimo|floatformat:"-2g" }}. Neto unitario ${{ alternativa.precio_neto|floatformat:"0g" }} · Total neto estimado ${{ alternativa.total_neto|floatformat:"0g" }}.</p>
+    <p>Plazo orientativo {{ alternativa.plazo }} días corridos · Llegada {{ alternativa.fecha }}. Sujeta a cupo, deuda confirmada, capacidad y tope mensual.</p>
+    {% if evaluacion and perms.compras.aprobar_orden and not datos.errores %}
+    <form method="post" action="{% url 'aplicar_abastecimiento' evaluacion.pk %}" class="formulario mt-3">
+      {% csrf_token %}<input type="hidden" name="oferta" value="{{ alternativa.oferta }}">
+      <label for="motivo-{{ alternativa.oferta }}">Motivo de la compra a {{ alternativa.proveedor }}</label>
+      <input id="motivo-{{ alternativa.oferta }}" name="motivo" required maxlength="200">
+      <button class="boton boton-primario mt-3" type="submit">Aprobar alternativa de {{ material.codigo }}</button>
+    </form>
+    {% endif %}
+  </section>
+  {% empty %}{% if material.neto != "0" and material.neto != "0.00" %}<p class="aviso estado-peligro mt-3">Sin oferta registrada para este faltante. Completar las condiciones del proveedor.</p>{% endif %}{% endfor %}
+</article>
+{% empty %}<p class="mt-3">No hay materiales pendientes de evaluación.</p>{% endfor %}
+<h2 class="mt-6 text-2xl">Pedidos y lotes afectados</h2>
+<p class="mt-2">Primero compromisos y después solicitudes; dentro de cada grupo, número de pedido. La cobertura con stock libre es orientativa y no crea una reserva.</p>
+{% for pedido in datos.pedidos %}
+<article class="panel mt-4 p-4">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <h3 class="text-xl"><a href="{% url 'ventas:detalle' pedido.numero %}">Pedido {{ pedido.numero }}</a> · {{ pedido.estado }}</h3>
+    {% if pedido.solicitud %}<span class="estado estado-alerta">Solicitud por revisar</span>{% else %}<span class="estado estado-neutro">Compromiso</span>{% endif %}
+  </div>
+  {% if perms.cuentas.ver_bitacora %}<p class="mt-2"><a href="{% url 'ventas:costo_real' pedido.numero %}">Revisar consumos y mermas registrados del pedido</a></p>{% endif %}
+  {% if pedido.solicitud %}<p>Solicitud por revisar; no es un compromiso de producción.</p>{% endif %}
+  {% for fila in pedido.filas %}
+  <section class="mt-3 border-t border-borde pt-3">
+    <h4 class="font-semibold">{{ fila.codigo }}{% if fila.congelada %} · Reserva congelada{% else %} · Lista activa{% endif %}</h4>
+    <p>Requerimiento original {{ fila.original }} · Necesario pendiente {{ fila.necesario }} · Reserva pendiente {{ fila.reserva }}.</p>
+    <p>Necesidad adicional {{ fila.adicional }} · Cobertura libre orientativa {{ fila.libre_asignado }} · Faltante hoy {{ fila.faltante_hoy }}.</p>
+    <p>Consumo liquidado de reserva {{ fila.consumida_reserva }} · Merma que descontó reserva {{ fila.merma_descontada }} · Cortado sin cubrir por conciliar {{ fila.sin_cubrir }}.</p>
+    <p class="text-tinta-suave">El consumo liquidado no incluye todo el consumo de stock libre. La merma descontada no es toda la merma real. Ver los avances y defectos en la trazabilidad del lote.</p>
+  </section>
+  {% empty %}<p class="mt-3">Sin requerimientos pendientes calculables; revisar las advertencias de listas.</p>{% endfor %}
+  {% for lote in pedido.lotes %}<section class="mt-3"><h4 class="font-semibold"><a href="{% url 'produccion:historial_lote' lote.orden lote.posicion %}">Lote {{ lote.posicion }} · OT {{ lote.orden }}</a></h4><p>{{ lote.cantidad }} correas · {{ lote.estado }}. Teórico proporcional:{% for componente in lote.teorico %} {{ componente.codigo }}: {{ componente.cantidad }}{% if not forloop.last %};{% endif %}{% empty %} sin distribución disponible{% endfor %}. Reserva compartida por pedido; no es una asignación física exclusiva por lote.</p></section>{% endfor %}
+</article>
+{% empty %}<p class="mt-3">Sin pedidos activos. Los huecos por conciliar se mantienen en el resumen de materiales.</p>{% endfor %}
+{% if historial %}<section class="mt-6"><h2 class="text-2xl">Últimas evaluaciones guardadas</h2><ul class="mt-3 space-y-2">{% for anterior in historial %}<li><a href="{% url 'evaluacion_abastecimiento' anterior.pk %}">Evaluación {{ anterior.pk }} · {{ anterior.creada_en|date:"d-m-Y H:i" }}</a> · {{ anterior.usuario }}</li>{% endfor %}</ul></section>{% endif %}
+{% if pedidos_evaluados_bodega and perms.inventario.revisar_materiales %}
+<section class="mt-8" aria-labelledby="revision-bodega-titulo">
+  <h2 id="revision-bodega-titulo" class="text-2xl">Visto bueno de materiales por pedido evaluado</h2>
+  <p class="mt-2">Confirma el visto bueno de Bodega o informa el faltante con su fecha estimada de reposición para que el pedido no se apruebe sin respaldo de materiales.</p>
+  {% for item in pedidos_evaluados_bodega %}
+    <article id="revision-pedido-{{ item.pedido.numero|unlocalize }}" class="panel mt-4 scroll-mt-24 p-4" data-revision-pedido="{{ item.pedido.numero|unlocalize }}">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h3 class="text-xl">Pedido N° {{ item.pedido.numero|unlocalize }} · {{ item.pedido.cliente.razon_social }}</h3>
+        {% if item.visto_bueno_vigente and item.revision %}
+          <span class="estado estado-ok">Visto bueno vigente ({{ item.revision.creada_en|date:"d-m-Y H:i" }})</span>
+        {% elif item.revision and item.revision.resultado == "faltante" %}
+          <span class="estado estado-alerta">Faltante informado · Reposición {{ item.revision.fecha_reposicion|date:"d-m-Y" }}</span>
+        {% else %}
+          <span class="estado estado-neutro">Pendiente de visto bueno</span>
+        {% endif %}
+      </div>
+      {% if item.materiales and item.materiales.lineas %}
+        <ul class="mt-3 space-y-1 text-sm">
+          {% for linea in item.materiales.lineas %}
+            <li>
+              <strong>{{ linea.material.codigo }}</strong> ({{ linea.material.nombre }}):
+              necesario {{ linea.requerido|floatformat:linea.formato }},
+              disponible {{ linea.disponible|floatformat:linea.formato }},
+              faltante {{ linea.faltante|floatformat:linea.formato }}
+            </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+      <form method="post" action="{% url 'revisar_materiales_pedido' item.pedido.numero %}" class="formulario mt-4 max-w-xl space-y-3">
+        {% csrf_token %}
+        <input type="hidden" name="clave" value="{{ item.clave }}">
+        <label for="resultado-{{ item.pedido.numero|unlocalize }}">Resultado de la revisión</label>
+        <select id="resultado-{{ item.pedido.numero|unlocalize }}" name="resultado">
+          <option value="visto_bueno"{% if item.materiales and not item.materiales.hay_faltantes %} selected{% endif %}>Dar visto bueno de materiales</option>
+          <option value="faltante"{% if item.materiales and item.materiales.hay_faltantes %} selected{% endif %}>Informar faltante de materiales</option>
+        </select>
+        <label for="fecha-reposicion-{{ item.pedido.numero|unlocalize }}">Fecha estimada de reposición (si informas faltante)</label>
+        <input id="fecha-reposicion-{{ item.pedido.numero|unlocalize }}" name="fecha_reposicion" type="date" value="{{ item.revision.fecha_reposicion|date:'Y-m-d' }}">
+        <label for="motivo-revision-{{ item.pedido.numero|unlocalize }}">Observación</label>
+        <input id="motivo-revision-{{ item.pedido.numero|unlocalize }}" name="motivo" maxlength="200" value="{{ item.revision.motivo }}">
+        <button class="boton boton-primario" type="submit">Registrar revisión del pedido N° {{ item.pedido.numero|unlocalize }}</button>
+      </form>
+    </article>
+  {% endfor %}
+</section>
+{% endif %}
+{% endblock %}

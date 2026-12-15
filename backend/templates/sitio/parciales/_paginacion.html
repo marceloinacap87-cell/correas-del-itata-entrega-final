@@ -1,0 +1,22 @@
+{% comment %}
+Paginación común. Parámetros:
+  pagina    objeto Page de Django (obligatorio).
+  etiqueta  nombre accesible del bloque, p. ej. "Páginas de la bandeja" (obligatorio).
+  botones   True para el estilo de botones de las listas principales; si no, enlaces simples.
+  ancla     fragmento opcional sin "#", p. ej. "historial".
+  clase     clases del <nav> en el estilo de enlaces simples (opcional).
+{% querystring %} conserva los filtros actuales (también los repetidos) y reemplaza solo
+"pagina"; el número no pasa por la localización, así que la página 1000 no sale como "1.000".
+{% endcomment %}{% if pagina.has_other_pages %}
+{% if botones %}<nav aria-label="{{ etiqueta }}" class="paginacion mt-4">
+  <p class="text-sm text-tinta-suave">Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</p>
+  <div class="flex flex-wrap gap-3">
+    {% if pagina.has_previous %}<a href="{% querystring pagina=pagina.previous_page_number %}{% if ancla %}#{{ ancla }}{% endif %}" class="boton boton-secundario" rel="prev">Página anterior</a>{% endif %}
+    {% if pagina.has_next %}<a href="{% querystring pagina=pagina.next_page_number %}{% if ancla %}#{{ ancla }}{% endif %}" class="boton boton-secundario" rel="next">Página siguiente</a>{% endif %}
+  </div>
+</nav>{% else %}<nav aria-label="{{ etiqueta }}" class="{{ clase|default:"mt-4 flex flex-wrap items-center gap-4" }}">
+  {% if pagina.has_previous %}<a href="{% querystring pagina=pagina.previous_page_number %}{% if ancla %}#{{ ancla }}{% endif %}" rel="prev">Anterior</a>{% endif %}
+  <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+  {% if pagina.has_next %}<a href="{% querystring pagina=pagina.next_page_number %}{% if ancla %}#{{ ancla }}{% endif %}" rel="next">Siguiente</a>{% endif %}
+</nav>{% endif %}
+{% endif %}

@@ -1,0 +1,61 @@
+{% load sitio %}
+{# Encabezado del personal: menú agrupado por área (HU-78). Cada rol ve solo sus áreas. #}
+{% menu_trabajador as grupos %}
+<header class="encabezado encabezado-trabajo" data-encabezado>
+  <div class="encabezado-interior">
+    <a href="{% url 'inicio' %}" class="logo">{% include "sitio/parciales/_logo.html" %}<span>{{ nombre_sitio }}</span></a>
+    {% include "sitio/parciales/_boton_menu.html" %}
+    <div id="menu-principal" class="menu-principal" data-menu>
+      <nav aria-label="Áreas de trabajo">
+        <ul class="menu-enlaces">
+          {% if request.user.rol != 'dueno' %}{# CA-91.1: el dueño recibe Panel desde su grupo y no ve Trabajos. #}
+          <li><a href="{% url 'inicio' %}" class="enlace-menu" {% if request.resolver_match.view_name == 'inicio' %}aria-current="page"{% endif %}>Inicio</a></li>
+          <li><a href="{% url 'flujo:trabajos' %}" class="enlace-menu" {% if request.resolver_match.view_name == 'flujo:trabajos' or request.resolver_match.view_name == 'flujo:trabajo_detalle' %}aria-current="page"{% endif %}>Trabajos</a></li>
+          {% endif %}
+          {% for grupo in grupos %}
+            {% if grupo.identificador == "dueno" %}
+              {% for enlace in grupo.enlaces %}
+                <li><a href="{{ enlace.url }}" class="enlace-menu" {% if enlace.actual %}aria-current="page"{% endif %}>{{ enlace.texto }}</a></li>
+              {% endfor %}
+            {% else %}
+            <li>
+              <details class="grupo-menu" data-grupo-menu>
+                <summary class="enlace-menu{% if grupo.actual %} grupo-actual{% endif %}">{{ grupo.nombre }}{% if grupo.actual %}<span class="sr-only"> (área actual)</span>{% endif %}</summary>
+                <ul class="grupo-enlaces" aria-label="{{ grupo.nombre }}">
+                  {% for enlace in grupo.enlaces %}
+                    <li><a href="{{ enlace.url }}" {% if enlace.actual %}aria-current="page"{% endif %}>{{ enlace.texto }}</a></li>
+                  {% endfor %}
+                </ul>
+              </details>
+            </li>
+            {% endif %}
+          {% endfor %}
+        </ul>
+      </nav>
+      <div class="menu-cuenta">
+        <p class="menu-usuario">
+          <span class="block">{{ request.user.nombre|default:request.user.correo }}</span>
+          <span class="block menu-rol">{{ request.user.get_rol_display }}</span>
+        </p>
+        {% opciones_rol request.user as perfiles %}
+        {% vistas_dueno request.user as vistas_barra %}
+        {% if perfiles|length > 1 and not vistas_barra %}{# El dueño cambia de vista desde su barra lateral. #}
+          <form method="post" action="{% url 'cambiar_rol_activo' %}" class="formulario">
+            {% csrf_token %}
+            <label for="rol-encabezado" class="sr-only">Rol activo</label>
+            <select name="rol" id="rol-encabezado">
+              {% for valor, etiqueta in perfiles %}
+                <option value="{{ valor }}"{% if valor == request.user.rol %} selected{% endif %}>{{ etiqueta }}</option>
+              {% endfor %}
+            </select>
+            <button type="submit" class="boton-oro boton-contorno">Cambiar rol</button>
+          </form>
+        {% endif %}
+        <form method="post" action="{% url 'account_logout' %}">
+          {% csrf_token %}
+          <button type="submit" class="boton-oro boton-contorno">Salir</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</header>

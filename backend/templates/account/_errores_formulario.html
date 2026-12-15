@@ -1,0 +1,8 @@
+{% if error_limite %}
+  <p class="aviso mt-4 bg-alerta-fondo text-alerta" role="alert">{{ error_limite }}</p>
+{% endif %}
+{% if form.non_field_errors %}
+  <div class="aviso mt-4 bg-peligro-fondo text-peligro" role="alert">
+    {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+  </div>
+{% endif %}

@@ -1,0 +1,130 @@
+# Esqueleto de producción (Droplet 4 GB / 2 vCPU). PostgreSQL 17 es gestionado
+# (DigitalOcean) y se conecta por DATABASE_URL con TLS; los archivos van a Spaces.
+#   docker compose -f infra/compose.prod.yml build
+#   docker compose -f infra/compose.prod.yml run --rm web python manage.py migrate
+#   docker compose -f infra/compose.prod.yml up -d
+# Marcado con "DESPLIEGUE:" lo que se completa al desplegar.
+name: correas-itata-prod
+
+# Registro de contenedores con rotación: sin esto, el json-file crece sin límite en el Droplet.
+x-registro: &registro
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+# Configuración común de web, worker y beat (misma imagen, distinto comando).
+x-base-django: &base_django
+  build:
+    context: ..
+    dockerfile: infra/backend.Dockerfile
+    target: produccion
+  # DESPLIEGUE: reemplazar por la imagen publicada en el registro, con etiqueta fija.
+  image: correas-itata-backend:prod
+  restart: unless-stopped
+  logging: *registro
+  # DESPLIEGUE: crear ../.env.prod en el servidor (nunca en el repositorio) con
+  # DJANGO_SETTINGS_MODULE=config.settings.prod, SECRET_KEY, ALLOWED_HOSTS,
+  # DATABASE_URL=postgres://...@<host-gestionado>:25060/correas?sslmode=verify-full,
+  # credenciales de Spaces, OpenFactura, Webpay y correo.
+  env_file:
+    - ../.env.prod
+  environment:
+    REDIS_URL: redis://redis:6379/0
+    DJANGO_VITE_DEV_MODE: "false"
+  depends_on:
+    redis:
+      condition: service_healthy
+
+services:
+  redis:
+    # Versión exacta (no "8"): verificada en Docker Hub el 10-nov-2026, misma imagen que redis:8.
+    image: redis:8.10.3
+    restart: unless-stopped
+    logging: *registro
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  web:
+    <<: *base_django
+    # collectstatic copia al volumen compartido con Nginx y luego arranca Gunicorn.
+    # STATIC_ROOT (config/settings/base.py) ya es /app/staticfiles, el destino de este volumen.
+    # Gunicorn sin access log: Nginx ya registra cada petición, sin la cadena de consulta en
+    # /tienda/pago/ (token_ws); el formato por defecto de Gunicorn sí la incluiría.
+    command:
+      - sh
+      - -c
+      - >-
+        python manage.py collectstatic --noinput &&
+        gunicorn config.wsgi:application --bind 0.0.0.0:8000
+        --workers 3 --timeout 60
+    volumes:
+      - estaticos:/app/staticfiles
+      - archivos:/var/www/correas-itata-media
+    expose:
+      - "8000"
+    # alcance=proceso: solo Gunicorn y la base; un worker detenido no debe marcar web como
+    # enfermo ni frenar el arranque de Nginx. El monitoreo externo usa /salud/ completo.
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; import os; h=os.environ['ALLOWED_HOSTS'].split(',')[0]; urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:8000/salud/?alcance=proceso', headers={'Host': h, 'X-Forwarded-Proto': 'https'}), timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  worker:
+    <<: *base_django
+    command: ["celery", "-A", "config", "worker", "--loglevel=info", "--concurrency=2"]
+    # El nombre por defecto del worker es celery@<hostname>; $$ evita que compose lo expanda.
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A config inspect ping -d celery@$$HOSTNAME --timeout 10"]
+      interval: 60s
+      timeout: 20s
+      retries: 3
+      start_period: 60s
+
+  beat:
+    <<: *base_django
+    command:
+      - celery
+      - -A
+      - config
+      - beat
+      - --loglevel=info
+      - --scheduler
+      - django_celery_beat.schedulers:DatabaseScheduler
+    # Beat no responde a inspect ping. salud_beat (apps/cuentas/management/commands) revisa en
+    # la base que haya enviado el latido de cada minuto hace menos de 10 minutos.
+    healthcheck:
+      test: ["CMD", "python", "manage.py", "salud_beat"]
+      interval: 120s
+      timeout: 30s
+      retries: 3
+      start_period: 300s
+
+  nginx:
+    # Versión exacta (no "stable"): verificada en Docker Hub el 10-nov-2026, misma imagen que
+    # nginx:stable. Admite ssl_reject_handshake (>= 1.19.4), que usa default.conf.
+    image: nginx:1.30.6
+    restart: unless-stopped
+    logging: *registro
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - estaticos:/srv/static:ro
+      - archivos:/var/www/correas-itata-media:ro
+      # DESPLIEGUE: certificados TLS (por ejemplo Let's Encrypt con certbot en el host).
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+    depends_on:
+      web:
+        condition: service_healthy
+
+volumes:
+  estaticos:
+  archivos:

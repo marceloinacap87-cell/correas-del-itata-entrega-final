@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block titulo %}Versión nueva de materiales, {{ variante.producto.codigo }} {{ variante.get_color_display }} {{ variante.largo_cm }} cm{% endblock %}
+
+{% block contenido %}
+  <p><a href="{% url 'materiales:variante' variante.pk %}" class="inline-flex min-h-11 items-center">Volver a la variante</a></p>
+
+  <h1 class="mt-2 text-3xl sm:text-4xl">Crear versión nueva</h1>
+  <p class="mt-2 text-lg">
+    <span class="text-tinta-suave">{{ variante.producto.codigo }}</span>
+    <span class="font-semibold">{{ variante.producto.nombre }}</span>, {{ variante.get_color_display }}, {{ variante.largo_cm }} cm
+  </p>
+  <p class="mt-2 max-w-prose text-tinta-suave">
+    La versión nueva rige desde hoy y reemplaza a la vigente. Las versiones anteriores se conservan.
+  </p>
+
+  <form method="post" action="{% url 'materiales:nueva_version' variante.pk %}" class="formulario mt-6 space-y-6">
+    {% csrf_token %}
+    {{ formulario.clave_operacion }}
+
+    {% if formulario.non_field_errors or lineas.non_form_errors or formulario.clave_operacion.errors %}
+      <div class="aviso errores-formulario bg-peligro-fondo text-peligro" role="alert">
+        <p class="font-semibold">Revisa la versión antes de guardarla:</p>
+        {{ formulario.non_field_errors }}
+        {{ formulario.clave_operacion.errors }}
+        {{ lineas.non_form_errors }}
+      </div>
+    {% elif formulario.errors or lineas.total_error_count %}
+      <div class="aviso bg-peligro-fondo text-peligro" role="alert">
+        <p class="font-semibold">Hay datos por corregir. Revisa los campos marcados.</p>
+      </div>
+    {% endif %}
+
+    <fieldset class="panel py-4 sm:py-5">
+      <legend class="px-1 ml-3 font-titulo text-xl font-semibold sm:ml-4">Materiales por correa</legend>
+      <div class="ayuda space-y-1 px-4 pb-3">
+        <p>
+          Las filas vienen con la versión vigente. Las filas vacías se ignoran: para quitar un material, deja su fila vacía.
+        </p>
+        {# La ayuda de cantidad y holgura es igual en todas las filas: se muestra una vez aquí y cada campo la conserva en sr-only. #}
+        {% with primera=lineas.forms.0 %}
+          {% if primera.cantidad.help_text %}<p>Cantidad: {{ primera.cantidad.help_text }}</p>{% endif %}
+          {% if primera.holgura_pct.help_text %}<p>Holgura: {{ primera.holgura_pct.help_text }}</p>{% endif %}
+        {% endwith %}
+      </div>
+      {{ lineas.management_form }}
+
+      {# Reutiliza la grilla de líneas del pedido: n.º, material, cantidad y holgura #}
+      <div class="lineas-cabecera" aria-hidden="true">
+        <span></span>
+        <span>Material</span>
+        <span>Por correa</span>
+        <span>Holgura (%)</span>
+      </div>
+
+      {% for formulario_linea in lineas %}
+        <div class="linea-pedido" role="group" aria-label="Material {{ forloop.counter }}">
+          <span class="numero-linea" aria-hidden="true">{{ forloop.counter }}</span>
+          {% for oculto in formulario_linea.hidden_fields %}{{ oculto }}{% endfor %}
+
+          <div class="campo-variante">
+            <label for="{{ formulario_linea.material.id_for_label }}" class="etiqueta-linea">Material</label>
+            {{ formulario_linea.material }}
+            {% if formulario_linea.material.errors %}<p id="{{ formulario_linea.material.auto_id }}_error" class="error-campo">{{ formulario_linea.material.errors|join:" " }}</p>{% endif %}
+          </div>
+          <div>
+            <label for="{{ formulario_linea.cantidad.id_for_label }}" class="etiqueta-linea">Cantidad por correa</label>
+            {{ formulario_linea.cantidad }}
+            {% if formulario_linea.cantidad.help_text %}<span id="{{ formulario_linea.cantidad.auto_id }}_helptext" class="sr-only">{{ formulario_linea.cantidad.help_text }}</span>{% endif %}
+            {% if formulario_linea.cantidad.errors %}<p id="{{ formulario_linea.cantidad.auto_id }}_error" class="error-campo">{{ formulario_linea.cantidad.errors|join:" " }}</p>{% endif %}
+          </div>
+          <div>
+            <label for="{{ formulario_linea.holgura_pct.id_for_label }}" class="etiqueta-linea">Holgura (%)</label>
+            {{ formulario_linea.holgura_pct }}
+            {% if formulario_linea.holgura_pct.help_text %}<span id="{{ formulario_linea.holgura_pct.auto_id }}_helptext" class="sr-only">{{ formulario_linea.holgura_pct.help_text }}</span>{% endif %}
+            {% if formulario_linea.holgura_pct.errors %}<p id="{{ formulario_linea.holgura_pct.auto_id }}_error" class="error-campo">{{ formulario_linea.holgura_pct.errors|join:" " }}</p>{% endif %}
+          </div>
+
+          {% if formulario_linea.non_field_errors %}
+            <p class="error-campo col-span-full">{{ formulario_linea.non_field_errors|join:" " }}</p>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </fieldset>
+
+    <fieldset class="panel p-4 sm:p-5">
+      <legend class="px-1 font-titulo text-xl font-semibold">Motivo y alcance</legend>
+      <div class="space-y-4">
+        <div>
+          <label for="{{ formulario.motivo.id_for_label }}" class="mb-1 block">Motivo del cambio</label>
+          {{ formulario.motivo }}
+          {% if formulario.motivo.help_text %}<p id="{{ formulario.motivo.auto_id }}_helptext" class="ayuda mt-1">{{ formulario.motivo.help_text }}</p>{% endif %}
+          {% if formulario.motivo.errors %}<p id="{{ formulario.motivo.auto_id }}_error" class="error-campo">{{ formulario.motivo.errors|join:" " }}</p>{% endif %}
+        </div>
+        <div>
+          <label for="{{ formulario.aplicar_a_color.id_for_label }}" class="casilla">
+            {{ formulario.aplicar_a_color }}
+            <span>Aplicar también a los otros largos de este producto en el mismo color</span>
+          </label>
+          {% if formulario.aplicar_a_color.help_text %}<p id="{{ formulario.aplicar_a_color.auto_id }}_helptext" class="ayuda mt-1">{{ formulario.aplicar_a_color.help_text }}</p>{% endif %}
+          {% if formulario.aplicar_a_color.errors %}<p id="{{ formulario.aplicar_a_color.auto_id }}_error" class="error-campo">{{ formulario.aplicar_a_color.errors|join:" " }}</p>{% endif %}
+        </div>
+      </div>
+    </fieldset>
+
+    <div class="flex flex-wrap items-center gap-4">
+      <button type="submit" class="boton boton-primario">Guardar versión nueva</button>
+      <a href="{% url 'materiales:variante' variante.pk %}" class="boton boton-secundario">Cancelar</a>
+    </div>
+  </form>
+{% endblock %}

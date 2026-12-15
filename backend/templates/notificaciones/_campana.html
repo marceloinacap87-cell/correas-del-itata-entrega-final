@@ -1,0 +1,12 @@
+{% load sitio %}{% if request.user|trabajador %}
+<aside class="centro-campana" aria-label="Notificaciones de mi cuenta" data-notificaciones data-resumen="{% url 'notificaciones:resumen' %}" data-intervalo="{{ notificaciones_intervalo }}">
+  <div class="centro-campana-fila">
+    <a href="{% url 'notificaciones:centro' %}" class="centro-enlace"><span aria-hidden="true">🔔</span> Notificaciones <span data-contador aria-label="No leídas">{{ notificaciones_no_leidas }}</span></a>
+    <span data-actualizacion class="centro-actualizacion" role="status">Consulta la bandeja para ver tus avisos.</span>
+  </div>
+  <p data-urgentes {% if not notificaciones_urgentes %}hidden{% endif %} class="centro-urgente">
+    <strong>⚠ Acción urgente:</strong> <span data-cantidad-urgentes>{{ notificaciones_urgentes }}</span> alertas abiertas.
+    <a href="{% url 'notificaciones:centro' %}?pendientes=1&amp;prioridad=critica">Revisar pendientes</a>. Leerlas no las resuelve.
+  </p>
+</aside>
+{% endif %}

@@ -1,0 +1,372 @@
+{% extends "base.html" %}
+{% load l10n humanize django_vite %}
+
+{% block titulo %}Pedido N° {{ pedido.numero|unlocalize }}{% endblock %}
+
+{% block contenido %}
+  <p><a href="{% url 'ventas:bandeja' %}" class="inline-flex min-h-11 items-center">Volver a la bandeja</a></p>
+  {% if perms.compras.tramitar_orden %}<p class="mt-2"><a href="{% url 'disponibilidad_materiales' %}">Evaluar materiales y abastecimiento de los pedidos</a></p>{% endif %}
+
+  <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+    <h1 class="text-3xl sm:text-4xl">Pedido N° <span class="numero-pedido">{{ pedido.numero|unlocalize }}</span></h1>
+    <span class="estado estado-{{ pedido.estado }} text-base">{{ pedido.get_estado_display }}</span>
+  </div>
+  <p class="mt-2 text-lg">
+    {% if pedido.cliente.codigo %}<span class="text-tinta-suave">{{ pedido.cliente.codigo }}</span>{% endif %}
+    <span class="font-semibold">{{ pedido.cliente.razon_social }}</span>
+  </p>
+  {% if etapa_actual %}
+    <p class="mt-2 text-sm text-tinta-suave" data-etapa-actual="{{ etapa_actual.etapa }}">
+      Etapa actual: <strong class="text-tinta">{{ etapa_actual.etapa.label }}</strong>
+      · Sección: <strong class="text-tinta">{{ etapa_actual.rol_responsable.label }}</strong>
+      {% if responsable_etapa and responsable_etapa != etapa_actual.rol_responsable %}
+        <span class="estado estado-alerta ml-1">Atiende {{ responsable_etapa.label }}</span>
+      {% endif %}
+      · Desde {{ etapa_actual.desde|date:"d-m-Y H:i" }}
+    </p>
+  {% endif %}
+  {% if perms.flujo.ver_trazabilidad %}
+    <nav class="mt-4 flex flex-wrap gap-3 border-b border-borde pb-2" aria-label="Vistas del pedido">
+      <a href="{% url 'ventas:detalle' pedido.numero %}" aria-current="page" class="inline-flex min-h-11 items-center px-2 font-semibold underline">Detalle</a>
+      <a href="{% url 'ventas:trazabilidad' pedido.numero %}" class="inline-flex min-h-11 items-center px-2">Trazabilidad</a>
+    </nav>
+  {% endif %}
+
+  <section aria-labelledby="datos-titulo" class="panel mt-6 p-4 sm:p-5">
+    <h2 id="datos-titulo" class="sr-only">Datos del pedido</h2>
+    <dl class="ficha">
+      <div>
+        <dt>Canal</dt>
+        <dd>{{ pedido.get_canal_display }}</dd>
+      </div>
+      {% if pedido.semana_consumidor %}
+        <div>
+          <dt>Lote de consumidores</dt>
+          <dd>Semana del {{ pedido.semana_consumidor|date:"d-m-Y" }}</dd>
+        </div>
+      {% endif %}
+      {% for pago in pagos %}
+        <div>
+          <dt>Pago por {{ pago.get_medio_display|lower }}</dt>
+          <dd>${{ pago.monto|floatformat:"0g" }} · {{ pago.get_estado_display }}</dd>
+          {% with encargo=pago.encargo_tienda %}
+            {% if encargo.requiere_revision and encargo.conciliado_en %}
+              <dd class="font-normal text-tinta-suave">Conciliado con Webpay el {{ encargo.conciliado_en|date:"d-m-Y H:i" }}{% if encargo.conciliado_por %} por {{ encargo.conciliado_por.nombre|default:encargo.conciliado_por.correo }}{% endif %}: {{ encargo.conciliacion_motivo }}</dd>
+            {% elif encargo.requiere_revision %}
+              <dd><span class="estado estado-alerta">Requiere conciliación con Webpay</span></dd>
+            {% endif %}
+            {% if encargo.sin_material %}
+              <dd><span class="estado estado-alerta">Pagado sin material reservado: revisar materiales</span></dd>
+              <dd class="font-normal text-tinta-suave">{{ encargo.sin_material_detalle }}. El pedido quedó confirmado; no hay reembolso automático.</dd>
+            {% endif %}
+          {% endwith %}
+        </div>
+      {% endfor %}
+      {% if contacto_tienda %}
+        <div><dt>Contacto de entrega</dt><dd>{{ contacto_tienda.correo }} · {{ contacto_tienda.telefono }}</dd></div>
+        <div><dt>Dirección de entrega</dt><dd>{{ pedido.cliente.direccion }}, {{ pedido.cliente.ciudad }}</dd></div>
+      {% endif %}
+      <div>
+        <dt>Fecha solicitada</dt>
+        <dd>{% if pedido.fecha_solicitada %}{{ pedido.fecha_solicitada|date:"d-m-Y" }}{% else %}<span class="font-normal text-tinta-suave">Sin fecha</span>{% endif %}</dd>
+      </div>
+      <div>
+        <dt>Fecha sugerida</dt>
+        <dd>{% if pedido.fecha_sugerida %}{{ pedido.fecha_sugerida|date:"d-m-Y" }}{% else %}<span class="font-normal text-tinta-suave">Aún sin evaluar</span>{% endif %}</dd>
+      </div>
+      <div>
+        <dt>Fecha comprometida</dt>
+        <dd>{% if pedido.fecha_comprometida %}{{ pedido.fecha_comprometida|date:"d-m-Y" }}{% else %}<span class="font-normal text-tinta-suave">Sin comprometer</span>{% endif %}</dd>
+      </div>
+      <div>
+        <dt>Prioridad</dt>
+        <dd>{% if pedido.prioridad %}{{ pedido.prioridad }}{% else %}<span class="font-normal text-tinta-suave">Normal</span>{% endif %}</dd>
+      </div>
+      <div>
+        <dt>Registrado</dt>
+        <dd>
+          {{ pedido.creado_en|date:"d-m-Y H:i" }}
+          {% if pedido.creado_por %}<span class="block font-normal text-tinta-suave">por {{ pedido.creado_por.nombre|default:pedido.creado_por.correo }}</span>{% endif %}
+        </dd>
+      </div>
+    </dl>
+  </section>
+
+  {% for pago in pagos %}
+    {% if puede_conciliar and pago.encargo_tienda.requiere_revision and not pago.encargo_tienda.conciliado_en %}
+      <form method="post" action="{% url 'ventas:conciliar_webpay' pedido.numero %}" class="formulario panel mt-4 max-w-xl space-y-3 p-4">
+        {% csrf_token %}
+        <h2 class="text-xl">Conciliar el pago de Webpay</h2>
+        <p class="text-sm text-tinta-suave">Revisa la transacción {{ pago.encargo_tienda.orden_webpay }} en el portal de Transbank. Marcarla como conciliada no reactiva el pedido ni mueve dinero: solo deja constancia y la saca del aviso de la bandeja.</p>
+        <label for="motivo-conciliacion">Qué verificaste en Webpay</label>
+        <input id="motivo-conciliacion" name="motivo" maxlength="200" required>
+        <button class="boton boton-secundario" type="submit">Marcar conciliado</button>
+      </form>
+    {% endif %}
+  {% endfor %}
+
+  <nav class="mt-4 flex flex-wrap gap-2" aria-label="Gestión del pedido">
+    {% if perms.facturacion.gestionar_documentos %}<a class="boton boton-secundario" href="{% url 'ventas:documentos' pedido.numero %}">Documentos tributarios</a>{% endif %}
+    {% if perms.ventas.gestionar_cobranza %}<a class="boton boton-secundario" href="{% url 'ventas:cobranza' pedido.numero %}">Cobranza</a>{% endif %}
+    {% if perms.cuentas.ver_costos %}<a class="boton boton-secundario" href="{% url 'exportar_contabilidad' %}">Exportar ventas y compras</a>{% endif %}
+    <a class="boton boton-secundario" href="{% url 'ventas:avisos' pedido.numero %}">Avisos al cliente</a>
+    <a class="boton boton-secundario" href="{% url 'datos_personales' pedido.cliente_id %}">Datos del cliente</a>
+    {% if puede_aprobar %}<a class="boton boton-secundario" href="{% url 'ventas:cambios' pedido.numero %}">Cambios y cancelación</a>{% endif %}
+    {% if perms.cuentas.ver_bitacora %}<a class="boton boton-secundario" href="{% url 'ventas:costo_real' pedido.numero %}">Consumo y costo</a>{% endif %}
+  </nav>
+
+  {% if orden_trabajo %}
+    <p class="mt-4 flex flex-wrap gap-2">
+      {% if perms.produccion.ver_ordenes %}<a class="boton boton-primario" href="{% url 'produccion:detalle' orden_trabajo.numero %}">Ver orden de trabajo {{ orden_trabajo.numero }}</a>{% endif %}
+      {% if perms.ventas.registrar_despacho %}<a class="boton boton-secundario" href="{% url 'ventas:despachos' pedido.numero %}">Despachos y entregas</a>{% endif %}
+    </p>
+  {% elif puede_preparar_orden %}
+    <p class="mt-4"><a class="boton boton-primario" href="{% url 'produccion:preparar' pedido.numero %}">Preparar orden de trabajo</a></p>
+  {% endif %}
+
+  {% if puede_evaluar or explicacion_fecha %}
+    <section class="panel mt-6 max-w-3xl p-4" aria-labelledby="evaluacion-titulo">
+      <h2 id="evaluacion-titulo" class="text-xl">Evaluación de entrega</h2>
+      {% if explicacion_fecha %}
+        <p class="mt-2">Factor limitante: {{ explicacion_fecha }}.</p>
+        {% if holgura is not None %}<p class="mt-1">Holgura frente a la fecha solicitada: {{ holgura }} días.</p>{% endif %}
+      {% endif %}
+      {% if puede_evaluar %}
+        {# Isla React del evaluador (CU-04 a CU-06): calcula sin guardar. Sin JavaScript queda el formulario y las páginas de alternativas y simulación. #}
+        <div id="isla-evaluador" class="mt-3"></div>
+        <form method="post" action="{% url 'ventas:evaluar' pedido.numero %}" class="mt-3">
+          {% csrf_token %}
+          <button class="boton boton-secundario" type="submit">{% if pedido.fecha_sugerida %}Volver a evaluar{% else %}Evaluar fecha de entrega{% endif %}</button>
+        </form>
+        {% if pedido.fecha_sugerida %}
+          <p class="mt-3"><a href="{% url 'ventas:alternativas' pedido.numero %}">Comparar alternativas{% if perms.cuentas.ver_costos %} y margen{% endif %}</a></p>
+        {% endif %}
+      {% endif %}
+    </section>
+  {% endif %}
+
+  {# Isla React del simulador de urgencias (CU-08): calcula sin guardar, para pedidos por evaluar o ya programados (ESTADOS_SIMULABLES). Sin JavaScript queda el enlace a la página de simulación. #}
+  {% if puede_aprobar %}{% if pedido.estado == "pendiente_revision" or pedido.estado == "evaluado" or pedido.estado == "aprobado" or pedido.estado == "confirmado" or pedido.estado == "en_produccion" or pedido.estado == "parcialmente_despachado" %}
+    <div id="isla-simulador" class="mt-6 max-w-3xl" data-numero="{{ pedido.numero|unlocalize }}" data-url="{% url 'api_simulacion' %}" data-csrf="{{ csrf_token }}">
+      <p><a class="boton boton-secundario" href="{% url 'ventas:simular' pedido.numero %}">Simular como pedido urgente</a></p>
+    </div>
+    {% if perms.planificacion.aplicar_urgencias %}<p class="mt-2 max-w-3xl text-sm"><a href="{% url 'ventas:simular' pedido.numero %}">Abrir la simulación para aplicar la urgencia</a></p>{% endif %}
+  {% endif %}{% endif %}
+
+  {% if perms.inventario.revisar_materiales and pedido.estado == "evaluado" and pedido.canal != "tienda" %}
+    <form method="post" action="{% url 'revisar_materiales_pedido' pedido.numero %}" class="formulario panel mt-6 max-w-xl space-y-3 p-4">
+      {% csrf_token %}
+      <input type="hidden" name="clave" value="{{ clave_revision }}">
+      <input type="hidden" name="volver_a" value="{% url 'ventas:detalle' pedido.numero %}">
+      <h2 class="text-xl">Revisión de materiales en Bodega</h2>
+      {% if visto_bueno_vigente and revision_materiales %}
+        <p class="aviso bg-ok-fondo text-ok">Visto bueno vigente registrado por {{ revision_materiales.usuario.nombre|default:revision_materiales.usuario.correo }} ({{ revision_materiales.creada_en|date:"d-m-Y H:i" }}).</p>
+      {% elif revision_materiales and revision_materiales.resultado == "faltante" %}
+        <p class="aviso bg-alerta-fondo text-alerta">Faltante informado por {{ revision_materiales.usuario.nombre|default:revision_materiales.usuario.correo }} · Reposición estimada: {{ revision_materiales.fecha_reposicion|date:"d-m-Y" }}.</p>
+      {% endif %}
+      <label for="resultado-revision">Resultado de la revisión</label>
+      <select id="resultado-revision" name="resultado">
+        <option value="visto_bueno"{% if not materiales_pedido.hay_faltantes %} selected{% endif %}>Dar visto bueno de materiales</option>
+        <option value="faltante"{% if materiales_pedido.hay_faltantes %} selected{% endif %}>Informar faltante de materiales</option>
+      </select>
+      <label for="fecha-reposicion">Fecha estimada de reposición (si informas faltante)</label>
+      <input id="fecha-reposicion" name="fecha_reposicion" type="date" value="{{ revision_materiales.fecha_reposicion|date:'Y-m-d' }}">
+      <label for="motivo-revision">Observación de Bodega</label>
+      <input id="motivo-revision" name="motivo" maxlength="200" value="{{ revision_materiales.motivo }}">
+      <button class="boton boton-secundario" type="submit">Registrar revisión de Bodega</button>
+    </form>
+  {% endif %}
+
+  {% if puede_aprobar %}
+    {% if pedido.estado == "evaluado" and pedido.fecha_sugerida %}
+      <form method="post" action="{% url 'ventas:decidir_propuesta' pedido.numero %}" class="formulario panel mt-6 max-w-xl space-y-3 p-4">
+        {% csrf_token %}
+        <input type="hidden" name="accion" value="aprobar">
+        <h2 class="text-xl">Aprobar y reservar materiales</h2>
+        {% if visto_bueno_vigente and revision_materiales %}
+          <p class="aviso bg-ok-fondo text-ok">Visto bueno de materiales confirmado por Bodega ({{ revision_materiales.usuario.nombre|default:revision_materiales.usuario.correo }}).</p>
+        {% elif pedido.canal != "tienda" %}
+          <p class="aviso bg-alerta-fondo text-alerta">
+            {% if revision_materiales and revision_materiales.resultado == "faltante" %}
+              Bodega informó faltante de materiales (reposición estimada {{ revision_materiales.fecha_reposicion|date:"d-m-Y" }}).
+            {% else %}
+              Este pedido aún no tiene visto bueno vigente de Bodega.
+            {% endif %}
+          </p>
+          <label><input type="checkbox" name="sin_visto_bueno" value="true"> Aprobar sin visto bueno de Bodega (excepción con motivo)</label>
+        {% endif %}
+        <label for="fecha-propuesta">Fecha de entrega</label>
+        <input id="fecha-propuesta" name="fecha" type="date" value="{{ pedido.fecha_sugerida|date:'Y-m-d' }}" required>
+        <label for="motivo-cambio">Motivo si cambias la fecha, apruebas sin visto bueno o autorizas un exceso de crédito</label>
+        <input id="motivo-cambio" name="motivo" maxlength="200">
+        {% if credito.excede %}
+          <p class="aviso bg-alerta-fondo text-alerta">El pedido supera el cupo de crédito registrado.</p>
+          <label><input type="checkbox" name="autoriza_credito" value="true"> Autorizo el exceso de crédito</label>
+        {% endif %}
+        <button class="boton boton-primario" type="submit">Aprobar y reservar</button>
+      </form>
+    {% elif pedido.estado == "aprobado" %}
+      <form method="post" action="{% url 'ventas:decidir_propuesta' pedido.numero %}" class="panel mt-6 max-w-xl space-y-3 p-4">
+        {% csrf_token %}
+        <input type="hidden" name="accion" value="confirmar">
+        {% if pedido.vence_propuesta %}<p>Propuesta vigente hasta {{ pedido.vence_propuesta|date:"d-m-Y H:i" }}.</p>{% endif %}
+        <button class="boton boton-primario" type="submit">Registrar aceptación del cliente</button>
+      </form>
+      <form method="post" action="{% url 'ventas:decidir_propuesta' pedido.numero %}" class="formulario panel mt-6 max-w-xl space-y-3 p-4">
+        {% csrf_token %}
+        <h2 class="text-xl">Cerrar propuesta y liberar materiales</h2>
+        <label for="estado-propuesta">Decisión</label>
+        <select id="estado-propuesta" name="estado">
+          <option value="rechazado">Registrar rechazo del cliente</option>
+          <option value="cancelado">Cancelar pedido</option>
+        </select>
+        <label for="motivo-cierre">Motivo</label>
+        <input id="motivo-cierre" name="motivo" maxlength="200" required>
+        <button class="boton boton-secundario" type="submit">Cerrar propuesta</button>
+      </form>
+    {% endif %}
+  {% endif %}
+
+  <section aria-labelledby="lineas-titulo" class="mt-8">
+    <div class="flex flex-wrap items-baseline justify-between gap-2">
+      <h2 id="lineas-titulo" class="text-2xl">Correas del pedido</h2>
+      <p class="text-tinta-suave"><span class="font-semibold text-tinta">{{ total_correas|intcomma }}</span> correa{{ total_correas|pluralize }} en {{ lineas|length }} línea{{ lineas|length|pluralize }}</p>
+    </div>
+
+    <div class="panel mt-3 overflow-x-auto">
+      <table class="tabla min-w-[34rem]">
+        <caption class="sr-only">Líneas del pedido N° {{ pedido.numero|unlocalize }}</caption>
+        <thead>
+          <tr>
+            <th scope="col">Producto</th>
+            <th scope="col">Color</th>
+            <th scope="col" class="cifra">Largo</th>
+            <th scope="col" class="cifra">Cantidad</th>
+            {% if puede_ver_precios %}
+              <th scope="col" class="cifra">Precio neto</th>
+              <th scope="col" class="cifra">Subtotal</th>
+            {% endif %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for linea in lineas %}
+            <tr>
+              <td>
+                <span class="mr-1 text-sm text-tinta-suave">{{ linea.variante.producto.codigo }}</span>
+                <span class="font-semibold">{{ linea.variante.producto.nombre }}</span>
+              </td>
+              <td>{{ linea.variante.get_color_display }}</td>
+              <td class="cifra">{{ linea.variante.largo_cm }} cm</td>
+              <td class="cifra">{{ linea.cantidad|intcomma }}</td>
+              {% if puede_ver_precios %}
+                <td class="cifra">${{ linea.precio_neto|floatformat:"0g" }}</td>
+                <td class="cifra">${{ linea.subtotal|floatformat:"0g" }}</td>
+              {% endif %}
+            </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row" colspan="3" class="text-left">Total</th>
+            <td class="cifra">{{ total_correas|intcomma }}</td>
+            {% if puede_ver_precios %}
+              <td></td>
+              <td class="cifra">${{ total_neto|floatformat:"0g" }} <span class="block text-sm font-normal text-tinta-suave">neto, sin IVA</span></td>
+            {% endif %}
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </section>
+
+  {% load reservas_inventario %}
+  {% faltantes_reserva pedido as faltantes_merma %}
+  {% if materiales_pedido or faltantes_merma %}
+    <section aria-labelledby="materiales-titulo" class="mt-10">
+      <h2 id="materiales-titulo" class="text-2xl">Materiales que exige el pedido</h2>
+      {% if faltantes_merma %}
+        <div class="aviso mt-3 bg-peligro-fondo text-peligro" role="status">
+          <p class="font-semibold">Faltante de reserva por merma en taller</p>
+          <p class="mt-1 text-sm">Una merma real o un conteo aprobado descontó parte de la reserva de este pedido, o se cortó material sin existencia registrada. Una compra recibida o un ajuste positivo concilian solo hasta la cantidad que entró; un conteo aprobado concilia lo ya cortado. Mientras quede faltante, aunque sea parcial, la alerta de compra del material sigue abierta.</p>
+          <ul class="mt-2 space-y-1">
+            {% for reserva in faltantes_merma %}
+              <li>
+                <span class="font-semibold">{{ reserva.material.nombre }}</span> ({{ reserva.material.codigo }}):
+                descontado {{ reserva.descontada|floatformat:"-2g" }}, faltan {{ reserva.faltante|floatformat:"-2g" }} sin conciliar{% if reserva.por_cortar %} ({{ reserva.por_cortar|floatformat:"-2g" }} para los cortes pendientes){% endif %}{% if reserva.sin_cubrir %}, {{ reserva.sin_cubrir|floatformat:"-2g" }} ya cortado sin existencia registrada{% endif %}{% if reserva.recuperada %}, {{ reserva.recuperada|floatformat:"-2g" }} cubierto con stock libre{% endif %}{% if reserva.conciliada_cantidad %}, {{ reserva.conciliada_cantidad|floatformat:"-2g" }} conciliado con compras, ajustes o conteos{% endif %}.
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+      {% if materiales_pedido %}
+      <p class="mt-1 max-w-prose text-sm text-tinta-suave">
+        Lo requerido incluye 5 % de holgura en el cuero. El saldo para este pedido incluye su propia reserva, cuando existe.
+      </p>
+
+      {% if materiales_pedido.hay_faltantes %}
+        <p class="aviso mt-3 bg-peligro-fondo font-semibold text-peligro">Faltan materiales: con el stock disponible no alcanza para este pedido.</p>
+      {% elif materiales_pedido.lineas and not materiales_pedido.sin_lista %}
+        <p class="aviso mt-3 bg-ok-fondo font-semibold text-ok">El stock disponible alcanza para este pedido.</p>
+      {% endif %}
+
+      {% if materiales_pedido.sin_lista %}
+        <div class="aviso mt-3 bg-alerta-fondo text-alerta">
+          <p class="font-semibold">Estas variantes no tienen lista de materiales vigente, así que sus materiales no se pudieron calcular:</p>
+          <ul class="mt-1 list-disc pl-5">
+            {% for variante in materiales_pedido.sin_lista %}<li>{{ variante }}</li>{% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+
+      {% if materiales_pedido.lineas %}
+        <div class="panel mt-3">
+          <table class="tabla tabla-apilable">
+            <caption class="sr-only">Materiales requeridos por el pedido N° {{ pedido.numero|unlocalize }} frente al stock disponible</caption>
+            <thead>
+              <tr>
+                <th scope="col">Material</th>
+                <th scope="col" class="cifra">Requerido</th>
+                <th scope="col" class="cifra">Disponible</th>
+                <th scope="col" class="cifra">Falta</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for linea in materiales_pedido.lineas %}
+                <tr{% if linea.faltante > 0 %} class="fila-faltante"{% endif %}>
+                  <td>
+                    <span class="font-semibold">{{ linea.material.nombre }}</span>
+                    <span class="block text-sm text-tinta-suave">{{ linea.material.codigo }}, en {% if linea.material.unidad == "piel" %}pieles{% else %}unidades{% endif %}</span>
+                    {% if linea.supera_tope_mensual %}
+                      <span class="estado estado-alerta">Supera el tope mensual de {{ linea.material.tope_mensual|floatformat:"-2g" }}</span>
+                    {% endif %}
+                  </td>
+                  <td class="cifra" data-etiqueta="Requerido">{{ linea.requerido|floatformat:linea.formato }}</td>
+                  <td class="cifra" data-etiqueta="Disponible">{{ linea.disponible|floatformat:linea.formato }}</td>
+                  <td class="cifra" data-etiqueta="Falta">
+                    {% if linea.faltante > 0 %}
+                      <span class="estado estado-peligro">Faltan {{ linea.faltante|floatformat:linea.formato }}</span>
+                      <span class="mt-1 block text-sm">Comprar {{ linea.a_comprar }} {% if linea.material.unidad == "piel" %}piel{{ linea.a_comprar|pluralize:"es" }}{% else %}unidad{{ linea.a_comprar|pluralize:"es" }}{% endif %}</span>
+                    {% else %}
+                      <span class="text-tinta-suave">Alcanza</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% endif %}
+      {% endif %}
+    </section>
+  {% endif %}
+{% endblock %}
+
+{% block islas %}
+  {% if datos_evaluador %}
+    {{ datos_evaluador|json_script:"datos-evaluador" }}
+    {% vite_asset 'src/evaluador/main.tsx' nonce=request.csp_nonce %}
+  {% endif %}
+  {% if puede_aprobar %}
+    {% vite_asset 'src/simulador/main.tsx' nonce=request.csp_nonce %}
+  {% endif %}
+{% endblock %}

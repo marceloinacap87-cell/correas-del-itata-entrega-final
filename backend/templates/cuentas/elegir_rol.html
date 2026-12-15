@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block titulo %}Elige tu rol{% endblock %}
+
+{% block contenido %}
+  <section class="panel mx-auto max-w-xl p-5" aria-labelledby="titulo-elegir-rol">
+    <h1 id="titulo-elegir-rol" class="text-3xl">Elige tu rol</h1>
+    <form method="post" action="{% url 'cambiar_rol_activo' %}" class="formulario mt-4">
+      {% csrf_token %}
+      <label for="rol-ingreso">Rol para esta sesión</label>
+      <select name="rol" id="rol-ingreso" required>
+        <option value="">Selecciona un rol</option>
+        {% for valor, etiqueta in opciones %}
+          <option value="{{ valor }}">{{ etiqueta }}</option>
+        {% endfor %}
+      </select>
+      <button class="boton boton-primario" type="submit">Continuar</button>
+    </form>
+  </section>
+{% endblock %}

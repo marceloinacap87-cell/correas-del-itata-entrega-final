@@ -1,0 +1,3 @@
+{% extends "base.html" %}
+{% block titulo %}Confirma tu identidad{% endblock %}
+{% block contenido %}<section class="prosa max-w-3xl mx-auto"><h1>Confirma tu identidad</h1><p>Para exportar datos, cerrar la cuenta o desconectar Google, vuelve a identificarte. Después deberás confirmar la acción.</p><form method="post" action="{{ url_google }}">{% csrf_token %}<button type="submit" class="boton">Confirmar con Google</button></form><p><a href="{% url 'privacidad:centro' %}">Volver a mis derechos</a></p></section>{% endblock %}

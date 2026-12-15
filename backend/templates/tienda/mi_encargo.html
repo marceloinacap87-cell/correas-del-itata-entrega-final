@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load l10n humanize %}
+{% block titulo %}Encargo N° {{ pedido.numero|unlocalize }}{% endblock %}
+{% block contenido %}
+  <p><a href="{% url 'mi_cuenta' %}">Volver a Mi cuenta</a></p>
+  <h1 class="mt-3 text-3xl sm:text-4xl">Encargo N° {{ pedido.numero|unlocalize }}</h1>
+  <p class="mt-2"><span class="estado {{ pedido.estado_cliente.clase }}">{{ pedido.estado_cliente.texto }}</span></p>
+  <p class="mt-2 max-w-prose text-tinta-suave">{{ pedido.estado_cliente.descripcion }}</p>
+  {% if pedido.rotulo_fecha %}
+    <p class="mt-2"><span class="font-semibold">{{ pedido.rotulo_fecha }}:</span> {% if pedido.fecha_para_cliente %}{{ pedido.fecha_para_cliente|date:"d-m-Y" }}{% else %}por confirmar{% endif %}</p>
+  {% endif %}
+  <section class="panel mt-6 p-4 sm:p-5" aria-labelledby="titulo-correas">
+    <h2 id="titulo-correas" class="text-xl">Correas ({{ total_correas|intcomma }})</h2>
+    <ul class="mt-3 space-y-2">
+      {% for linea in lineas %}
+        <li>{{ linea.cantidad|intcomma }} × {{ linea.variante.producto.nombre }} · {{ linea.variante.get_color_display }} · {{ linea.variante.largo_cm }} cm</li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endblock %}

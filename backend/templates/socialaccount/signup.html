@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titulo %}Completar registro con Google{% endblock %}
+{% block contenido %}
+<section class="mx-auto max-w-xl" aria-labelledby="registro-google">
+  <h1 id="registro-google" class="text-3xl">Completar registro con Google</h1>
+  <p class="mt-3">Confirma tu nombre y revisa la política de privacidad para crear tu cuenta de cliente.</p>
+  <p class="mt-3"><a href="{% url 'sitio:privacidad' %}" target="_blank" rel="noopener">Leer la política de privacidad</a></p>
+  <form method="post" action="{% url 'socialaccount_signup' %}" class="formulario panel mt-6 space-y-4 p-5">
+    {% csrf_token %}
+    {{ form.as_div }}
+    {% if redirect_field_value %}<input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}">{% endif %}
+    <button type="submit" class="boton boton-primario">Crear mi cuenta de cliente</button>
+  </form>
+</section>
+{% endblock %}

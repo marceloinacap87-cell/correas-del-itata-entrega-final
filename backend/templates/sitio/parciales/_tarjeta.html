@@ -1,0 +1,33 @@
+{% load l10n %}
+{% load sitio %}
+{# Tarjeta de un producto del catálogo público (TarjetaProducto). #}
+<li class="tarjeta-producto" data-categoria="{{ tarjeta.categoria.slug|default:'' }}">
+  <div class="tarjeta-imagen">
+    {% if tarjeta.en_linea %}
+      <a class="tarjeta-imagen-enlace" href="{% url 'tienda:inicio' %}?producto={{ tarjeta.producto.pk|unlocalize }}#catalogo-tienda" aria-label="Ver en la tienda: {{ tarjeta.producto.nombre }}">
+    {% else %}
+      <a class="tarjeta-imagen-enlace" href="{% url 'sitio:producto' tarjeta.producto.slug %}" aria-label="Ver ficha: {{ tarjeta.producto.nombre }}">
+    {% endif %}
+      {% if tarjeta.foto %}
+        <img src="{{ tarjeta.foto.miniatura.url|default:tarjeta.foto.imagen.url }}" alt="{{ tarjeta.foto.texto_alternativo }}" loading="lazy" decoding="async" width="{{ tarjeta.foto.ancho }}" height="{{ tarjeta.foto.alto }}">
+      {% else %}
+        <span class="tarjeta-sin-foto" aria-hidden="true">{% include "sitio/parciales/_logo.html" %}</span>
+      {% endif %}
+    </a>
+  </div>
+  <div class="tarjeta-cuerpo">
+    <h3 class="tarjeta-titulo"><a href="{% url 'sitio:producto' tarjeta.producto.slug %}">{{ tarjeta.producto.nombre }}</a></h3>
+    {% if tarjeta.producto.descripcion %}<p class="tarjeta-descripcion">{{ tarjeta.producto.descripcion|truncatewords:24 }}</p>{% endif %}
+    <p class="tarjeta-precio">{{ tarjeta.precio.texto }}</p>
+    {% if tarjeta.en_linea %}
+      <a class="tarjeta-accion" href="{% url 'tienda:inicio' %}?producto={{ tarjeta.producto.pk|unlocalize }}#catalogo-tienda">Ver en la tienda<span class="sr-only">: {{ tarjeta.producto.nombre }}</span></a>
+    {% else %}
+      {% enlace_cotizar sitio.enlace_whatsapp tarjeta.producto.nombre as cotizar %}
+      {% if cotizar %}
+        <a class="tarjeta-accion tarjeta-accion-cotizar" href="{{ cotizar }}" target="_blank" rel="noopener noreferrer">Cotizar por WhatsApp<span class="sr-only">: {{ tarjeta.producto.nombre }} (se abre en una ventana nueva)</span></a>
+      {% else %}
+        <a class="tarjeta-accion tarjeta-accion-cotizar" href="{% url 'sitio:contacto' %}">Cotizar<span class="sr-only">: {{ tarjeta.producto.nombre }}</span></a>
+      {% endif %}
+    {% endif %}
+  </div>
+</li>

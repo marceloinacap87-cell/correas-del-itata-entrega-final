@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% load l10n %}
+
+{% block titulo %}Recepción de producto terminado en Bodega{% endblock %}
+
+{% block contenido %}
+  <p><a href="{% url 'flujo:por_atender' %}" class="inline-flex min-h-11 items-center">Volver a Por atender</a></p>
+  <h1 class="mt-2 text-3xl sm:text-4xl">Recepción de producto terminado en Bodega</h1>
+  <p class="mt-2 max-w-prose text-tinta-suave">Cuenta las correas terminadas que entrega el taller antes del despacho. Solo lo recibido conforme pasa al saldo despachable.</p>
+
+  <section class="mt-6" aria-labelledby="por-recibir-titulo">
+    <h2 id="por-recibir-titulo" class="text-2xl">Lotes por recibir</h2>
+    {% if por_recibir %}
+      <div class="mt-3 space-y-4">
+        {% for item in por_recibir %}
+          <article id="recibir-lote-{{ item.lote.pk|unlocalize }}" class="panel scroll-mt-24 p-4" data-lote-por-recibir="{{ item.lote.pk|unlocalize }}">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-xl">{{ item.lote }} · Pedido N° {{ item.lote.orden.pedido.numero|unlocalize }}</h3>
+              <span class="estado estado-alerta">{{ item.pendientes }} por recibir</span>
+            </div>
+            <p class="mt-1 text-sm text-tinta-suave">
+              {{ item.lote.orden.pedido.cliente.razon_social }} · {{ item.lote.linea_pedido.variante }}
+              · Terminadas en taller: <strong>{{ item.terminadas }}</strong>
+              · Recibidas conformes: <strong>{{ item.recibidas }}</strong>
+              {% if item.diferencia %}· Diferencia acumulada: {{ item.diferencia }}{% endif %}
+            </p>
+            <form method="post" class="formulario mt-4 max-w-xl space-y-3">
+              {% csrf_token %}
+              <input type="hidden" name="lote" value="{{ item.lote.pk|unlocalize }}">
+              <input type="hidden" name="clave" value="{{ item.clave }}">
+              <div class="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <label for="conformes-{{ item.lote.pk|unlocalize }}">Correas recibidas conformes</label>
+                  <input id="conformes-{{ item.lote.pk|unlocalize }}" name="conformes" type="number" min="0" max="{{ item.pendientes|unlocalize }}" value="{{ item.pendientes|unlocalize }}" required>
+                </div>
+                <div>
+                  <label for="diferencia-{{ item.lote.pk|unlocalize }}">Diferencia</label>
+                  <input id="diferencia-{{ item.lote.pk|unlocalize }}" name="diferencia" type="number" min="0" max="{{ item.pendientes|unlocalize }}" value="0">
+                </div>
+              </div>
+              <div>
+                <label for="motivo-dif-{{ item.lote.pk|unlocalize }}">Motivo de la diferencia (si la hay)</label>
+                <select id="motivo-dif-{{ item.lote.pk|unlocalize }}" name="motivo_diferencia">
+                  <option value="">Sin diferencia</option>
+                  {% for valor, etiqueta in motivos_diferencia %}
+                    <option value="{{ valor }}">{{ etiqueta }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div>
+                <label for="motivo-{{ item.lote.pk|unlocalize }}">Observación o causa</label>
+                <input id="motivo-{{ item.lote.pk|unlocalize }}" name="motivo" maxlength="200">
+              </div>
+              <button class="boton boton-primario" type="submit">Confirmar recepción de {{ item.lote }}</button>
+            </form>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="panel mt-3 p-4 text-tinta-suave">No hay lotes terminados pendientes de recepción en bodega.</p>
+    {% endif %}
+  </section>
+
+  <section class="mt-8" aria-labelledby="historial-recepciones-titulo">
+    <h2 id="historial-recepciones-titulo" class="text-2xl">Recepciones registradas</h2>
+    {% if historial %}
+      <div class="panel mt-3 overflow-x-auto">
+        <table class="tabla min-w-[42rem]">
+          <caption class="sr-only">Historial de recepciones de producto terminado en bodega</caption>
+          <thead>
+            <tr>
+              <th scope="col">Fecha</th>
+              <th scope="col">Lote y pedido</th>
+              <th scope="col" class="cifra">Conformes</th>
+              <th scope="col" class="cifra">Diferencia</th>
+              <th scope="col">Responsable</th>
+              <th scope="col">Detalle</th>
+              <th scope="col">Despacho</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for rec in historial %}
+              <tr>
+                <td>{{ rec.creada_en|date:"d-m-Y H:i" }}</td>
+                <td>
+                  <strong>{{ rec.lote }}</strong>
+                  <span class="block text-sm text-tinta-suave">Pedido N° {{ rec.lote.orden.pedido.numero|unlocalize }} · {{ rec.lote.orden.pedido.cliente.razon_social }}</span>
+                </td>
+                <td class="cifra">{{ rec.conformes }}</td>
+                <td class="cifra">
+                  {{ rec.diferencia }}
+                  {% if rec.motivo_diferencia %}<span class="block text-xs text-tinta-suave">{{ rec.get_motivo_diferencia_display }}</span>{% endif %}
+                </td>
+                <td>
+                  {{ rec.usuario.nombre|default:rec.usuario.correo }}
+                  {% if rec.rol %}<span class="block text-xs text-tinta-suave">{{ rec.get_rol_display }}</span>{% endif %}
+                </td>
+                <td>
+                  {% if rec.corrige_id %}<span class="estado estado-alerta">Corrige #{{ rec.corrige_id|unlocalize }}</span> {% endif %}
+                  {{ rec.motivo|default:"Recepción conforme" }}
+                </td>
+                <td>
+                  {% if perms.ventas.registrar_despacho %}
+                    <a href="{% url 'ventas:despachos' rec.lote.orden.pedido.numero %}">Gestionar despacho</a>
+                  {% else %}—{% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="mt-3 text-tinta-suave">Aún no se han registrado recepciones de producto terminado.</p>
+    {% endif %}
+  </section>
+{% endblock %}

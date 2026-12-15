@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block titulo %}Por atender{% endblock %}
+
+{% block contenido %}
+  <div class="flex flex-wrap items-baseline justify-between gap-2">
+    <h1 class="titulo-panel text-3xl sm:text-4xl">Por atender</h1>
+    <p class="text-sm text-tinta-suave">Sección activa: <strong>{{ rol_activo }}</strong></p>
+  </div>
+
+  {% if secciones_sin_persona %}
+    <div class="aviso mt-4 bg-alerta-fondo text-alerta" role="status">
+      <p>
+        Secciones sin persona asignada (sus tareas se derivan a tu bandeja):
+        <strong>{{ secciones_sin_persona|join:", " }}</strong>.
+      </p>
+    </div>
+  {% endif %}
+
+  {% if tareas %}
+    <div class="panel mt-6 overflow-x-auto">
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th scope="col">Etapa</th>
+            <th scope="col">Registro</th>
+            <th scope="col">Detalle</th>
+            <th scope="col">Desde</th>
+            <th scope="col">Acción</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for tarea in tareas %}
+            <tr>
+              <td>
+                <span class="font-semibold">{{ tarea.etapa.label }}</span>
+                {% if tarea.delegada_al_dueno %}
+                  <span class="estado estado-alerta mt-1 block">Derivada de {{ tarea.rol_seccion.label }}</span>
+                {% endif %}
+              </td>
+              <th scope="row">
+                {{ tarea.titulo }}
+                {% if tarea.referencia %}
+                  <span class="block text-sm font-normal text-tinta-suave">{{ tarea.referencia }}</span>
+                {% endif %}
+              </th>
+              <td>{{ tarea.detalle }}</td>
+              <td class="whitespace-nowrap">{{ tarea.desde|date:"d-m-Y H:i" }}</td>
+              <td>
+                <a class="boton boton-primario" href="{{ tarea.url }}">{{ tarea.texto_accion }}</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <section class="panel mt-6 p-5" aria-label="Sin pendientes">
+      <p class="text-tinta-suave">No hay tareas pendientes recibidas de otras secciones para {{ rol_activo }}.</p>
+    </section>
+  {% endif %}
+{% endblock %}

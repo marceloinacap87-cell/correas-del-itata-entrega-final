@@ -1,0 +1,20 @@
+{% comment %}
+  Barra de categorías y grilla. Los filtros son enlaces (?categoria=slug) y funcionan sin
+  JavaScript; con JavaScript se filtra en la misma página cuando la grilla está completa.
+{% endcomment %}
+{% if categorias %}
+  <nav class="barra-categorias" aria-label="Categorías de productos" data-filtros>
+    <a href="{% url 'sitio:catalogo' %}" class="boton-categoria" data-filtro="" {% if not categoria %}aria-current="true"{% endif %}>Todos</a>
+    {% for opcion in categorias %}
+      <a href="{% url 'sitio:catalogo' %}?categoria={{ opcion.slug }}" class="boton-categoria" data-filtro="{{ opcion.slug }}" {% if categoria.pk == opcion.pk %}aria-current="true"{% endif %}>{{ opcion.nombre }}</a>
+    {% endfor %}
+  </nav>
+{% endif %}
+<p class="sr-only" aria-live="polite" data-filtro-estado></p>
+{% if tarjetas %}
+  <ul class="grilla-productos" {% if catalogo_completo %}data-grilla-completa{% endif %}>
+    {% for tarjeta in tarjetas %}{% include "sitio/parciales/_tarjeta.html" %}{% endfor %}
+  </ul>
+{% else %}
+  <p class="catalogo-vacio">{% if categoria %}No hay productos publicados en {{ categoria.nombre }}. <a href="{% url 'sitio:catalogo' %}">Ver todo el catálogo</a>.{% else %}Estamos preparando el catálogo. <a href="{% url 'sitio:contacto' %}">Escríbenos</a> y te contamos qué podemos hacer para ti.{% endif %}</p>
+{% endif %}

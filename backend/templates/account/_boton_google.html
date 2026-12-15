@@ -1,0 +1,7 @@
+{% comment %}Formulario POST: allauth responde con la redirección a Google (por eso la CSP admite form-action a accounts.google.com).{% endcomment %}
+{% if google_disponible %}
+  <form method="post" action="{{ url_google }}" class="mt-4">
+    {% csrf_token %}
+    <button type="submit" class="boton boton-secundario w-full justify-center">{{ texto_google|default:"Continuar con Google" }}</button>
+  </form>
+{% endif %}

@@ -1,0 +1,22 @@
+{% extends "account/base_entrance.html" %}
+{% block head_title %}{% if tipo == "mayorista" %}Cuenta mayorista{% else %}Crear cuenta{% endif %}{% endblock head_title %}
+{% block content %}
+  <h1 class="text-3xl">{% if tipo == "mayorista" %}Cuenta mayorista{% else %}Crear cuenta al por menor{% endif %}</h1>
+  <p class="mt-2 text-tinta-suave">
+    {% if tipo == "mayorista" %}Paso 1 de 2: crea tu cuenta y verifica tu correo. Después completarás los datos de tu empresa.{% else %}Te enviaremos un código para verificar tu correo.{% endif %}
+  </p>
+
+  {% include "account/_errores_formulario.html" %}
+
+  {% url 'sitio:privacidad' as url_privacidad %}
+  <form method="post" class="formulario mt-5 space-y-4" novalidate>
+    {% csrf_token %}
+    {% include "account/_campos.html" %}
+    {{ redirect_field }}
+    <button type="submit" class="boton boton-primario w-full justify-center">Crear cuenta</button>
+  </form>
+
+  {% include "account/_boton_google.html" %}
+
+  <p class="mt-5 text-sm">¿Ya tienes cuenta? <a href="{% url 'ingreso_clientes' %}">Ingresa</a>.</p>
+{% endblock content %}

@@ -1,0 +1,118 @@
+@page {
+  size: A4;
+  margin: 14mm 14mm 16mm 14mm;
+}
+
+body {
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: #1c1917;
+  font-size: 11pt;
+  line-height: 1.45;
+  margin: 0;
+}
+
+.doc-contenedor {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.doc-barra-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #d6d3d1;
+}
+
+.doc-encabezado {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  border-bottom: 2px solid #292524;
+  padding-bottom: 10px;
+  margin-bottom: 16px;
+}
+
+.doc-marca {
+  font-size: 14pt;
+  font-weight: 700;
+  margin: 0;
+}
+
+.doc-submarca {
+  font-size: 9.5pt;
+  color: #57534e;
+  margin: 2px 0 0;
+}
+
+.doc-aviso-interno {
+  background: #fef3c7;
+  border: 1px solid #d97706;
+  color: #78350f;
+  padding: 6px 10px;
+  font-size: 9.5pt;
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+
+.doc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 16px;
+  margin-bottom: 16px;
+}
+
+.doc-campo strong {
+  display: block;
+  font-size: 8.5pt;
+  text-transform: uppercase;
+  color: #57534e;
+}
+
+.doc-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 10px 0 16px;
+}
+
+.doc-tabla th,
+.doc-tabla td {
+  border: 1px solid #d6d3d1;
+  padding: 6px 8px;
+  text-align: left;
+  font-size: 10pt;
+}
+
+.doc-tabla th {
+  background: #f5f5f4;
+  font-weight: 600;
+}
+
+.doc-num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.doc-pie {
+  margin-top: 20px;
+  padding-top: 8px;
+  border-top: 1px solid #d6d3d1;
+  font-size: 8.5pt;
+  color: #57534e;
+}
+
+@media print {
+  .doc-barra-acciones,
+  .no-imprimir {
+    display: none !important;
+  }
+
+  .doc-contenedor {
+    max-width: none;
+    padding: 0;
+  }
+}

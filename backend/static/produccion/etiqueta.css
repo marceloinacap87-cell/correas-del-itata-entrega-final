@@ -1,0 +1,46 @@
+@page {
+  size: 80mm 50mm;
+  margin: 3mm;
+}
+
+body {
+  margin: 0;
+  font: 9pt sans-serif;
+  color: #000;
+  background: #fff;
+}
+
+.etiqueta {
+  display: flex;
+  align-items: center;
+  width: 74mm;
+  min-height: 40mm;
+}
+
+img {
+  width: 33mm;
+  height: 33mm;
+  flex: 0 0 33mm;
+}
+
+.datos {
+  width: 40mm;
+  overflow-wrap: break-word;
+}
+
+h1 {
+  font-size: 12pt;
+  margin: 0 0 2mm;
+}
+
+p {
+  margin: 0 0 1mm;
+}
+
+@media screen {
+  body { padding: 12px; }
+}
+
+@media print {
+  .instrucciones { display: none; }
+}

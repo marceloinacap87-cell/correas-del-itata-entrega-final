@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+{% load l10n static %}
+{% load humanize %}
+
+{% block titulo %}Tu carro de pedido{% endblock %}
+
+{% block contenido %}
+  <p><a href="{% url 'inicio' %}" class="inline-flex min-h-11 items-center">Volver al inicio</a></p>
+
+  <h1 class="mt-2 text-3xl sm:text-4xl">Arma tu pedido</h1>
+  <p class="mt-2 text-lg">Solicitas a nombre de <span class="font-semibold">{{ cliente }}</span></p>
+
+  {% include "portal/_propuestas_para_responder.html" %}
+
+  <div class="carro-disposicion mt-6">
+    <div class="carro-principal space-y-8">
+
+      {# Tu carro #}
+      <section aria-labelledby="carro-titulo">
+        <h2 id="carro-titulo" class="text-2xl">Tu carro</h2>
+
+        {% if falta_para_minimo %}
+          <div class="aviso mt-3 bg-alerta-fondo text-alerta">
+            <p class="font-semibold">Te falta{{ falta_para_minimo|pluralize:"n" }} {{ falta_para_minimo|intcomma }} correa{{ falta_para_minimo|pluralize }} para el mínimo de {{ pedido_minimo|intcomma }}</p>
+            <p class="mt-1 text-tinta">Puedes enviar la solicitud cuando el carro sume al menos {{ pedido_minimo|intcomma }} correas en total.</p>
+          </div>
+        {% endif %}
+
+        {% if lineas_carro %}
+          <div class="panel mt-3">
+            <p id="ayuda-cantidad" class="ayuda-carro">Cambia la cantidad y pulsa Actualizar. Con cantidad 0 la correa sale del carro.</p>
+            <table class="tabla tabla-apilable tabla-carro">
+              <caption class="sr-only">Correas en tu carro</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Producto</th>
+                  <th scope="col">Color</th>
+                  <th scope="col" class="cifra">Largo</th>
+                  <th scope="col">Cantidad</th>
+                  <th scope="col"><span class="sr-only">Quitar del carro</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for linea in lineas_carro %}
+                  {% with variante=linea.variante %}
+                    <tr>
+                      <td>
+                        <span class="mr-1 text-sm text-tinta-suave">{{ variante.producto.codigo }}</span>
+                        <span class="font-semibold">{{ variante.producto.nombre }}</span>
+                      </td>
+                      <td data-etiqueta="Color">{{ variante.get_color_display }}</td>
+                      <td data-etiqueta="Largo" class="cifra">{{ variante.largo_cm }} cm</td>
+                      <td class="celda-cantidad">
+                        <form method="post" action="{% url 'portal:carro_actualizar' %}" class="formulario cantidad-linea">
+                          {% csrf_token %}
+                          <input type="hidden" name="variante" value="{{ variante.pk|unlocalize }}">
+                          <label for="cantidad-{{ variante.pk|unlocalize }}" class="etiqueta-cantidad">Cantidad<span class="sr-only"> de {{ variante.producto.codigo }} {{ variante.producto.nombre }}, {{ variante.get_color_display }}, {{ variante.largo_cm }} cm</span></label>
+                          <input type="number" id="cantidad-{{ variante.pk|unlocalize }}" name="cantidad" value="{{ linea.cantidad|unlocalize }}" min="0" step="1" inputmode="numeric" required aria-describedby="ayuda-cantidad">
+                          <button type="submit" class="boton boton-secundario">Actualizar</button>
+                        </form>
+                      </td>
+                      <td class="celda-quitar">
+                        <form method="post" action="{% url 'portal:carro_quitar' variante.pk %}">
+                          {% csrf_token %}
+                          <button type="submit" class="boton boton-secundario" aria-label="Quitar {{ variante.producto.codigo }} {{ variante.producto.nombre }}, {{ variante.get_color_display }}, {{ variante.largo_cm }} cm">Quitar</button>
+                        </form>
+                      </td>
+                    </tr>
+                  {% endwith %}
+                {% endfor %}
+              </tbody>
+            </table>
+            <p class="total-solicitud">Total: {{ total_correas|intcomma }} correa{{ total_correas|pluralize }}</p>
+          </div>
+        {% else %}
+          <div class="panel carro-vacio mt-3">
+            <p class="font-semibold">Tu carro está vacío.</p>
+            <p class="mt-1 text-tinta-suave">Agrega las correas que necesitas con el formulario de abajo. El pedido mínimo es de {{ pedido_minimo|intcomma }} correas en total.</p>
+          </div>
+        {% endif %}
+      </section>
+
+      {# Agregar correas #}
+      <section aria-labelledby="agregar-titulo">
+        <h2 id="agregar-titulo" class="text-2xl">Agregar correas</h2>
+        <form method="post" action="{% url 'portal:carro_agregar' %}" class="formulario panel mt-3 p-4 sm:p-5">
+          {% csrf_token %}
+          {% if formulario_agregar.non_field_errors %}
+            <div class="aviso errores-formulario mb-4 bg-peligro-fondo text-peligro" role="alert">
+              {{ formulario_agregar.non_field_errors }}
+            </div>
+          {% endif %}
+          <p class="ayuda mb-4">Elige producto, color y largo, y la cantidad. Si esa correa ya está en tu carro, la cantidad se suma a la que tenías.</p>
+          <div class="agregar-campos">
+            {% with campo=formulario_agregar.variante %}
+              <div class="campo-variante">
+                <label for="{{ campo.id_for_label }}" class="mb-1 block">Producto, color y largo</label>
+                {{ campo }}
+                {% if campo.help_text %}<p id="{{ campo.auto_id }}_helptext" class="ayuda mt-1">{{ campo.help_text }}</p>{% endif %}
+                {% if campo.errors %}<p id="{{ campo.auto_id }}_error" class="error-campo">{{ campo.errors|join:" " }}</p>{% endif %}
+              </div>
+            {% endwith %}
+            {% with campo=formulario_agregar.cantidad %}
+              <div class="campo-cantidad">
+                <label for="{{ campo.id_for_label }}" class="mb-1 block">Cantidad</label>
+                {{ campo }}
+                {% if campo.help_text %}<p id="{{ campo.auto_id }}_helptext" class="ayuda mt-1">{{ campo.help_text }}</p>{% endif %}
+                {% if campo.errors %}<p id="{{ campo.auto_id }}_error" class="error-campo">{{ campo.errors|join:" " }}</p>{% endif %}
+              </div>
+            {% endwith %}
+            <div class="campo-boton">
+              <button type="submit" class="boton boton-primario w-full">Agregar al carro</button>
+            </div>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <div class="carro-lateral space-y-8">
+
+      {# La fecha estimada: el dato central de HU-03 #}
+      <section aria-labelledby="estimacion-titulo" class="estimacion">
+        <h2 id="estimacion-titulo" class="estimacion-rotulo">Fecha estimada</h2>
+        {% if estimacion %}
+          <p class="estimacion-fecha">
+            <span class="estimacion-entrega">Entrega estimada:</span>
+            <span class="estimacion-dia">{{ estimacion.fecha_entrega|date:"l d-m-Y" }}</span>
+          </p>
+          <p class="mt-1 font-semibold">En unos {{ estimacion.dias_habiles }} día{{ estimacion.dias_habiles|pluralize }} hábil{{ estimacion.dias_habiles|pluralize:"es" }}</p>
+          {% if estimacion.explicacion %}<p class="mt-2">{{ estimacion.explicacion }}</p>{% endif %}
+          <p class="estimacion-nota">
+            Es una estimación según la carga actual del taller. La fecha real se confirma cuando la empresa revise tu solicitud.
+          </p>
+        {% else %}
+          <p class="mt-2 font-semibold">{{ motivo_sin_estimacion|default:"Agrega correas para ver una fecha estimada." }}</p>
+          <p class="estimacion-nota">La estimación se calcula con la carga actual del taller y se actualiza cada vez que cambias el carro.</p>
+        {% endif %}
+      </section>
+
+      {# Enviar #}
+      <section aria-labelledby="enviar-titulo">
+        <h2 id="enviar-titulo" class="text-2xl">Enviar la solicitud</h2>
+        <form method="post" action="{% url 'portal:solicitar' %}" class="formulario panel mt-3 space-y-4 p-4 sm:p-5">
+          {% csrf_token %}
+          {{ formulario_envio.clave_operacion }}
+
+          {% if formulario_envio.non_field_errors or formulario_envio.clave_operacion.errors %}
+            <div class="aviso errores-formulario bg-peligro-fondo text-peligro" role="alert">
+              <p class="font-semibold">Revisa la solicitud antes de enviarla:</p>
+              {{ formulario_envio.non_field_errors }}
+              {{ formulario_envio.clave_operacion.errors }}
+            </div>
+          {% elif formulario_envio.errors %}
+            <div class="aviso bg-peligro-fondo text-peligro" role="alert">
+              <p class="font-semibold">Hay datos por corregir. Revisa los campos marcados.</p>
+            </div>
+          {% endif %}
+
+          {% with campo=formulario_envio.fecha_solicitada %}
+            <div>
+              <label for="{{ campo.id_for_label }}" class="mb-1 block">Fecha preferida <span class="font-normal text-tinta-suave">(opcional)</span></label>
+              {{ campo }}
+              {% if campo.help_text %}<p id="{{ campo.auto_id }}_helptext" class="ayuda mt-1">{{ campo.help_text }}</p>{% endif %}
+              {% if campo.errors %}<p id="{{ campo.auto_id }}_error" class="error-campo">{{ campo.errors|join:" " }}</p>{% endif %}
+            </div>
+          {% endwith %}
+
+          <div class="enviar-acciones">
+            {% if puede_enviar %}
+              <button type="submit" class="boton boton-primario boton-enviar">Enviar solicitud</button>
+            {% else %}
+              <button type="submit" class="boton boton-primario boton-enviar" disabled aria-describedby="motivo-no-enviar">Enviar solicitud</button>
+              <p id="motivo-no-enviar" class="motivo-no-enviar">
+                {% if not lineas_carro %}
+                  Agrega correas al carro para poder enviar.
+                {% elif falta_para_minimo %}
+                  Te falta{{ falta_para_minimo|pluralize:"n" }} {{ falta_para_minimo|intcomma }} correa{{ falta_para_minimo|pluralize }} para el mínimo de {{ pedido_minimo|intcomma }}.
+                {% else %}
+                  Revisa tu carro antes de enviar.
+                {% endif %}
+              </p>
+            {% endif %}
+          </div>
+        </form>
+
+        <div class="aviso mt-4 bg-info-fondo text-info">
+          <p class="font-semibold">Qué pasa después</p>
+          <p class="mt-1 text-tinta">
+            Tu solicitud queda pendiente de revisión. La empresa revisa capacidad y materiales y te propone una fecha;
+            nada queda confirmado hasta entonces.
+          </p>
+        </div>
+      </section>
+    </div>
+  </div>
+{% endblock %}
+
+{% block islas %}
+  <script src="{% static 'flujo/traspasos.js' %}" defer></script>
+{% endblock %}

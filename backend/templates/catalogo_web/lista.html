@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block titulo %}Catálogo web{% endblock %}
+
+{% block contenido %}
+  <nav class="mb-4 flex flex-wrap gap-2" aria-label="Catálogo web">
+    <a class="boton boton-primario" href="{% url 'catalogo_web:producto_nuevo' %}">Agregar producto</a>
+    <a class="boton boton-secundario" href="{% url 'catalogo_web:categorias' %}">Categorías</a>
+    <a class="boton boton-secundario" href="{% url 'catalogo_web:colores' %}">Colores de cuero</a>
+    <a class="boton boton-secundario" href="{% url 'sitio:configurar' %}">Configurar el sitio</a>
+  </nav>
+  <h1 class="text-3xl sm:text-4xl">Catálogo web</h1>
+  <p class="mt-2 max-w-prose text-tinta-suave">Decide qué productos se muestran en el sitio y cómo se ofrecen. Un producto se vende en línea solo si el taller puede programarlo; si deja de cumplirlo, el sitio lo muestra para cotizar y la tienda no lo ofrece.</p>
+
+  <div class="panel mt-6 overflow-x-auto">
+    <table class="tabla tabla-apilable">
+      <caption class="sr-only">Productos del catálogo por categoría y orden, con su modo de venta, precio a mostrar y estado</caption>
+      <thead>
+        <tr>
+          <th scope="col">Producto</th>
+          <th scope="col">Categoría</th>
+          <th scope="col" class="cifra">Orden</th>
+          <th scope="col">Modo</th>
+          <th scope="col">Precio a mostrar</th>
+          <th scope="col">Estado</th>
+          <th scope="col">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for fila in filas %}
+          {% with p=fila.producto %}
+          <tr>
+            <th scope="row">
+              <a href="{% url 'catalogo_web:producto' p.pk %}">{{ p.codigo }} · {{ p.nombre }}</a>
+              {% if p.es_prueba %}<span class="ml-1 text-sm text-alerta">(prueba)</span>{% endif %}
+              <span class="block text-sm text-tinta-suave">{{ p.num_fotos }} foto{{ p.num_fotos|pluralize }}</span>
+            </th>
+            <td>{{ p.categoria.nombre|default:"Sin categoría" }}</td>
+            <td class="cifra">{{ p.orden }}</td>
+            <td>
+              {{ p.get_modo_venta_display }}
+              {% if fila.faltan %}<span class="block text-sm text-alerta">No se vende en línea: {{ fila.faltan|join:"; " }}.</span>{% endif %}
+            </td>
+            <td>{{ fila.precio.texto }}</td>
+            <td>{% if not p.activo %}Inactivo{% elif p.publicado_web %}Publicado{% else %}Oculto{% endif %}</td>
+            <td>
+              <form method="post" action="{% url 'catalogo_web:publicar' p.pk %}" class="flex flex-wrap items-end gap-2">
+                {% csrf_token %}
+                <input type="hidden" name="volver" value="lista">
+                <input type="hidden" name="publicar" value="{% if p.publicado_web %}0{% else %}1{% endif %}">
+                <label class="text-sm">Motivo <span class="sr-only">para {% if p.publicado_web %}ocultar{% else %}publicar{% endif %} {{ p.codigo }}</span>
+                  <input type="text" name="motivo" maxlength="120" required class="block">
+                </label>
+                <button type="submit" class="boton boton-secundario">{% if p.publicado_web %}Ocultar{% else %}Publicar{% endif %} <span class="sr-only">{{ p.codigo }}</span></button>
+              </form>
+            </td>
+          </tr>
+          {% endwith %}
+        {% empty %}
+          <tr><td colspan="7">Aún no hay productos.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <section class="mt-8" aria-labelledby="categorias-titulo">
+    <h2 id="categorias-titulo" class="text-2xl">Categorías</h2>
+    <ul class="mt-3 flex flex-wrap gap-2">
+      {% for categoria in categorias %}
+        <li class="panel px-3 py-2">{{ categoria.orden }}. {{ categoria.nombre }} · {{ categoria.num }} producto{{ categoria.num|pluralize }}{% if not categoria.activa %} · oculta{% endif %}</li>
+      {% empty %}
+        <li>Aún no hay categorías.</li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endblock %}

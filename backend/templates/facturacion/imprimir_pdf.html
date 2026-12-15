@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+{% load l10n %}{# PDF adjunto al correo del documento tributario; estilos en static/facturacion/factura_pdf.css. #}
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <title>{{ documento.get_tipo_display }} N.º {{ factura.folio|unlocalize }}</title>
+</head>
+<body>
+  {% include "facturacion/_factura.html" %}
+</body>
+</html>

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block titulo %}Crear cuenta{% endblock %}
+{% block contenido %}
+  <h1 class="text-3xl sm:text-4xl">Crea tu cuenta de cliente</h1>
+  <p class="mt-2 max-w-prose text-tinta-suave">Elige cómo comprarás en {{ nombre_sitio }}. ¿Ya tienes cuenta? <a href="{{ url_ingreso }}">Ingresa</a>.</p>
+
+  <div class="mt-6 grid gap-4 md:grid-cols-2">
+    <section class="panel p-4 sm:p-6" aria-labelledby="opcion-por-menor">
+      <h2 id="opcion-por-menor" class="text-2xl">Al por menor</h2>
+      <p class="mt-2 text-tinta-suave">Para comprar correas para ti en la tienda en línea. Verificamos tu correo con un código.</p>
+      <p class="mt-4"><a href="{{ url_por_menor }}" class="boton boton-primario">Crear cuenta con mi correo</a></p>
+      {% with url_google=url_google_por_menor %}{% include "account/_boton_google.html" %}{% endwith %}
+    </section>
+    <section class="panel p-4 sm:p-6" aria-labelledby="opcion-mayorista">
+      <h2 id="opcion-mayorista" class="text-2xl">Mayorista</h2>
+      <p class="mt-2 text-tinta-suave">Para empresas que compran en volumen. Primero creas tu cuenta y luego completas los datos de tu empresa. La revisamos antes de habilitar los precios mayoristas; mientras tanto puedes comprar al por menor.</p>
+      <p class="mt-4"><a href="{{ url_mayorista }}" class="boton boton-primario">Crear cuenta mayorista</a></p>
+      {% with url_google=url_google_mayorista texto_google="Crear cuenta mayorista con Google" %}{% include "account/_boton_google.html" %}{% endwith %}
+    </section>
+  </div>
+{% endblock %}

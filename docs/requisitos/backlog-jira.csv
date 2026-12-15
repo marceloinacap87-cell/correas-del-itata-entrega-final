@@ -1,0 +1,955 @@
+﻿Summary,Work Type,Description,Labels,Story Points
+"HU-01 · Como administradora, quiero registrar un pedido de cualquier canal, para tener un único registro",Story,"Como administradora, quiero registrar un pedido de cualquier canal, para tener un único registro
+
+Criterio de aceptación: Número correlativo común para todos los canales
+Necesidad: N-01
+Requisito: RF-01
+Prioridad MoSCoW: Must
+Incremento: I1 (Base, pedidos y catálogo)",must,3
+"HU-02 · Como cliente empresa, quiero solicitar un pedido en el portal, para no depender de WhatsApp",Story,"Como cliente empresa, quiero solicitar un pedido en el portal, para no depender de WhatsApp
+
+Criterio de aceptación: Queda pendiente de revisión, sin fecha confirmada
+Necesidad: N-01
+Requisito: RF-01
+Prioridad MoSCoW: Must
+Incremento: I1 (Base, pedidos y catálogo)",must,5
+"HU-03 · Como cliente empresa, quiero armar un pedido en un carro, para pedir varios productos de una vez",Story,"Como cliente empresa, quiero armar un pedido en un carro, para pedir varios productos de una vez
+
+Criterio de aceptación: Elige producto, color, largo y cantidad, y ve una fecha estimada
+Necesidad: N-01
+Requisito: RF-01
+Prioridad MoSCoW: Must
+Incremento: I1 (Base, pedidos y catálogo)",must,5
+"HU-04 · Como cliente empresa, quiero ver el estado de mis pedidos, para no tener que llamar",Story,"Como cliente empresa, quiero ver el estado de mis pedidos, para no tener que llamar
+
+Criterio de aceptación: Solo ve sus pedidos, nunca costos ni otros clientes
+Necesidad: N-01
+Requisito: RF-01
+Prioridad MoSCoW: Must
+Incremento: I1 (Base, pedidos y catálogo)",must,3
+"HU-05 · Como administradora, quiero agrupar encargos de consumidores en un lote semanal, para no interrumpir pedidos grandes",Story,"Como administradora, quiero agrupar encargos de consumidores en un lote semanal, para no interrumpir pedidos grandes
+
+Criterio de aceptación: Respeta el cupo semanal y registra el abono
+Necesidad: N-01
+Requisito: RF-01
+Prioridad MoSCoW: Must
+Incremento: I1 (Base, pedidos y catálogo)",must,3
+"HU-06 · Como administradora, quiero manejar precios por cliente y canal, para cotizar sin errores",Story,"Como administradora, quiero manejar precios por cliente y canal, para cotizar sin errores
+
+Criterio de aceptación: Aplica el precio vigente y conserva el precio del pedido
+Necesidad: N-12
+Requisito: RF-16
+Prioridad MoSCoW: Must
+Incremento: I1 (Base, pedidos y catálogo)",must,3
+"HU-07 · Como administradora, quiero guardar los datos tributarios del cliente, para facturar sin errores",Story,"Como administradora, quiero guardar los datos tributarios del cliente, para facturar sin errores
+
+Criterio de aceptación: Registra RUT, razón social, giro y dirección
+Necesidad: N-12
+Requisito: RF-16
+Prioridad MoSCoW: Must
+Incremento: I1 (Base, pedidos y catálogo)",must,2
+"HU-08 · Como dueño, quiero mantener una lista de materiales por producto, para calcular consumos",Story,"Como dueño, quiero mantener una lista de materiales por producto, para calcular consumos
+
+Criterio de aceptación: Incluye cantidades, unidad y versión
+Necesidad: N-04
+Requisito: RF-04
+Prioridad MoSCoW: Must
+Incremento: I1 (Base, pedidos y catálogo)",must,3
+"HU-09 · Como dueño, quiero ver los materiales que exige un pedido, para saber si puedo aceptarlo",Story,"Como dueño, quiero ver los materiales que exige un pedido, para saber si puedo aceptarlo
+
+Criterio de aceptación: Calcula por producto e incluye 5 % de holgura en cuero
+Necesidad: N-04
+Requisito: RF-04
+Prioridad MoSCoW: Must
+Incremento: I1 (Base, pedidos y catálogo)",must,3
+"HU-10 · Como administradora, quiero registrar entradas, consumos y ajustes, para conocer el stock real",Story,"Como administradora, quiero registrar entradas, consumos y ajustes, para conocer el stock real
+
+Criterio de aceptación: Cada ajuste exige motivo y usuario
+Necesidad: N-04
+Requisito: RF-05
+Prioridad MoSCoW: Must
+Incremento: I2 (Inventario y abastecimiento)",must,5
+"HU-11 · Como dueño, quiero reservar materiales al aprobar un pedido, para no prometerlos dos veces",Story,"Como dueño, quiero reservar materiales al aprobar un pedido, para no prometerlos dos veces
+
+Criterio de aceptación: Disponible = físico − reservado; nunca queda negativo
+Necesidad: N-04
+Requisito: RF-05
+Prioridad MoSCoW: Must
+Incremento: I2 (Inventario y abastecimiento)",must,5
+"HU-12 · Como dueño, quiero hacer un conteo físico, para corregir diferencias de inventario",Story,"Como dueño, quiero hacer un conteo físico, para corregir diferencias de inventario
+
+Criterio de aceptación: Compara conteo y registro, y exige ajuste autorizado
+Necesidad: N-04
+Requisito: RF-05
+Prioridad MoSCoW: Should
+Incremento: Posterior",should,3
+"HU-13 · Como administradora, quiero cargar datos iniciales e historial, para partir con información real del caso",Story,"Como administradora, quiero cargar datos iniciales e historial, para partir con información real del caso
+
+Criterio de aceptación: Valida formatos y muestra errores por fila
+Necesidad: N-04
+Requisito: RF-05
+Prioridad MoSCoW: Must
+Incremento: I1 (Base, pedidos y catálogo)",must,5
+"HU-14 · Como dueño, quiero saber cuándo se acabará cada insumo, para comprar a tiempo",Story,"Como dueño, quiero saber cuándo se acabará cada insumo, para comprar a tiempo
+
+Criterio de aceptación: Alerta al cruzar el punto de reorden y muestra fecha de quiebre
+Necesidad: N-07
+Requisito: RF-12
+Prioridad MoSCoW: Must
+Incremento: I2 (Inventario y abastecimiento)",must,5
+"HU-15 · Como dueño, quiero una compra sugerida, para saber cuánto comprar",Story,"Como dueño, quiero una compra sugerida, para saber cuánto comprar
+
+Criterio de aceptación: Indica cantidad, proveedor y costo, respetando lotes mínimos
+Necesidad: N-07
+Requisito: RF-12
+Prioridad MoSCoW: Must
+Incremento: I2 (Inventario y abastecimiento)",must,5
+"HU-16 · Como dueño, quiero controlar el tope de hebillas de fragua, para no prometer lo que el proveedor no entrega",Story,"Como dueño, quiero controlar el tope de hebillas de fragua, para no prometer lo que el proveedor no entrega
+
+Criterio de aceptación: Advierte si el pedido supera las 200 unidades mensuales
+Necesidad: N-07
+Requisito: RF-12
+Prioridad MoSCoW: Must
+Incremento: I2 (Inventario y abastecimiento)",must,2
+"HU-17 · Como administradora, quiero crear órdenes de compra y recibir material, para controlar lo que llega",Story,"Como administradora, quiero crear órdenes de compra y recibir material, para controlar lo que llega
+
+Criterio de aceptación: Actualiza stock y registra diferencias de calidad
+Necesidad: N-07
+Requisito: RF-12
+Prioridad MoSCoW: Must
+Incremento: I2 (Inventario y abastecimiento)",must,5
+"HU-18 · Como administradora, quiero controlar pagos y crédito con proveedores, para no exceder el cupo",Story,"Como administradora, quiero controlar pagos y crédito con proveedores, para no exceder el cupo
+
+Criterio de aceptación: Muestra deuda, vencimientos y cupo disponible
+Necesidad: N-07
+Requisito: RF-12
+Prioridad MoSCoW: Should
+Incremento: Posterior",should,3
+"HU-19 · Como dueño, quiero una proyección de demanda, para preparar septiembre y diciembre",Story,"Como dueño, quiero una proyección de demanda, para preparar septiembre y diciembre
+
+Criterio de aceptación: Usa promedio móvil ponderado con índice estacional y muestra su error
+Necesidad: N-07
+Requisito: RF-12
+Prioridad MoSCoW: Must
+Incremento: I2 (Inventario y abastecimiento)",must,5
+"HU-20 · Como dueño, quiero planificar una temporada con escenarios, para decidir compras y capacidad",Story,"Como dueño, quiero planificar una temporada con escenarios, para decidir compras y capacidad
+
+Criterio de aceptación: Compara escenarios de demanda, bodega y crédito
+Necesidad: N-07
+Requisito: RF-12
+Prioridad MoSCoW: Should
+Incremento: Posterior",should,8
+"HU-21 · Como dueño, quiero configurar estaciones y tiempos estándar, para calcular con datos del negocio",Story,"Como dueño, quiero configurar estaciones y tiempos estándar, para calcular con datos del negocio
+
+Criterio de aceptación: Tiempos editables por estación y producto
+Necesidad: N-02
+Requisito: RF-02
+Prioridad MoSCoW: Must
+Incremento: I3 (Planificación y simulador)",must,3
+"HU-22 · Como dueño, quiero configurar calendario, ausencias y máquinas detenidas, para calcular con la capacidad real",Story,"Como dueño, quiero configurar calendario, ausencias y máquinas detenidas, para calcular con la capacidad real
+
+Criterio de aceptación: Los días no disponibles cambian las fechas calculadas
+Necesidad: N-02
+Requisito: RF-02
+Prioridad MoSCoW: Must
+Incremento: I3 (Planificación y simulador)",must,3
+"HU-23 · Como dueño, quiero una fecha sugerida, para prometer con respaldo",Story,"Como dueño, quiero una fecha sugerida, para prometer con respaldo
+
+Criterio de aceptación: Considera cola, capacidad, secado, materiales y plazo del proveedor
+Necesidad: N-02
+Requisito: RF-02
+Prioridad MoSCoW: Must
+Incremento: I3 (Planificación y simulador)",must,8
+"HU-24 · Como dueño, quiero evaluar un pedido y conocer la causa de su fecha, para decidir si aceptarlo",Story,"Como dueño, quiero evaluar un pedido y conocer la causa de su fecha, para decidir si aceptarlo
+
+Criterio de aceptación: Muestra limitante, alternativas, margen y cupo del cliente
+Necesidad: N-02
+Requisito: RF-02
+Prioridad MoSCoW: Must
+Incremento: I3 (Planificación y simulador)",must,8
+"HU-25 · Como dueño, quiero aprobar o cambiar la fecha sugerida, para mantener la decisión comercial",Story,"Como dueño, quiero aprobar o cambiar la fecha sugerida, para mantener la decisión comercial
+
+Criterio de aceptación: Nada se confirma sin aprobación; registra quién y cuándo
+Necesidad: N-05
+Requisito: RF-09
+Prioridad MoSCoW: Must
+Incremento: I3 (Planificación y simulador)",must,2
+"HU-26 · Como dueño, quiero simular un pedido urgente, para ver a quién afecta antes de aceptarlo",Story,"Como dueño, quiero simular un pedido urgente, para ver a quién afecta antes de aceptarlo
+
+Criterio de aceptación: Lista pedidos desplazados y días de atraso, sin guardar cambios
+Necesidad: N-03
+Requisito: RF-11
+Prioridad MoSCoW: Must
+Incremento: I3 (Planificación y simulador)",must,8
+"HU-27 · Como dueño, quiero registrar cambios y cancelaciones, para mantener el historial",Story,"Como dueño, quiero registrar cambios y cancelaciones, para mantener el historial
+
+Criterio de aceptación: Exige motivo, libera reservas no consumidas y recalcula fechas
+Necesidad: N-05
+Requisito: RF-09
+Prioridad MoSCoW: Should
+Incremento: Posterior",should,3
+"HU-28 · Como administradora, quiero avisar atrasos y cambios al cliente, para que no se entere al llamar",Story,"Como administradora, quiero avisar atrasos y cambios al cliente, para que no se entere al llamar
+
+Criterio de aceptación: Envía aviso y registra fecha y destinatario
+Necesidad: N-03
+Requisito: RF-11
+Prioridad MoSCoW: Should
+Incremento: Posterior",should,5
+"HU-29 · Como dueño, quiero recalibrar los tiempos estándar, para mejorar las fechas futuras",Story,"Como dueño, quiero recalibrar los tiempos estándar, para mejorar las fechas futuras
+
+Criterio de aceptación: Compara tiempo estándar y registrado, y propone el ajuste
+Necesidad: N-02
+Requisito: RF-02
+Prioridad MoSCoW: Should
+Incremento: Posterior",should,5
+"HU-30 · Como dueño, quiero ver el taller y un Gantt, para detectar pedidos en riesgo",Story,"Como dueño, quiero ver el taller y un Gantt, para detectar pedidos en riesgo
+
+Criterio de aceptación: Muestra carga por estación y pedidos atrasados
+Necesidad: N-02
+Requisito: RF-02
+Prioridad MoSCoW: Should
+Incremento: Posterior",should,5
+"HU-31 · Como dueño, quiero generar órdenes de trabajo desde un pedido aprobado, para reemplazar las instrucciones de palabra",Story,"Como dueño, quiero generar órdenes de trabajo desde un pedido aprobado, para reemplazar las instrucciones de palabra
+
+Criterio de aceptación: Permite dividir en lotes y no duplica por reintento
+Necesidad: N-09
+Requisito: RF-03
+Prioridad MoSCoW: Must
+Incremento: I4 (Producción y sin conexión)",must,3
+"HU-32 · Como administradora, quiero imprimir un QR por lote, para identificarlo en el taller",Story,"Como administradora, quiero imprimir un QR por lote, para identificarlo en el taller
+
+Criterio de aceptación: Código único vinculado a orden y pedido
+Necesidad: N-09
+Requisito: RF-03
+Prioridad MoSCoW: Must
+Incremento: I4 (Producción y sin conexión)",must,3
+"HU-33 · Como operario, quiero registrar inicio y término en mi estación con el QR, para informar el avance",Story,"Como operario, quiero registrar inicio y término en mi estación con el QR, para informar el avance
+
+Criterio de aceptación: Guarda fecha, operario y cantidad en un máximo de tres toques
+Necesidad: N-09
+Requisito: RF-06
+Prioridad MoSCoW: Must
+Incremento: I4 (Producción y sin conexión)",must,3
+"HU-34 · Como dueño, quiero una sugerencia de corte por pedido, para aprovechar mejor cada piel",Story,"Como dueño, quiero una sugerencia de corte por pedido, para aprovechar mejor cada piel
+
+Criterio de aceptación: Combina largos y colores, y estima pieles y retazos
+Necesidad: N-08
+Requisito: RF-13
+Prioridad MoSCoW: Must
+Incremento: I4 (Producción y sin conexión)",must,5
+"HU-35 · Como operario, quiero registrar retazos y subproductos, para conocer su aprovechamiento",Story,"Como operario, quiero registrar retazos y subproductos, para conocer su aprovechamiento
+
+Criterio de aceptación: Registra cantidad y destino
+Necesidad: N-08
+Requisito: RF-13
+Prioridad MoSCoW: Could
+Incremento: Posterior",could,3
+"HU-36 · Como operario, quiero registrar defectos y mermas, para controlar calidad y consumo",Story,"Como operario, quiero registrar defectos y mermas, para controlar calidad y consumo
+
+Criterio de aceptación: Registra motivo, cantidad y estación, y descuenta material
+Necesidad: N-11
+Requisito: RF-15
+Prioridad MoSCoW: Must
+Incremento: I4 (Producción y sin conexión)",must,3
+"HU-37 · Como dueño, quiero ver la historia de un lote, para responder ante reclamos",Story,"Como dueño, quiero ver la historia de un lote, para responder ante reclamos
+
+Criterio de aceptación: Muestra pedido, materiales, estaciones y despacho
+Necesidad: N-11
+Requisito: RF-15
+Prioridad MoSCoW: Should
+Incremento: Posterior",should,3
+"HU-38 · Como administradora, quiero registrar despachos y entregas parciales, para cerrar el pedido",Story,"Como administradora, quiero registrar despachos y entregas parciales, para cerrar el pedido
+
+Criterio de aceptación: No permite entregar más de lo terminado
+Necesidad: N-09
+Requisito: RF-07
+Prioridad MoSCoW: Must
+Incremento: I4 (Producción y sin conexión)",must,3
+"HU-39 · Como administradora, quiero gestionar devoluciones y garantías, para resolver reclamos con respaldo",Story,"Como administradora, quiero gestionar devoluciones y garantías, para resolver reclamos con respaldo
+
+Criterio de aceptación: Vincula el reclamo con lote, entrega y documento
+Necesidad: N-11
+Requisito: RF-15
+Prioridad MoSCoW: Should
+Incremento: Posterior",should,5
+"HU-40 · Como administradora, quiero integrar el courier, para seguir los envíos",Story,"Como administradora, quiero integrar el courier, para seguir los envíos
+
+Criterio de aceptación: Registra número de seguimiento y estado
+Necesidad: N-12
+Requisito: RF-07
+Prioridad MoSCoW: Could
+Incremento: Posterior",could,5
+"HU-41 · Como operario, quiero seguir registrando avance sin señal, para no detener el trabajo",Story,"Como operario, quiero seguir registrando avance sin señal, para no detener el trabajo
+
+Criterio de aceptación: Guarda localmente y muestra los registros pendientes
+Necesidad: N-10
+Requisito: RF-14
+Prioridad MoSCoW: Must
+Incremento: I4 (Producción y sin conexión)",must,8
+"HU-42 · Como operario, quiero que mis registros se sincronicen al volver la señal, para no perder ni duplicar datos",Story,"Como operario, quiero que mis registros se sincronicen al volver la señal, para no perder ni duplicar datos
+
+Criterio de aceptación: Cada registro tiene identificador único y el servidor resuelve conflictos
+Necesidad: N-10
+Requisito: RF-14
+Prioridad MoSCoW: Must
+Incremento: I4 (Producción y sin conexión)",must,8
+"HU-43 · Como consumidor, quiero comprar en la tienda con un carro, para hacer un encargo sin escribir por WhatsApp",Story,"Como consumidor, quiero comprar en la tienda con un carro, para hacer un encargo sin escribir por WhatsApp
+
+Criterio de aceptación: Selecciona variantes y ve el plazo estimado
+Necesidad: N-12
+Requisito: RF-16
+Prioridad MoSCoW: Must
+Incremento: I5 (Venta, documentos y comparación)",must,5
+"HU-44 · Como consumidor, quiero pagar el abono o el total con Webpay, para confirmar mi encargo",Story,"Como consumidor, quiero pagar el abono o el total con Webpay, para confirmar mi encargo
+
+Criterio de aceptación: La confirmación se valida desde el servidor
+Necesidad: N-12
+Requisito: RF-16
+Prioridad MoSCoW: Must
+Incremento: I5 (Venta, documentos y comparación)",must,5
+"HU-45 · Como administradora, quiero ver neto, IVA y total, para vincular el pedido con su documento",Story,"Como administradora, quiero ver neto, IVA y total, para vincular el pedido con su documento
+
+Criterio de aceptación: Cada entrega queda asociada a su documento
+Necesidad: N-12
+Requisito: RF-16
+Prioridad MoSCoW: Must
+Incremento: I5 (Venta, documentos y comparación)",must,2
+"HU-46 · Como administradora, quiero generar la factura desde un pedido, para no digitarla de nuevo",Story,"Como administradora, quiero generar la factura desde un pedido, para no digitarla de nuevo
+
+Criterio de aceptación: Usa ambiente de prueba y guarda el folio
+Necesidad: N-12
+Requisito: RF-16
+Prioridad MoSCoW: Must
+Incremento: I5 (Venta, documentos y comparación)",must,5
+"HU-47 · Como administradora, quiero emitir una boleta en la venta a consumidor, para cumplir con el documento",Story,"Como administradora, quiero emitir una boleta en la venta a consumidor, para cumplir con el documento
+
+Criterio de aceptación: Usa ambiente de prueba y guarda el folio
+Necesidad: N-12
+Requisito: RF-16
+Prioridad MoSCoW: Must
+Incremento: I5 (Venta, documentos y comparación)",must,3
+"HU-48 · Como administradora, quiero emitir notas de crédito y débito, para corregir documentos",Story,"Como administradora, quiero emitir notas de crédito y débito, para corregir documentos
+
+Criterio de aceptación: Referencia el documento original
+Necesidad: N-12
+Requisito: RF-16
+Prioridad MoSCoW: Must
+Incremento: I5 (Venta, documentos y comparación)",must,3
+"HU-49 · Como administradora, quiero emitir guías de despacho, para respaldar los envíos",Story,"Como administradora, quiero emitir guías de despacho, para respaldar los envíos
+
+Criterio de aceptación: Vincula guía, pedido y entrega
+Necesidad: N-12
+Requisito: RF-16
+Prioridad MoSCoW: Should
+Incremento: Posterior",should,3
+"HU-50 · Como administradora, quiero ver el estado de los documentos, para corregir rechazos",Story,"Como administradora, quiero ver el estado de los documentos, para corregir rechazos
+
+Criterio de aceptación: Muestra rechazos y reintenta sin duplicar
+Necesidad: N-12
+Requisito: RF-16
+Prioridad MoSCoW: Must
+Incremento: I5 (Venta, documentos y comparación)",must,5
+"HU-51 · Como administradora, quiero recibir facturas de proveedores, para vincularlas a compras",Story,"Como administradora, quiero recibir facturas de proveedores, para vincularlas a compras
+
+Criterio de aceptación: Asocia documento y orden de compra
+Necesidad: N-12
+Requisito: RF-16
+Prioridad MoSCoW: Could
+Incremento: Posterior",could,5
+"HU-52 · Como administradora, quiero controlar abonos, pagos y vencimientos, para saber quién debe",Story,"Como administradora, quiero controlar abonos, pagos y vencimientos, para saber quién debe
+
+Criterio de aceptación: Muestra saldo, días de atraso y bloqueo por cupo
+Necesidad: N-12
+Requisito: RF-16
+Prioridad MoSCoW: Should
+Incremento: Posterior",should,3
+"HU-53 · Como administradora, quiero exportar ventas y compras del mes, para entregárselas al contador",Story,"Como administradora, quiero exportar ventas y compras del mes, para entregárselas al contador
+
+Criterio de aceptación: Genera archivo por período, sin datos faltantes
+Necesidad: N-12
+Requisito: RF-16
+Prioridad MoSCoW: Should
+Incremento: Posterior",should,2
+"HU-54 · Como dueño, quiero administrar usuarios y roles, para limitar el acceso",Story,"Como dueño, quiero administrar usuarios y roles, para limitar el acceso
+
+Criterio de aceptación: Operarios y clientes no ven costos ni márgenes
+Necesidad: N-06
+Requisito: RF-08
+Prioridad MoSCoW: Must
+Incremento: I1 (Base, pedidos y catálogo)
+
+D-51: contraseña y código por correo en local/demo para dueño y administración. Seis dígitos, cinco minutos, tres errores; envío a dos bandejas autorizadas. Producción conserva TOTP. Ver CA-54.1 a CA-54.4 y CA-72.1 a CA-72.3 en historias.md.",must,3
+"HU-55 · Como dueño, quiero una bitácora de acciones críticas, para saber quién cambió qué",Story,"Como dueño, quiero una bitácora de acciones críticas, para saber quién cambió qué
+
+Criterio de aceptación: Registra usuario, fecha, acción y motivo
+Necesidad: N-05
+Requisito: RF-09
+Prioridad MoSCoW: Should
+Incremento: Posterior",should,2
+"HU-56 · Como dueño, quiero un tablero de indicadores, para medir la operación",Story,"Como dueño, quiero un tablero de indicadores, para medir la operación
+
+Criterio de aceptación: Muestra cumplimiento, tiempos, utilización e inventario
+Necesidad: N-13
+Requisito: RF-10
+Prioridad MoSCoW: Should
+Incremento: Posterior",should,5
+"HU-57 · Como dueño, quiero conocer el costo real de cada pedido, para saber cuánto gané",Story,"Como dueño, quiero conocer el costo real de cada pedido, para saber cuánto gané
+
+Criterio de aceptación: Muestra materiales consumidos y horas registradas
+Necesidad: N-13
+Requisito: RF-10
+Prioridad MoSCoW: Should
+Incremento: Posterior",should,3
+"HU-58 · Como dueño, quiero comparar la operación con y sin sistema, para demostrar la mejora",Story,"Como dueño, quiero comparar la operación con y sin sistema, para demostrar la mejora
+
+Criterio de aceptación: Repite un año de pedidos y compara indicadores
+Necesidad: N-13
+Requisito: RF-17
+Prioridad MoSCoW: Must
+Incremento: I5 (Venta, documentos y comparación)",must,8
+"HU-59 · Como administradora, quiero atender solicitudes sobre datos personales, para cumplir la normativa",Story,"Como administradora, quiero atender solicitudes sobre datos personales, para cumplir la normativa
+
+Criterio de aceptación: Permite consultar, corregir y registrar la solicitud
+Necesidad: N-06
+Requisito: RF-08
+Prioridad MoSCoW: Should
+Incremento: Posterior",should,3
+"HU-60 · Como dueño, quiero configurar los datos de contacto, el horario y los textos del sitio, para mantenerlos sin programar",Story,"Como dueño, quiero configurar los datos de contacto, el horario y los textos del sitio, para mantenerlos sin programar
+
+Criterio de aceptación: Edita WhatsApp, teléfono, correo, redes, dirección, horario, portada, presentación y pie; cada cambio queda en la bitácora
+Necesidad: N-01
+Requisito: RF-18
+Prioridad MoSCoW: Must
+Incremento: I6 (Sitio público, cuentas y paneles)",must,3
+"HU-61 · Como dueño, quiero administrar las categorías y los productos del catálogo web, para decidir qué se muestra",Story,"Como dueño, quiero administrar las categorías y los productos del catálogo web, para decidir qué se muestra
+
+Criterio de aceptación: Crea, ordena, publica u oculta categorías y productos con descripción y fotos
+Necesidad: N-01
+Requisito: RF-18
+Prioridad MoSCoW: Must
+Incremento: I6 (Sitio público, cuentas y paneles)",must,5
+"HU-62 · Como dueño, quiero definir si un producto se vende en línea o se cotiza, para no prometer lo que el taller no programa",Story,"Como dueño, quiero definir si un producto se vende en línea o se cotiza, para no prometer lo que el taller no programa
+
+Criterio de aceptación: Solo se vende en línea un producto con variantes, precio vigente, lista de materiales y tiempos estándar; los demás muestran un rango o ""cotización personalizada""
+Necesidad: N-02
+Requisito: RF-18
+Prioridad MoSCoW: Must
+Incremento: I6 (Sitio público, cuentas y paneles)",must,3
+"HU-63 · Como dueño, quiero subir fotos de productos y el video de portada, para presentar la empresa",Story,"Como dueño, quiero subir fotos de productos y el video de portada, para presentar la empresa
+
+Criterio de aceptación: Acepta solo imágenes válidas bajo un tamaño máximo, quita los metadatos y genera miniaturas
+Necesidad: N-01
+Requisito: RF-18
+Prioridad MoSCoW: Must
+Incremento: I6 (Sitio público, cuentas y paneles)",must,3
+"HU-64 · Como dueño, quiero mantener los colores de cuero como una lista editable, para ofrecer colores nuevos sin cambiar el sistema",Story,"Como dueño, quiero mantener los colores de cuero como una lista editable, para ofrecer colores nuevos sin cambiar el sistema
+
+Criterio de aceptación: Un color nuevo queda disponible para crear variantes y los existentes no se borran
+Necesidad: N-04
+Requisito: RF-04
+Prioridad MoSCoW: Should
+Incremento: Posterior",should,2
+"HU-65 · Como visitante, quiero ver la presentación de la empresa y el catálogo sin iniciar sesión, para conocer los productos",Story,"Como visitante, quiero ver la presentación de la empresa y el catálogo sin iniciar sesión, para conocer los productos
+
+Criterio de aceptación: Portada, catálogo con filtros, presentación y contacto se ven sin cuenta, en computador y en teléfono
+Necesidad: N-01
+Requisito: RF-18
+Prioridad MoSCoW: Must
+Incremento: I6 (Sitio público, cuentas y paneles)",must,5
+"HU-66 · Como visitante, quiero contactar a la empresa por WhatsApp, teléfono o correo desde el sitio, para consultar o cotizar",Story,"Como visitante, quiero contactar a la empresa por WhatsApp, teléfono o correo desde el sitio, para consultar o cotizar
+
+Criterio de aceptación: Los enlaces se generan desde la configuración y abren la aplicación correspondiente
+Necesidad: N-01
+Requisito: RF-18
+Prioridad MoSCoW: Must
+Incremento: I6 (Sitio público, cuentas y paneles)",must,1
+"HU-67 · Como visitante, quiero leer la política de privacidad y los términos de venta, para conocer mis derechos",Story,"Como visitante, quiero leer la política de privacidad y los términos de venta, para conocer mis derechos
+
+Criterio de aceptación: Páginas públicas editables que incluyen el tratamiento de datos personales y el derecho a retracto
+Necesidad: N-06
+Requisito: RF-18
+Prioridad MoSCoW: Must
+Incremento: I6 (Sitio público, cuentas y paneles)",must,2
+"HU-68 · Como dueño, quiero que el sitio se muestre bien en buscadores y al compartir un enlace, para atraer clientes",Story,"Como dueño, quiero que el sitio se muestre bien en buscadores y al compartir un enlace, para atraer clientes
+
+Criterio de aceptación: Cada página pública tiene título y descripción; existen Open Graph, robots.txt y sitemap.xml
+Necesidad: N-01
+Requisito: RF-18
+Prioridad MoSCoW: Could
+Incremento: Posterior",could,2
+"HU-69 · Como visitante, quiero crear una cuenta de cliente con correo y clave o con Google, para comprar en la tienda",Story,"Como visitante, quiero crear una cuenta de cliente con correo y clave o con Google, para comprar en la tienda
+
+Criterio de aceptación: Verifica el correo, o lo toma verificado de Google; el registro nunca otorga un rol interno
+Necesidad: N-06
+Requisito: RF-19
+Prioridad MoSCoW: Must
+Incremento: I6 (Sitio público, cuentas y paneles)",must,5
+"HU-70 · Como empresa, quiero solicitar una cuenta mayorista con los datos de mi empresa, para comprar al por mayor",Story,"Como empresa, quiero solicitar una cuenta mayorista con los datos de mi empresa, para comprar al por mayor
+
+Criterio de aceptación: Valida el RUT y los datos tributarios; la cuenta queda pendiente y no ve precios mayoristas ni puede pedir
+Necesidad: N-01
+Requisito: RF-19
+Prioridad MoSCoW: Must
+Incremento: I6 (Sitio público, cuentas y paneles)",must,5
+"HU-71 · Como dueño, quiero aprobar o rechazar las solicitudes de cuentas mayoristas, para controlar quién compra con precio especial y crédito",Story,"Como dueño, quiero aprobar o rechazar las solicitudes de cuentas mayoristas, para controlar quién compra con precio especial y crédito
+
+Criterio de aceptación: Al aprobar asigna categoría, plazo, cupo y precios; al rechazar exige motivo; avisa al solicitante y registra la decisión en la bitácora
+Necesidad: N-05
+Requisito: RF-19
+Prioridad MoSCoW: Must
+Incremento: I6 (Sitio público, cuentas y paneles)",must,3
+"HU-72 · Como cliente, quiero un acceso separado del de los trabajadores, para usar solo lo que me corresponde",Story,"Como cliente, quiero un acceso separado del de los trabajadores, para usar solo lo que me corresponde
+
+Criterio de aceptación: Un cliente no entra por el acceso de trabajadores ni un trabajador por el de clientes; ambos rechazos usan el mismo mensaje genérico
+Necesidad: N-06
+Requisito: RF-19
+Prioridad MoSCoW: Must
+Incremento: I6 (Sitio público, cuentas y paneles)
+
+D-51: contraseña y código por correo en local/demo para dueño y administración. Seis dígitos, cinco minutos, tres errores; envío a dos bandejas autorizadas. Producción conserva TOTP. Ver CA-54.1 a CA-54.4 y CA-72.1 a CA-72.3 en historias.md.",must,3
+"HU-73 · Como visitante, quiero armar el carro sin cuenta e iniciar sesión solo al pagar, para no perder lo que elegí",Story,"Como visitante, quiero armar el carro sin cuenta e iniciar sesión solo al pagar, para no perder lo que elegí
+
+Criterio de aceptación: El carro se conserva al ingresar o crear la cuenta; sin sesión no se puede pagar
+Necesidad: N-12
+Requisito: RF-19
+Prioridad MoSCoW: Must
+Incremento: I6 (Sitio público, cuentas y paneles)",must,3
+"HU-74 · Como consumidor, quiero ver mis encargos y guardar mis datos de entrega, para volver a comprar más rápido",Story,"Como consumidor, quiero ver mis encargos y guardar mis datos de entrega, para volver a comprar más rápido
+
+Criterio de aceptación: Ve solo sus encargos y su estado, y los datos de entrega quedan guardados para la próxima compra
+Necesidad: N-01
+Requisito: RF-19
+Prioridad MoSCoW: Should
+Incremento: Posterior",should,3
+"HU-75 · Como operario, quiero entrar directo a la pantalla del taller, para registrar avances sin buscar menús",Story,"Como operario, quiero entrar directo a la pantalla del taller, para registrar avances sin buscar menús
+
+Criterio de aceptación: Al ingresar ve sus lotes y el lector de QR, sin precios ni clientes
+Necesidad: N-09
+Requisito: RF-20
+Prioridad MoSCoW: Must
+Incremento: I6 (Sitio público, cuentas y paneles)",must,2
+"HU-76 · Como administradora, quiero un panel del día con mis tareas pendientes, para no olvidar despachos, cobros ni documentos",Story,"Como administradora, quiero un panel del día con mis tareas pendientes, para no olvidar despachos, cobros ni documentos
+
+Criterio de aceptación: Muestra pedidos por revisar, despachos y documentos del día, cobranza vencida, recepciones esperadas, alertas de material y pagos por conciliar
+Necesidad: N-05
+Requisito: RF-20
+Prioridad MoSCoW: Must
+Incremento: I6 (Sitio público, cuentas y paneles)",must,5
+"HU-77 · Como dueño, quiero un panel con lo que espera mi decisión y los indicadores clave, para decidir a tiempo",Story,"Como dueño, quiero un panel con lo que espera mi decisión y los indicadores clave, para decidir a tiempo
+
+Criterio de aceptación: Muestra propuestas, cuentas mayoristas, ajustes y compras por aprobar, conflictos del taller, OTIF, carga del taller y ventas del mes
+Necesidad: N-13
+Requisito: RF-20
+Prioridad MoSCoW: Must
+Incremento: I6 (Sitio público, cuentas y paneles)",must,5
+"HU-78 · Como trabajador, quiero un menú agrupado por área, para encontrar las pantallas que uso",Story,"Como trabajador, quiero un menú agrupado por área, para encontrar las pantallas que uso
+
+Criterio de aceptación: Cada rol ve solo las áreas que le corresponden
+Necesidad: N-06
+Requisito: RF-20
+Prioridad MoSCoW: Should
+Incremento: Posterior",should,2
+"HU-79 · Como dueño, quiero cargar un catálogo de prueba, para revisar el sitio antes de publicar los productos reales",Story,"Como dueño, quiero cargar un catálogo de prueba, para revisar el sitio antes de publicar los productos reales
+
+Criterio de aceptación: Los datos quedan marcados como prueba y se pueden retirar sin afectar los productos reales
+Necesidad: N-01
+Requisito: RF-18
+Prioridad MoSCoW: Should
+Incremento: Posterior",should,1
+"HU-80 — Como cliente, quiero conocer y controlar el tratamiento de mis datos, incluidos los obtenidos al ingresar con Google, para ejercer mis derechos y usar el sitio con información clara",Story,"Como cliente, quiero conocer y controlar el tratamiento de mis datos, incluidos los obtenidos al ingresar con Google, para ejercer mis derechos y usar el sitio con información clara
+
+Criterio de aceptación: Política versionada, evidencia de aceptación, solicitudes de derechos con seguimiento, cierre de cuenta y desvinculación; conservación, proveedores e incidentes documentados y comprobados
+Estado: controles técnicos locales; cierre empresarial, jurídico y operativo pendiente.
+Estimación: pendiente. Ver CA-80.1 a CA-80.8 en historias.md.",must,
+"HU-81 — Como usuario autenticado, quiero un centro de notificaciones con eventos y alertas según mi perfil y mis permisos, para conocer lo que ocurre y atender a tiempo las acciones que me corresponden.",Story,"Como usuario autenticado, quiero un centro de notificaciones con eventos y alertas según mi perfil y mis permisos, para conocer lo que ocurre y atender a tiempo las acciones que me corresponden.
+
+Estado al 12 de noviembre de 2026: HU-81 implementada y verificada en local antes del nuevo motor; sin despliegue remoto. Evidencia técnica y operación en docs/CENTRO_NOTIFICACIONES_HU81.md y docs/BITACORA_DESARROLLO.md. Pendientes: aceptación en tablet física, definición empresarial de umbrales y política de atención, estimación y calendario. El backlog vigente conserva 82 historias: 79 estimadas por 311 puntos; HU-80, HU-81 y HU-82 sin estimación.
+
+RF-21; N-05, N-06, N-09 y N-12. Prioridad Must. I7.
+
+- **CA-81.1 — Acceso y aislamiento:** Cada cuenta autenticada consulta solo avisos permitidos por su rol, responsabilidad y vínculo con el objeto. Se comprueban la bandeja, el detalle y el acceso directo; un cliente no ve pedidos ajenos ni eventos internos y un operario no ve costos, márgenes ni datos comerciales. Los permisos se revalidan si cambia el rol o el acceso.
+- **CA-81.2 — Bandeja e historial:** La navegación muestra una campana con el número de avisos personales no leídos. El centro permite filtrar por lectura, atención pendiente, área, prioridad y fecha; cada aviso muestra título, descripción, fecha, estado y enlace al recurso autorizado. El dueño puede consultar el historial operativo permitido sin recibir una interrupción por cada movimiento normal.
+- **CA-81.3 — Eventos y destinatarios:** La matriz de distribución cubre solicitudes y compras de clientes, pagos validados, compras de materiales, recepciones, avances de producción, mermas, bloqueos, despachos y conflictos de sincronización. Dueño y administración reciben decisiones y riesgos según responsabilidad; operarios, tareas y bloqueos propios; clientes, solo estados comunicables de sus operaciones. No se presenta una solicitud como pago confirmado.
+- **CA-81.4 — Prioridad accesible:** Los niveles crítica, advertencia, informativa y confirmación usan rojo, ámbar, azul/neutro y verde, acompañados de texto e icono. La gravedad depende del impacto y del plazo de acción; una merma o pedido nuevo no es crítico automáticamente. Los criterios y umbrales configurables quedan documentados antes de activarse.
+- **CA-81.5 — Lectura personal:** Leer o archivar un aviso afecta únicamente al destinatario y no resuelve la alerta compartida. Dos destinatarios conservan estados de lectura independientes; una alerta crítica abierta sigue visible en el bloque de pendientes aunque ya haya sido leída.
+- **CA-81.6 — Atención y resolución:** Una alerta permite identificar responsable y estados abierto, en atención y resuelto, con fecha y decisión pertinente. La resolución exige evidencia del cambio operativo o una decisión autorizada. Aprobar una compra no resuelve por sí solo un faltante: debe verificarse la recepción y el saldo o una solución alternativa válida. La reaparición conserva el antecedente y registra reapertura o nuevo episodio.
+- **CA-81.7 — Agrupación y deduplicación:** Las actualizaciones del mismo problema se agrupan por objeto y episodio; reintentos del mismo evento no crean avisos duplicados. Un cambio relevante de gravedad o la resolución se incorpora al historial. Los eventos normales se agrupan sin ocultar nuevas situaciones críticas.
+- **CA-81.8 — Integridad y recuperación:** Solo generan avisos los cambios de negocio confirmados. Una bandeja transaccional conserva el evento junto con la operación; ante rollback no se publica y ante caída del procesamiento se reintenta sin duplicarlo. Se distingue la fecha del evento de la fecha de generación del aviso y no se garantiza que un usuario ya lo haya visto.
+- **CA-81.9 — Acciones seguras:** Los enlaces llevan al servicio de negocio correspondiente, que revalida permisos y estado actual, aplica idempotencia y registra las acciones críticas en la bitácora. Abrir o leer un aviso no aprueba compras, cambia stock ni modifica fechas comprometidas. Una acción sobre un objeto ya actualizado se rechaza o exige reevaluación.
+- **CA-81.10 — Interrupciones y conectividad:** Los avisos comunes llegan a la bandeja y los críticos permanecen destacados; un diálogo bloqueante se reserva para una operación inviable y el rechazo existe también en el servidor. La interfaz diferencia problemas urgentes de avisos no leídos. Sin conexión muestra pendientes locales y la última actualización, sin afirmar que posee información reciente del servidor.
+- **CA-81.11 — Privacidad y canales:** Se guardan únicamente datos necesarios, sin secretos ni copias indiscriminadas de la bitácora. El contenido respeta el perfil y la cuenta. La primera entrega usa avisos internos; correo, WhatsApp, SMS y push externos quedan fuera de alcance. Conservación, responsables, escalamiento y actualización de la bandeja se documentan como parámetros operativos antes de la puesta en marcha.
+- **CA-81.12 — Evidencia y cierre:** Las pruebas verifican cuentas propias/ajenas, cambios de rol, lectura independiente, resolución y reapertura, concurrencia, duplicados, rollback, recuperación y navegación accesible en computador/tablet/móvil. Se documentan eventos y destinatarios de cada prueba. La historia no se cierra por disponer de una campana sin estos controles ni depende de que esté implementado el nuevo motor.",must,
+"HU-82 — Como dueño o administrador, quiero evaluar la disponibilidad de materiales de los pedidos y sus lotes, comparando necesidades, reservas, consumo registrado y compras pendientes, para identificar faltantes y preparar una compra fundamentada que apruebe el dueño.",Story,"# HU-82 Evaluar materiales y proponer abastecimiento
+
+Estado: diseño autorizado el 12-11-2026; implementación local verificada. RF-22, prioridad Must, incremento I8 previo al nuevo motor. Sin estimación de puntos ni calendario comprometido.
+
+Como dueño o administrador, quiero evaluar la disponibilidad de materiales de los pedidos y sus lotes, comparando necesidades, reservas, consumo registrado y compras pendientes, para identificar faltantes y preparar una compra fundamentada que apruebe el dueño.
+
+Se reutilizan HU-08/09/11/17, listas versionadas, reservas congeladas, consumos, conciliación y órdenes de compra. No se implementa una segunda contabilidad de stock ni se entrenan modelos predictivos.
+
+## Criterios de aceptación
+
+- **CA-82.1 Acceso:** dueño y administración consultan y guardan evaluaciones; solo dueño convierte una alternativa en orden aprobada. Clientes y operarios no acceden a existencias globales, proveedores ni costos. Permisos comprobados en vistas y servicios.
+- **CA-82.2 Demanda:** se consolidan pedidos pendientes de revisión, evaluados, aprobados, confirmados, en producción y parcialmente despachados. Pagos pendientes, cancelados, rechazados y terminados no generan nueva demanda. Las solicitudes aún no aprobadas se identifican como tales. La demanda comprometida se atiende antes que las solicitudes; dentro de cada grupo se usa número de pedido. Es una asignación orientativa, no una reserva ni una prioridad de fabricación nueva.
+- **CA-82.3 Recetas:** pedidos sin reservas usan listas activas, holgura y redondeo de reservas existentes. Los que ya tienen reservas utilizan sus cantidades congeladas y consumo, sin recalcular por cambios de receta. Una lista faltante se muestra y bloquea convertir la evaluación incompleta en compra.
+- **CA-82.4 Saldos:** se presentan físico, reservado, cortado sin existencia pendiente de conciliación, disponible real y necesidad sin reserva. Nunca se vuelve a ofrecer stock reservado a otro pedido. El hueco físico se resta una sola vez; se conserva aunque el pedido original haya terminado.
+- **CA-82.5 Cobertura:** cada pedido muestra reserva pendiente, necesidad adicional, cobertura orientativa y faltante actual por material. Los lotes enlazan a su trazabilidad; su consumo teórico se prorratea desde la distribución congelada por línea cuando existe. La reserva es compartida por pedido: no se afirma una asignación física exclusiva por lote.
+- **CA-82.6 Ejecución:** se distinguen consumo liquidado de reserva, merma que descontó la reserva y material cortado sin cubrir. No se presenta holgura planificada como merma real ni el consumo de reserva como todo el consumo real. Se enlazan avances y defectos del lote para el detalle operativo.
+- **CA-82.7 Compras:** se descuentan del saldo por comprar las cantidades pendientes de órdenes aprobadas, emitidas y parciales. Se separan aprobadas sin emitir de las emitidas/parciales; se muestran fecha y atraso. Ninguna compra pendiente cuenta como existencia disponible hoy. Una orden atrasada se mantiene como compromiso y exige revisión antes de comprar de nuevo.
+- **CA-82.8 Alternativas:** faltante neto = máximo entre cero y necesidad sin reserva menos disponible real menos compras pendientes. La cantidad propuesta se redondea al múltiplo de lote mínimo del proveedor existente. Se muestran oferta, costo neto estimado, plazo normal/peak y llegada orientativa. Sin proveedor no se inventa una oferta. La llegada no promete fecha de fabricación ni sustituye al evaluador de capacidad.
+- **CA-82.9 Revisión:** evaluación y alternativas se guardan como fotografía con fecha, autor y huella; no cambian stock ni crean compras al consultar. Guardar exige POST/CSRF y clave idempotente. El historial es interno y no permite editar la fotografía.
+- **CA-82.10 Aprobación:** el dueño elige una alternativa guardada e indica motivo. El servidor vuelve a calcular bajo bloqueo y rechaza cambios de saldos, recetas, pedidos, compras, ofertas o parámetros. Reutiliza aprobar_orden: cupo, deuda confirmada, capacidad, tope y múltiplos. La compra queda aprobada, sin emitirse ni recibirse automáticamente.
+- **CA-82.11 Integridad:** claves idempotentes, transacción atómica, unicidad evaluación/material y bloqueo por proveedor/material evitan duplicar compras por reintento o evaluaciones concurrentes. La bitácora relaciona evaluación, autor, motivo y orden; HU-81 notifica la aprobación existente sin duplicar eventos.
+- **CA-82.12 Verificación:** pruebas de referencia y propiedades de cálculo, permisos negativos, recetas ausentes/cambiadas, reservas consumidas, faltantes y conciliación, pedidos excluidos, recepción parcial, compras atrasadas, propuestas desactualizadas, rollback, idempotencia y concurrencia PostgreSQL; navegador a 390/800/1280 px. Se registra lo ejecutado y se deja pendiente la aceptación en tablet física.
+
+## Diseño
+
+Motor determinista Python puro para repartir disponible y netear compras, con Decimal. Servicio de compras arma una fotografía global para proteger compromisos de otros pedidos, aunque se navegue desde un pedido particular. EvaluacionAbastecimiento conserva JSON y huella; AplicacionAbastecimiento relaciona una alternativa aplicada con la orden existente. No se usan datos del navegador para fijar cantidad, precio o proveedor. Las ofertas son alternativas excluyentes por material; al aplicar una, se exige reevaluar el resto del conjunto.
+
+Pantalla interna `/compras/disponibilidad/`, accesos desde pedidos y compras; detalle histórico con confirmación explícita por alternativa. No se agregan dependencias ni canales externos. Un faltante solo deja de estar abierto tras recepción/conciliación real o decisión permitida por el flujo existente. El motor avanzado de estacionalidad, proyección y aprendizaje queda fuera de HU-82.
+
+## Pendientes empresariales
+
+Validar con el dueño la priorización orientativa y las condiciones de proveedores; aceptar en tablet física; estimar el incremento y actualizar calendario. No se inventan nuevos stocks de seguridad, proveedores, fechas especiales ni metas de ahorro.
+",must,
+"HU-83 — Como dueño, quiero disponer de históricos consolidados y verificables de ventas, producción, consumos y abastecimiento, para que el nuevo motor use información trazable y distinga registros ausentes, períodos parciales y datos sintéticos.",Story,"La ampliación HU-83/HU-84 del 12-11-2026 incorpora RF-23/RF-24 e I9 antes del nuevo motor. El alcance vigente es de 84 historias: 79 estimadas por 311 puntos y HU-80 a HU-84 sin estimación. La implementación y evidencia locales se registran en la bitácora; aceptación en tablet física, validación empresarial y calendario permanecen pendientes. No se despliega al servidor remoto ni se entrena un modelo.
+
+# HU-83 Calidad y consolidación de históricos
+
+Como dueño, quiero disponer de históricos consolidados y verificables de ventas, producción, consumos y abastecimiento, para que el nuevo motor use información trazable y distinga registros ausentes, períodos parciales y datos sintéticos.
+
+RF-23, Must, I9 previo al nuevo motor; puntos y calendario por estimar. Diseño autorizado el 12-11-2026; implementación local verificada al 13-11-2026; aceptación empresarial pendiente.
+
+- **CA-83.1 Fuentes:** ventas entregadas se obtienen de líneas de despachos entregados con fecha efectiva; devoluciones aceptadas se separan por fecha de resolución. Los estados actuales de solicitudes se presentan como cohortes por registro, sin inventar fechas históricas de confirmación o cancelación. DemandaHistorica es una referencia mensual separada y no se suma a las transacciones.
+- **CA-83.2 Ausencias:** un mes sin hechos es desconocido hasta revisión explícita; un período cerrado revisado completo puede tener cero. El mes actual es parcial. No se infiere disponibilidad histórica por stock actual ni demanda baja por ventas bajas.
+- **CA-83.3 Revisión:** el dueño registra área, período, fuente/evidencia, motivo, estado completo/parcial, clave idempotente y huella del contenido. Las revisiones son inmutables y auditadas. Cambios posteriores invalidan la vigencia. No se revisan meses futuros ni se cierra el actual como completo.
+- **CA-83.4 Disponibilidad:** el dueño puede registrar intervalos históricos de falta de material con evidencia; no alteran inventario. Ausencia de intervalos no demuestra disponibilidad continua. La revisión de ventas registra si se comprobó esta condición; su estado viaja en el conjunto de datos.
+- **CA-83.5 Preparación:** se muestra estado por mes/área y problemas concretos: fechas efectivas ausentes, faltantes sin conciliar, falta de trazabilidad de consumo y revisiones desactualizadas. Un mes se considera preparado solo con las cuatro áreas completas/vigentes, disponibilidad revisada y sin bloqueos; esto no valida automáticamente un modelo.
+- **CA-83.6 Demostración:** el entorno demo se identifica como sintético y nunca se exporta como entrenamiento real. Los pedidos marcados importar_historico_demo fuera de ese entorno también se excluyen. Las series del caso no se convierten en ventas reales ni se completan con ceros inferidos.
+- **CA-83.7 Acceso y salida:** solo dueño accede a revisiones y exportación; sesión, CSRF, POST y permisos se verifican en servidor. CSV refleja filtros, origen, unidades, período y calidad, sin clientes, secretos ni datos de pago. No hay escrituras en GET ni cacheo de datos privados en la PWA.
+- **CA-83.8 Evidencia:** pruebas de meses ausentes/cero/parcial, devoluciones, entregas parciales, filtros, fechas, datos sintéticos, revisión vigente/desactualizada, rollback, claves repetidas, permisos, consultas acotadas y concurrencia PostgreSQL. No se afirma aceptación en tablet física ni entrenamiento realizado.
+",must,
+"HU-84 — Como dueño, quiero explorar ventas, materiales, producción y abastecimiento mediante gráficos y filtros, para identificar patrones y problemas, revisar su evidencia y decidir las acciones que corresponden.",Story,"La ampliación HU-83/HU-84 del 12-11-2026 incorpora RF-23/RF-24 e I9 antes del nuevo motor. El alcance vigente es de 84 historias: 79 estimadas por 311 puntos y HU-80 a HU-84 sin estimación. La implementación y evidencia locales se registran en la bitácora; aceptación en tablet física, validación empresarial y calendario permanecen pendientes. No se despliega al servidor remoto ni se entrena un modelo.
+
+# HU-84 Tablero visual de análisis y apoyo a decisiones
+
+Como dueño, quiero explorar ventas, materiales, producción y abastecimiento mediante gráficos y filtros, para identificar patrones y problemas, revisar su evidencia y decidir las acciones que corresponden.
+
+RF-24, Must, I9, relacionado con HU-82/HU-83 y RF-20. Puntos/calendario por estimar. Diseño autorizado el 12-11-2026; implementación local verificada al 13-11-2026; aceptación empresarial pendiente.
+
+- **CA-84.1 Inicio:** tablero privado del dueño con ventas entregadas del período, pedidos activos, materiales con faltante y compras pendientes al corte actual. Cada tarjeta declara si responde al período o al estado actual.
+- **CA-84.2 Ventas:** gráfico mensual de unidades entregadas y devueltas, comparación entre años por mes y mapa de intensidad año/mes. Mostrar observado, sin datos, parcial y revisado; no unir meses ausentes. Valor neto entregado y devoluciones se calculan sin IVA, a precios de las líneas, sin confundirlos con cobros o facturación.
+- **CA-84.3 Filtros:** selección de meses, producto y color para ventas y producción, con máximo 36 meses y sin futuro. Inventario actual, consumo por pedido y proveedores indican su alcance global cuando no existe atribución fiable por variante; no se aplican falsos filtros. Referencia DemandaHistorica solo global, diferenciada del histórico transaccional.
+- **CA-84.4 Operación:** gráficos separados de físico/reservado/necesidad adicional por material; lotes creados en período planificados frente a terminados al corte; materiales planificados frente a consumos y mermas registrados para la cohorte de pedidos; plazos esperados frente a recepciones aceptadas por proveedor/material. No sumar unidades incompatibles ni confundir holgura con merma real.
+- **CA-84.5 Evidencia y acción:** tablas accesibles con valores exactos y definiciones junto a los gráficos; enlaces a pedidos, producción, calidad, recepción e HU-82. Gráficos y CSV reflejan el mismo filtro, corte y clasificación. No atribuir causalidad a fechas comerciales sintéticas.
+- **CA-84.6 Proyección:** sección explica que el nuevo motor todavía no entrega pronósticos ni intervalos. No se inventan ventas futuras, rangos de confianza, rankings de ahorro ni recomendaciones automáticas. Se conserva el acceso a la proyección existente como herramienta separada.
+- **CA-84.7 Interacción:** gráficos reales con leyendas/tooltip, controles accesibles y detalle; sin JavaScript, tablas y filtros siguen disponibles. Moneda CLP, ejes con unidades, colores distinguibles, estado textual, lectura a 390/800/1280 px y tablas con desplazamiento interno.
+- **CA-84.8 Verificación:** pruebas de totales, devolución/entrega sin duplicación, aislamiento, filtros inválidos, datos vacíos, cantidades cero, series discontinuas, exportación, gráficos renderizados y navegación a HU-82. La visualización local no acredita preparación productiva ni aceptación empresarial.
+",must,
+"HU-85 — Como usuario del sistema, quiero que los formularios, filtros, tablas, tarjetas y acciones principales mantengan una estructura visual y táctil uniforme en los módulos operativos y en el catálogo público, para identificar de inmediato la acción principal y operar sin controles ambiguos en computador, tablet y teléfono.",Story,"La ampliación HU-85/HU-86 del 12-11-2026 incorpora RF-25/RF-26 e I10 para unificación visual y armonización cromática del sistema antes del nuevo motor. El alcance vigente es de 86 historias: 79 estimadas por 311 puntos y HU-80 a HU-86 sin estimación. La implementación, pruebas y regeneración de las 75 capturas locales se registran en la bitácora; aceptación en tablet física, validación empresarial y calendario permanecen pendientes. No se despliega al servidor remoto ni se altera la lógica de negocio.
+
+# HU-85 Unificación visual de componentes, formularios y jerarquía operativa
+
+Como usuario del sistema, quiero que los formularios, filtros, tablas, tarjetas y acciones principales mantengan una estructura visual y táctil uniforme en los módulos operativos y en el catálogo público, para identificar de inmediato la acción principal y operar sin controles ambiguos en computador, tablet y teléfono.
+
+RF-25, Must, I10 previo al nuevo motor; puntos y calendario por estimar. Diseño e implementación local autorizados el 12-11-2026.
+
+- **CA-85.1 Controles y formularios:** los botones primarios, secundarios y de peligro utilizan clases explícitas (`.boton-primario`, `.boton-secundario`, `.boton-peligro`), relleno visible, borde o superficie diferenciada y altura mínima táctil de 44 px en gestión de privacidad (`/privacidad/gestion/`), centro de notificaciones (`/notificaciones/`, `/notificaciones/configurar/`), evaluación de abastecimiento (`/compras/disponibilidad/`), calidad de históricos (`/analisis/calidad/`) y tablero de análisis (`/analisis/`).
+- **CA-85.2 Barras de filtro y pestañas:** los formularios de filtro en centro de notificaciones, calidad de históricos y tablero de análisis se disponen en rejillas horizontales responsivas con campos de 44 px de alto y bordes definidos; las pestañas del centro de notificaciones distinguen visualmente la vista activa y exponen `aria-current=""page""`.
+- **CA-85.3 Mensajes y paneles en privacidad:** la vista `/privacidad/gestion/` elimina la inclusión duplicada de `_mensajes.html` (ya provista por `base.html`), agrupa las secciones operativas en contenedores `.panel` y destaca la advertencia de plazo legal sin configurar con estilo semántico `.aviso.estado-alerta`.
+- **CA-85.4 Jerarquía en detalle de pedido:** en `/ventas/pedidos/<id>/`, la acción principal del flujo productivo (`Preparar orden de trabajo` o acceso a la orden activa) se presenta con estilo primario diferenciado respecto de las acciones administrativas secundarias.
+- **CA-85.5 Escaneabilidad en abastecimiento:** en `/compras/disponibilidad/`, el desglose por material y por pedido separa con claridad las métricas de saldo, reserva, consumo y compras pendientes de los formularios de aprobación de alternativa, manteniendo etiquetas visibles y controles alineados.
+- **CA-85.6 Equilibrio en catálogo público:** las tarjetas de producto del catálogo público homologan la altura descriptiva para alinear precio y botón en cada fila, y la sección «Nuestra esencia» incorpora un contenedor visual de respaldo con emblema cuando no se ha cargado una imagen secundaria del taller.
+- **CA-85.7 Accesibilidad y adaptabilidad:** todas las vistas intervenidas mantienen lectura sin desbordamiento horizontal en anchos de 390 px, 800 px y 1280 px, con foco visible (`:focus-visible`) y etiquetas asociadas a cada control.
+- **CA-85.8 Verificación:** pruebas automatizadas de vistas, menú de trabajo por rol, componentes frontend y recorrido E2E en navegador real sin errores de consola ni regresiones funcionales.
+",must,
+"HU-86 — Como dueño o usuario operativo, quiero una paleta cálida coherente con la identidad de talabartería y colores de estado reservados para lo que requiere atención, para distinguir sin fatiga visual las alertas reales, los faltantes de material y las series de análisis.",Story,"La ampliación HU-85/HU-86 del 12-11-2026 incorpora RF-25/RF-26 e I10 para unificación visual y armonización cromática del sistema antes del nuevo motor. El alcance vigente es de 86 historias: 79 estimadas por 311 puntos y HU-80 a HU-86 sin estimación. La implementación, pruebas y regeneración de las 75 capturas locales se registran en la bitácora; aceptación en tablet física, validación empresarial y calendario permanecen pendientes. No se despliega al servidor remoto ni se altera la lógica de negocio.
+
+# HU-86 Armonización cromática de talabartería y semántica de estados
+
+Como dueño o usuario operativo, quiero una paleta cálida coherente con la identidad de talabartería y colores de estado reservados para lo que requiere atención, para distinguir sin fatiga visual las alertas reales, los faltantes de material y las series de análisis.
+
+RF-26, Must, I10, relacionado con RF-18, RF-20, RF-21, RF-22 y RF-24. Puntos/calendario por estimar. Diseño e implementación local autorizados el 12-11-2026.
+
+- **CA-86.1 Superficies cálidas:** los tokens base `--mesa-ceniza` (`#f3efea`) y `--borde` (`#d8cfc2`) sustituyen el matiz gris verdoso frío por piedra/pergamino cálido, armonizando los paneles operativos con los tonos cuero vaqueta (`#3e2617`), suela curtida (`#7b4321`) e hilo crudo (`#e9d9b8`).
+- **CA-86.2 Bronce de talabartería y contraste público:** en el tema público, los acentos mostaza verdosos se reemplazan por bronce cálido de herraje (`--publico-oro: #c8963e`, `--publico-oro-oscuro: #a87624`, `--publico-oro-texto: #7d5314`, `--publico-oro-claro: #dfb464`) y el borde de tarjetas se refuerza con `--publico-taupe-claro` (`#cfc0ad`), cumpliendo contraste WCAG AA (`>= 4,5:1` en texto normal y `>= 3:1` en bordes de controles y foco).
+- **CA-86.3 Jerarquía semántica en paneles:** en los tableros por rol, las tarjetas de tareas o decisiones con conteo `0` («Nada pendiente») se presentan con estilo visual neutro (`estado-neutro`) en la plantilla para reservar los colores semánticos (verde, ámbar y rojo) a los indicadores activos y pendientes reales.
+- **CA-86.4 Cobertura de estados de pedido y pago:** se incorpora la regla `.estado-pendiente_pago` asociada al ámbar de alerta (`--alerta` / `--alerta-fondo`) junto a `.estado-pendiente_revision`, manteniendo el color púrpura (`--pendiente`) exclusivo para operaciones locales pendientes de sincronización en tablet.
+- **CA-86.5 Señalización cromática en abastecimiento:** la vista `/compras/disponibilidad/` distingue mediante insignias semánticas (`.estado-peligro`, `.estado-alerta`, `.estado-ok`) y avisos destacados los materiales con faltante neto o con órdenes de compra vencidas frente a los materiales cubiertos.
+- **CA-86.6 Semántica en calidad de históricos:** la tabla de revisión mensual en `/analisis/calidad/` incorpora insignias semánticas para diferenciar meses preparados/revisados, meses pendientes o sin comprobar y registros sintéticos.
+- **CA-86.7 Paleta de analítica y mapa de calor:** el módulo `frontend/src/analitica/series.ts` y la escala `.intensidad-0` a `.intensidad-4` en `analisis.css` adoptan la paleta cromática del sistema (cuero suela `#7b4321`, bronce `#b4893a`, verde `#24613a`, azul `#23507a`, rojo `#9b2318` y gradiente cálido de pergamino a cuero en el mapa estacional).
+- **CA-86.8 Verificación:** comprobación de contraste, pruebas unitarias de frontend y backend, regresión visual E2E en 390/800/1280 px y regeneración de las 75 capturas de referencia del sistema.
+",must,
+HU-87 — Motor predictivo y escenarios de decisión,Story,"# HU-87 — Motor predictivo y escenarios de decisión
+
+14-11-2026. RF-27, I11, Must, puntos por estimar. Necesidades N-04, N-05 y N-07; amplía RF-12/RF-22/RF-24. Estado: primera entrega local implementada y verificada. Evidencia en backend/evidencia/hu87/ y bitácora del 14-11-2026. Optimización avanzada separada; no desplegada al servidor.
+
+Como dueño, quiero comparar métodos con los datos de partida, conservar pronósticos y explorar demanda adicional, materiales y capacidad, para anticipar decisiones con explicaciones y supuestos visibles.
+
+No se requieren datos reales como condición de implementación o evaluación del caso. El origen se conserva: referencia mensual del caso o entregas registradas (incluida demo). No se espera coincidencia exacta con el futuro. Evaluar fuera de muestra significa reservar períodos del conjunto elegido, no exigir un futuro empresarial observado.
+
+## Aceptación
+
+1. CA-87.1: solo dueño activo; GET consulta sin escribir y POST con CSRF, clave de idempotencia y auditoría crea una ejecución inmutable del servicio. Una clave reutilizada con parámetros distintos se rechaza.
+2. CA-87.2: fuente explícita y única, cierre mensual seleccionado, mínimo 24 meses consecutivos, cantidades finitas no negativas. No mezclar DemandaHistorica y transacciones, ni inventar ceros para meses ausentes. El último mes debe estar cerrado al crear la ejecución.
+3. CA-87.3: comparar referencia estacional, motor vigente y suavizamiento exponencial de nivel sobre serie ajustada con componentes estacionales aditivos. Este último es una implementación propia, no AutoETS ni una red neuronal. Alfa editable; métodos calculados solo con datos anteriores a cada origen.
+4. CA-87.4: todos los métodos comparables usan los mismos orígenes y horizontes (1 a 6 meses). MAE, sesgo, RMSE y WAPE con denominador válido. Si un método falla en un origen, no se selecciona a partir de una muestra más favorable. Desempate determinista. Sin cortes evaluables, referencia estacional con aviso; no anunciar ganador demostrado.
+5. CA-87.5: guardar datos, parámetros, versión del algoritmo, predicciones, errores por corte y motivo de elección. Preservar ejecución antigua al cambiar los datos. Solo huellas agregadas y datos sin identificación de clientes.
+6. CA-87.6: meses futuros con cantidades y rango orientativo basado en errores del horizonte si hay tres o más ejemplos. No presentar cobertura probabilística calibrada. Si no hay suficientes errores, mostrar «sin rango».
+7. CA-87.7: ajuste opcional de escenario por porcentaje, mes comercial y motivo. Es una decisión explícita del dueño; no se presenta como efecto aprendido de fiestas o campañas. El ajuste no altera el ranking histórico.
+8. CA-87.8: para el mes en curso, demanda adicional = max(0, previsión total - entregado del mes - cantidades firmes pendientes compatibles); demanda a planificar = firme + adicional. Los compromisos se mantienen aunque superen la previsión. Pendientes atrasados pasan al mes actual; sin fecha se muestran aparte. No reconstruir un estado operativo pasado: las predicciones históricas y la fotografía operativa actual se distinguen.
+9. CA-87.9: necesidades futuras de material = necesidades vigentes de HU82 + componente adicional previsto mediante mezcla declarada. No volver a descontar reservas ni consumos. Compras pendientes se descuentan una vez; órdenes atrasadas no se presentan como recibidas. Propuesta de cantidad total por material con lote mínimo y oferta, sin convertir todas las alternativas en compras simultáneas ni aprobar automáticamente.
+10. CA-87.10: capacidad agregada por mes para demanda firme y adicional. Identificar mezcla/colores/largos como supuestos y no garantizar programación detallada, suministro ni cupos por mostrar capacidad agregada.
+11. CA-87.11: pantalla privada con historial, métricas, períodos de prueba, escenario, tablas accesibles y enlace a HU82 para revisión de compras; gráfico con componentes existentes. POST no modifica inventario, pedidos, precios ni fechas comprometidas.
+12. CA-87.12: pruebas de referencia primero y propiedades, ausencia/ceros, no fuga temporal, escenarios, conservación de compromisos, permisos negativos, CSRF, idempotencia y rollback. Evidencia del caso y de rendimiento. No publicar en servidor ni cambiar motores previos por esta entrega.
+
+## Investigación y decisiones
+
+Hyndman y Athanasopoulos (2021), *Forecasting: Principles and practice*, capítulos 3, 5 y 8: ajuste estacional, referencia estacional, evaluación temporal y suavizamiento. https://otexts.com/fpp3/
+
+La decisión D-59 compara implementación propia sobre Python existente con Statsmodels/StatsForecast y justifica un primer incremento sin dependencias nuevas. Se conserva el motor vigente como referencia; una implementación propia no se atribuye a AutoETS. Los resultados comparativos forman parte de la justificación empírica del caso, no de una promesa previa de superioridad. Investigación de bibliotecas y alternativas: `Propuestas/Matriz_respaldo_academico_tecnologias_motor.md`.
+
+Python/Decimal y servicios existentes se reutilizan; no se declara que el libro pruebe la superioridad del lenguaje. CP-SAT y aprendizaje automático quedan fuera de este incremento, no descartados definitivamente. La revisión académica transversal anterior continúa abierta: HU87 no corrige por sí sola todas las elecciones de los dos informes.
+",must,
+HU-88 — Acceso de trabajadores desde Intranet,Story,"# HU-88 — Acceso de trabajadores desde Intranet
+
+**Fecha:** 14-11-2026.  
+**Estado:** implementada y verificada localmente; no desplegada al servidor.  
+**Relación:** precisa HU-72 y RF-19; navegación pública relacionada con RF-18. Necesidad N-06. Prioridad Must por solicitud del usuario; puntos por estimar. Ajuste de navegación de I6, sin dependencia del motor predictivo.
+
+Como visitante o cliente, quiero que la pantalla de ingreso muestre únicamente el acceso de clientes y que el acceso de trabajadores esté disponible mediante un enlace Intranet en el pie de página, para distinguir el ingreso comercial del acceso interno.
+
+## Criterios de aceptación
+
+- CA-88.1: `/ingresar/` conserva el formulario de clientes, recuperación de clave, registro y Google cuando esté configurado; no contiene la invitación «¿Trabajas en…?» ni el enlace al equipo dentro del formulario o su contenido principal.
+- CA-88.2: el pie público muestra un único enlace de acceso interno denominado «Intranet», dirigido a `/equipo/ingresar/`. Es un enlace navegable con teclado.
+- CA-88.3: Intranet abre el ingreso separado de trabajadores. Se conservan rutas, permisos, separación de roles, límites de intentos y política de autenticación de cada entorno; no se crea un acceso sin controles.
+- CA-88.4: se conservan los accesos existentes de clientes y trabajadores. La verificación incluye la regresión de accesos separados y registro, y la inspección del HTML renderizado para comprobar que el único enlace al equipo aparece en el footer con el texto Intranet.
+
+## Implementación y evidencia
+
+- `backend/templates/account/ingreso_clientes.html`: retirada la invitación y el enlace de trabajadores del contenido del acceso de clientes.
+- `backend/templates/sitio/parciales/_pie_publico.html`: renombrado el enlace existente a «Intranet».
+- Pruebas ejecutadas: `tests/cuentas/test_accesos_separados.py` y `tests/cuentas/test_registro_clientes.py`: 88 aprobadas.
+- HTML renderizado de `/ingresar/`: HTTP 200; único enlace `/equipo/ingresar/` con texto Intranet situado en footer.
+
+Esta historia se formaliza después de la implementación para subsanar la omisión documental. Es una precisión de navegación solicitada por el usuario y no una nueva elección tecnológica; no añade bibliotecas ni cambia la arquitectura. No se reescriben los informes por este registro: su incorporación a la siguiente edición queda pendiente.
+",must,
+"HU-89 · Como administrador, quiero asignar varios roles a una misma persona y que esta elija su rol activo, para cubrir varias funciones en un taller pequeño sin crear cuentas duplicadas.",Story,"Como administrador, quiero asignar varios roles a una misma persona y que esta elija su rol activo, para cubrir varias funciones en un taller pequeño sin crear cuentas duplicadas.
+
+- CA-89.1: una persona puede tener uno o más roles asignados. La asignación y su retiro quedan en la bitácora con el actor y el motivo.
+- CA-89.2: la persona trabaja con un solo rol activo a la vez. Los permisos, el menú y el panel corresponden solo a ese rol, sin sumar los de los demás roles.
+- CA-89.3: si tiene más de un rol, elige el rol activo al ingresar y lo puede cambiar desde el encabezado. Cada cambio queda en la bitácora.
+- CA-89.4: un rol de cliente no se combina con roles internos.
+- CA-89.5: las cuentas existentes se migran con su rol actual como único rol asignado y activo, sin perder permisos.
+- CA-89.6: la exigencia de segundo factor se aplica si algún rol asignado la requiere.
+
+Incremento I12; RF-28. Registrada el 20-11-2026.",must,8
+"HU-90 · Como dueño, quiero los roles Finanzas, Jefe de producción, Jefe de bodega y Jefe comercial, cada uno con sus permisos y su menú, para delegar la operación por sección.",Story,"Como dueño, quiero los roles Finanzas, Jefe de producción, Jefe de bodega y Jefe comercial, cada uno con sus permisos y su menú, para delegar la operación por sección.
+
+- CA-90.1: existen los roles Finanzas, Jefe de producción, Jefe de bodega y Jefe comercial.
+- CA-90.2: la matriz de permisos documentada en `01_DISENO.md` §2 define qué ve y qué hace cada rol, y una prueba parametrizada la verifica.
+- CA-90.3: Finanzas accede a documentos, cobranza, pagos, costos y exportaciones; no accede a usuarios ni a la configuración del sitio.
+- CA-90.4: Jefe de producción accede a la planificación, el simulador, el Gantt y el taller. Jefe de bodega accede al inventario, las recepciones, los materiales, las compras y los proveedores. Jefe comercial accede a pedidos, precios, catálogo web y a la revisión previa de solicitudes mayoristas.
+- CA-90.5: el administrador conserva los usuarios, los roles, el sitio, la privacidad y la carga de datos, y deja de ver la operación.
+- CA-90.6: cada rol muestra solo su menú. Ningún enlace visible responde 403 al rol que lo ve.
+
+Incremento I12; RF-28. Registrada el 20-11-2026.",must,8
+"HU-91 · Como dueño, quiero un panel reducido con mis decisiones pendientes y 6 a 8 indicadores clave, para decidir sin recorrer pantallas operativas.",Story,"Como dueño, quiero un panel reducido con mis decisiones pendientes y 6 a 8 indicadores clave, para decidir sin recorrer pantallas operativas.
+
+- CA-91.1: el menú del dueño tiene como máximo 5 entradas: Panel, Decisiones, BI, Bitácora y Usuarios. Las pantallas operativas siguen disponibles bajo el rol de sección que le corresponda.
+- CA-91.2: el panel muestra las decisiones pendientes: solicitudes mayoristas, urgentes que superan el cupo, compras por aprobar, ajustes y conflictos.
+- CA-91.3: el panel muestra entre 6 y 8 indicadores clave, con su tendencia mensual y un enlace al BI.
+- CA-91.4: cada decisión se resuelve desde el panel o con un solo clic hacia su detalle.
+- CA-91.5: el panel carga en menos de 1 s (p95) con los datos de demostración.
+
+Incremento I12; RF-28. Registrada el 20-11-2026.",must,5
+"HU-103 · Como trabajador, quiero que la intranet muestre el color de identidad de mi rol activo, para reconocer en qué perfil estoy trabajando.",Story,"Como trabajador, quiero que la intranet muestre el color de identidad de mi rol activo, para reconocer en qué perfil estoy trabajando.
+
+- CA-103.1: el color se aplica a la franja del encabezado, la insignia del rol, el enlace activo del menú y el título del panel. Los botones, los estados y las alertas conservan la paleta de HU-86.
+- CA-103.2: al cambiar el rol activo cambian juntos el color y el menú.
+- CA-103.3: cada color cumple el contraste WCAG AA (4,5:1) con su texto.
+- CA-103.4: los colores se definen como tokens `--rol-*` en `frontend/src/comun/tokens.css`, sin valores fijos en las plantillas.
+- CA-103.5: el sitio público y las cuentas de clientes conservan el tema de marca.
+
+Incremento I12; RF-28. Registrada el 20-11-2026.",should,5
+"HU-92 · Como persona de finanzas, quiero elegir un mes y un cliente, ver sus despachos entregados sin facturar y marcar cuáles incluir, para emitir una sola factura que referencie sus guías.",Story,"Como persona de finanzas, quiero elegir un mes y un cliente, ver sus despachos entregados sin facturar y marcar cuáles incluir, para emitir una sola factura que referencie sus guías.
+
+- CA-92.1: Finanzas elige el año, el mes y el cliente, y ve los despachos entregados en ese mes que aún no tienen factura ni boleta. Solo aparecen los facturables según la regla de HU-107: recibidos por Bodega y con la entrega confirmada.
+- CA-92.2: la persona marca los despachos que incluye. Se puede elegir todos o solo algunos.
+- CA-92.3: el sistema calcula el neto, el IVA y el total con los mismos montos que el documento por despacho (`montos_entrega`), y muestra una vista previa.
+- CA-92.4: la factura se emite a través del adaptador DTE vigente (OpenFactura en ambiente de prueba) y referencia cada guía de despacho incluida.
+- CA-92.5: ningún despacho queda en dos facturas. La restricción se cumple en la base de datos y también ante dos solicitudes simultáneas.
+- CA-92.6: la solicitud es idempotente por clave; un reintento no duplica la factura.
+- CA-92.7: se advierte cuando un despacho del período está fuera del plazo legal de emisión (hasta el día 10 del mes siguiente).
+- CA-92.8: la emisión queda en la bitácora y notifica a Finanzas.
+
+Incremento I13; RF-29. Registrada el 20-11-2026.",must,8
+"HU-93 · Como persona de finanzas, quiero un resumen mensual de lo facturado, lo pendiente y lo vencido, por cliente, para el cierre con el contador.",Story,"Como persona de finanzas, quiero un resumen mensual de lo facturado, lo pendiente y lo vencido, por cliente, para el cierre con el contador.
+
+- CA-93.1: el resumen muestra, por cliente y por mes, lo facturado, lo pendiente de facturar, lo cobrado y lo vencido.
+- CA-93.2: los totales cuadran con los documentos y los pagos registrados.
+- CA-93.3: se exporta a CSV para el contador, con la exportación existente.
+- CA-93.4: solo lo ven Finanzas y el dueño.
+
+Incremento I13; RF-29. Registrada el 20-11-2026.",should,3
+"HU-94 · Como visitante, quiero abrir una ficha por producto con fotos, descripción, medidas, colores y precio minorista con IVA, para decidir mi compra.",Story,"Como visitante, quiero abrir una ficha por producto con fotos, descripción, medidas, colores y precio minorista con IVA, para decidir mi compra.
+
+- CA-94.1: cada tarjeta del catálogo abre `/catalogo/<slug>/`.
+- CA-94.2: la ficha muestra las fotos con texto alternativo, la descripción, las medidas, los colores, las variantes y el precio minorista con IVA o «A cotizar».
+- CA-94.3: un producto oculto o inexistente responde 404.
+- CA-94.4: la ficha nunca muestra precios mayoristas ni datos internos como costos, materiales o stock.
+- CA-94.5: la ficha aparece en el sitemap y tiene metadatos de título y descripción.
+
+Incremento I14; RF-30. Registrada el 20-11-2026.",must,5
+"HU-95 · Como visitante, quiero un botón «Mayorista» en la ficha que me lleve al ingreso, a la solicitud o a los precios mayoristas según mi situación, para comprar como empresa.",Story,"Como visitante, quiero un botón «Mayorista» en la ficha que me lleve al ingreso, a la solicitud o a los precios mayoristas según mi situación, para comprar como empresa.
+
+- CA-95.1: sin sesión, el botón lleva al ingreso de clientes y luego vuelve a la ficha.
+- CA-95.2: si el consumidor no tiene una solicitud, el botón lleva al formulario de solicitud mayorista.
+- CA-95.3: si tiene una solicitud pendiente o rechazada, muestra su estado y el motivo del rechazo.
+- CA-95.4: si es cliente mayorista aprobado, el botón lleva a la sección de precios mayoristas del producto en el portal.
+- CA-95.5: solo los clientes empresa aprobados ven los precios mayoristas, y una prueba lo verifica por rol.
+
+Incremento I14; RF-30. Registrada el 20-11-2026.",must,3
+"HU-96 · Como solicitante mayorista, quiero informar el tipo de negocio y mi sitio web o redes sociales, además del representante y los datos ya pedidos, para presentar una solicitud completa.",Story,"Como solicitante mayorista, quiero informar el tipo de negocio y mi sitio web o redes sociales, además del representante y los datos ya pedidos, para presentar una solicitud completa.
+
+- CA-96.1: el formulario agrega el tipo de negocio (tienda física, comercio electrónico, distribuidor u otro, con detalle) y el sitio web o las redes sociales, este último opcional.
+- CA-96.2: el nombre del representante o propietario es obligatorio; se reutiliza el campo de contacto.
+- CA-96.3: el detalle de la solicitud muestra los campos nuevos al dueño.
+
+Incremento I14; RF-31. Registrada el 20-11-2026.",must,2
+"HU-97 · Como dueño, quiero que un filtro automático verifique el RUT, el inicio de actividades, la vigencia tributaria y la pertinencia del giro, y descarte las solicitudes que no cumplan, conservando yo la decisión final.",Story,"Como dueño, quiero que un filtro automático verifique el RUT, el inicio de actividades, la vigencia tributaria y la pertinencia del giro, y descarte las solicitudes que no cumplan, conservando yo la decisión final.
+
+- CA-97.1: se valida el formato y el dígito verificador del RUT antes de consultar.
+- CA-97.2: un adaptador de verificación tributaria informa el inicio de actividades, la vigencia y las actividades económicas. En la demo usa datos simulados declarados como tales.
+- CA-97.3: el giro o la actividad se compara con una lista de actividades pertinentes que el dueño puede editar.
+- CA-97.4: si no cumple, la solicitud queda «No admitida», con el motivo visible para el solicitante, y no llega al dueño.
+- CA-97.5: si cumple, pasa a «Pendiente del dueño» con el resultado de cada verificación adjunto.
+- CA-97.6: si el servicio no responde, la solicitud queda «Verificación pendiente» y se reintenta; no se rechaza por esa falla.
+- CA-97.7: el dueño conserva la decisión final y puede aprobar o rechazar con motivo. Todo queda en la bitácora.
+
+Incremento I14; RF-31. Registrada el 20-11-2026.",must,8
+"HU-98 · Como visitante, quiero ver el logo de la empresa al entrar, mantenido hasta que el video de la portada esté listo, para no ver una página a medio cargar.",Story,"Como visitante, quiero ver el logo de la empresa al entrar, mantenido hasta que el video de la portada esté listo, para no ver una página a medio cargar.
+
+- CA-98.1: en la portada se muestra el logo hasta que el video emite `canplay`, con un mínimo de 1 s y un máximo de 4 s.
+- CA-98.2: se muestra una vez por sesión del navegador.
+- CA-98.3: con `prefers-reduced-motion: reduce` el logo aparece sin animación.
+- CA-98.4: sin JavaScript, la portada se ve normal y el logo no bloquea el contenido.
+- CA-98.5: el logo se anuncia de forma accesible y no captura el foco.
+
+Incremento I14; RF-32. Registrada el 20-11-2026.",should,3
+"HU-99 · Como visitante, quiero leer la historia y la trayectoria de la empresa, para conocer quién fabrica los productos.",Story,"Como visitante, quiero leer la historia y la trayectoria de la empresa, para conocer quién fabrica los productos.
+
+- CA-99.1: «Nosotros» muestra la historia y una línea de tiempo con los hitos.
+- CA-99.2: el administrador la edita desde la configuración del sitio y el cambio queda en el historial.
+- CA-99.3: el texto se sanea igual que el contenido actual de «Nosotros».
+
+Incremento I14; RF-32. Registrada el 20-11-2026.",should,2
+"HU-100 · Como visitante, quiero escribir mi consulta en un chatbot y recibir la respuesta frecuente más parecida, o el acceso a WhatsApp si no la hay, para resolver dudas sin esperar.",Story,"Como visitante, quiero escribir mi consulta en un chatbot y recibir la respuesta frecuente más parecida, o el acceso a WhatsApp si no la hay, para resolver dudas sin esperar.
+
+- CA-100.1: el botón de preguntas frecuentes abre un panel con un campo para escribir la consulta.
+- CA-100.2: la consulta se compara por palabras clave y sinónimos, sin tildes ni mayúsculas, con las preguntas registradas, y se devuelven hasta 3 respuestas ordenadas.
+- CA-100.3: si no hay coincidencia suficiente, se ofrece WhatsApp o Contacto.
+- CA-100.4: el administrador crea, edita, ordena y desactiva preguntas, respuestas y palabras clave.
+- CA-100.5: las respuestas no fijan precios ni plazos y remiten a la tienda, el catálogo o el portal.
+- CA-100.6: no se envían datos a servicios externos y no se guardan las consultas con datos personales. Solo se cuentan las consultas sin respuesta.
+
+Incremento I14; RF-32. Registrada el 20-11-2026.",should,5
+"HU-101 · Como dueño, quiero una capa BI que consolide los hechos de ventas, clientes, producción, inventario, compras y finanzas en un modelo común y actualizado, para analizar la empresa con datos coherentes.",Story,"Como dueño, quiero una capa BI que consolide los hechos de ventas, clientes, producción, inventario, compras y finanzas en un modelo común y actualizado, para analizar la empresa con datos coherentes.
+
+- CA-101.1: existe un modelo analítico con dimensiones de fecha, cliente, producto, material, estación y área, y hechos de pedidos, ventas, despachos, documentos, pagos, inventario, consumo, compras y avance de producción.
+- CA-101.2: una tarea programada actualiza los hechos cada noche y también bajo demanda, de forma idempotente.
+- CA-101.3: los totales del modelo cuadran con las fuentes; la prueba de conciliación tolera una diferencia de $0 en montos y 0 unidades.
+- CA-101.4: cada carga registra su versión, la fecha y las filas procesadas.
+- CA-101.5: los datos sintéticos e históricos conservan su marca de origen (HU-83).
+- CA-101.6: los indicadores existentes (tablero, análisis, comparación y motor) leen del modelo y no duplican sus cálculos.
+- CA-101.7: no se agrega una herramienta BI externa; se usan PostgreSQL y Chart.js.
+
+Incremento I15; RF-33. Registrada el 20-11-2026.",must,13
+"HU-102 · Como dueño, quiero un solo panel BI con filtros de período, cliente, producto y área que reemplace las pantallas de análisis separadas, para apoyar mis decisiones.",Story,"Como dueño, quiero un solo panel BI con filtros de período, cliente, producto y área que reemplace las pantallas de análisis separadas, para apoyar mis decisiones.
+
+- CA-102.1: una sola pantalla `/bi/` tiene pestañas por área: Comercial, Producción, Bodega, Finanzas y General.
+- CA-102.2: los filtros de período, cliente, producto y área se aplican a todos los gráficos y se conservan en la URL.
+- CA-102.3: cada gráfico tiene una tabla equivalente accesible y su exportación a CSV.
+- CA-102.4: el dueño ve todas las áreas y cada jefe de sección ve solo la suya.
+- CA-102.5: las pantallas de análisis anteriores redirigen a la pestaña equivalente.
+- CA-102.6: el panel responde en menos de 1,5 s (p95) con 24 meses de datos de demostración.
+
+Incremento I15; RF-33. Registrada el 20-11-2026.",must,8
+"HU-104 · Como jefe de bodega, quiero revisar los materiales de cada pedido evaluado y dar mi visto bueno o informar el faltante, para que el pedido no se apruebe sin respaldo de bodega.",Story,"Como jefe de bodega, quiero revisar los materiales de cada pedido evaluado y dar mi visto bueno o informar el faltante, para que el pedido no se apruebe sin respaldo de bodega.
+
+- CA-104.0: aplica a los pedidos que pasan por evaluación y aprobación del dueño. Los encargos de la tienda siguen reservando al pagar (D-44) y no esperan el visto bueno.
+- CA-104.1: cada pedido evaluado aparece en la bandeja del jefe de bodega con los materiales necesarios, el disponible y el faltante por material.
+- CA-104.2: el jefe de bodega da su visto bueno o informa un faltante. El faltante crea o actualiza la propuesta de compra existente (HU-82) y registra la fecha estimada de reposición.
+- CA-104.3: el dueño no puede aprobar un pedido sin el visto bueno de bodega, salvo una excepción con motivo, que queda en la bitácora (RF-09).
+- CA-104.4: la reserva sigue haciéndose al aprobar el dueño y se libera si el cliente rechaza o no responde (D-04). El visto bueno no reserva.
+- CA-104.5: si entre el visto bueno y la aprobación el disponible baja del necesario, el sistema avisa a Bodega y pide un nuevo visto bueno.
+- CA-104.6: el visto bueno queda en la bitácora con el responsable, la fecha y el rol activo.
+
+Incremento I16; RF-34, RF-05. Registrada el 20-11-2026.",must,5
+"HU-105 · Como jefe de producción, quiero recibir los pedidos confirmados con materiales reservados y generar sus órdenes de trabajo, para iniciar la fabricación sin depender del dueño.",Story,"Como jefe de producción, quiero recibir los pedidos confirmados con materiales reservados y generar sus órdenes de trabajo, para iniciar la fabricación sin depender del dueño.
+
+- CA-105.1: los pedidos confirmados con la reserva completa aparecen en la bandeja del jefe de producción.
+- CA-105.2: el jefe de producción genera las órdenes de trabajo y los lotes con QR con el servicio existente (`produccion/services.py`, `generar_orden`). El dueño conserva el permiso.
+- CA-105.3: no se puede generar una orden de un pedido sin reserva completa, salvo una excepción del dueño con motivo.
+- CA-105.4: la generación avisa a los operarios asignados y deja el pedido en «En producción».
+- CA-105.5: la matriz de permisos de HU-90 (`01_DISENO.md` §2) se actualiza y su prueba parametrizada sigue en verde.
+
+Incremento I16; RF-34, RF-03. Registrada el 20-11-2026.",must,5
+"HU-106 · Como jefe de bodega, quiero recibir y contar las correas terminadas de cada lote antes del despacho, para que solo salga lo que bodega confirmó.",Story,"Como jefe de bodega, quiero recibir y contar las correas terminadas de cada lote antes del despacho, para que solo salga lo que bodega confirmó.
+
+- CA-106.1: cuando un lote termina la última estación, aparece en la bandeja del jefe de bodega como «Por recibir».
+- CA-106.2: el jefe de bodega registra la cantidad recibida conforme y la diferencia, si la hay, con su motivo: faltante o defecto. El defecto usa el registro existente (HU de defectos, RF-15).
+- CA-106.3: el saldo despachable de `saldos_despacho` se calcula con lo recibido conforme y no con el término en la estación.
+- CA-106.4: no se puede despachar más de lo recibido conforme. La regla se cumple en el servicio y también ante dos solicitudes simultáneas.
+- CA-106.5: la recepción queda registrada por lote (cantidad conforme, diferencia, responsable y fecha) sin borrar ni editar registros: una corrección es una recepción nueva con motivo. El inventario de materiales no cambia, porque las correas se fabrican por pedido y no se guardan como stock.
+- CA-106.6: el jefe de bodega puede registrar despachos, además del dueño y del jefe comercial.
+- CA-106.7: la recepción es idempotente por clave; un reintento desde la PWA o el navegador no duplica la entrada.
+
+Incremento I16; RF-34, RF-07. Registrada el 20-11-2026.",must,8
+"HU-107 · Como persona de finanzas, quiero que cada despacho por facturar muestre la confirmación de bodega y la entrega, y que el sistema impida facturar lo no validado, para emitir con información verificada.",Story,"Como persona de finanzas, quiero que cada despacho por facturar muestre la confirmación de bodega y la entrega, y que el sistema impida facturar lo no validado, para emitir con información verificada.
+
+- CA-107.1: la lista de despachos facturables, tanto por despacho como por período (HU-92), incluye solo despachos con recepción de bodega y entrega confirmada.
+- CA-107.2: cada despacho muestra a Finanzas el pedido, la recepción de bodega, la entrega y sus responsables, con enlace a la línea de tiempo (HU-109).
+- CA-107.3: solicitar un documento de un despacho sin esas validaciones responde con un mensaje claro y no llama al adaptador DTE.
+- CA-107.4: los despachos anteriores a esta historia se tratan como validados por una migración de datos marcada con su origen, para no bloquear su facturación.
+- CA-107.5: HU-92 reutiliza la misma regla de facturable, sin duplicarla.
+
+Incremento I16; RF-34, RF-29. Registrada el 20-11-2026.",must,3
+"HU-108 · Como trabajador de una sección, quiero ver en mi bandeja lo que me entregó la sección anterior y recibir un aviso, para que ninguna etapa quede esperando sin saberlo.",Story,"Como trabajador de una sección, quiero ver en mi bandeja lo que me entregó la sección anterior y recibir un aviso, para que ninguna etapa quede esperando sin saberlo.
+
+- CA-108.1: cada rol de sección tiene una bandeja «Por atender» con lo que le entregó la etapa anterior: Bodega (visto bueno y recepción), Producción (pedidos por iniciar), Comercial (despachos por registrar) y Finanzas (despachos por facturar).
+- CA-108.2: cada traspaso genera un aviso en el centro de notificaciones (HU-81) para el rol que recibe.
+- CA-108.3: el pedido muestra en qué etapa está, qué sección lo tiene y desde cuándo.
+- CA-108.4: si una misma persona tiene los dos roles del traspaso (HU-89), el traspaso igual queda registrado con el rol activo de cada paso.
+- CA-108.5: si un rol no tiene ninguna persona asignada, la tarea va al dueño y el panel del dueño lo indica.
+- CA-108.6: cada bandeja muestra solo lo de su sección; ningún enlace responde 403 al rol que lo ve.
+
+Incremento I16; RF-34. Registrada el 20-11-2026.",must,5
+"HU-109 · Como dueño o jefe de sección, quiero ver la línea de tiempo de un pedido con cada etapa, área, responsable, fecha y documento, para evidenciar el flujo de punta a punta.",Story,"Como dueño o jefe de sección, quiero ver la línea de tiempo de un pedido con cada etapa, área, responsable, fecha y documento, para evidenciar el flujo de punta a punta.
+
+- CA-109.1: el detalle del pedido tiene una pestaña «Trazabilidad» con cada etapa en orden: registro, evaluación, visto bueno de bodega, aprobación, confirmación del cliente, órdenes, avances, recepción, despachos, entrega y documentos.
+- CA-109.2: cada etapa muestra la sección, el responsable, el rol activo, la fecha y hora, y el documento o registro asociado con su enlace.
+- CA-109.3: la línea de tiempo lee de la bitácora inmutable y de los registros existentes, sin una copia aparte que pueda quedar desactualizada.
+- CA-109.4: el dueño ve todo. Cada jefe de sección ve la línea completa, pero los importes solo si su rol puede verlos (`ventas.ver_importes`).
+- CA-109.5: las etapas pendientes se muestran como pendientes, con la sección responsable.
+- CA-109.6: la línea de tiempo se puede exportar a PDF para adjuntarla como evidencia.
+
+Incremento I16; RF-34, RF-09. Registrada el 20-11-2026.",must,5
+"HU-110 · Como dueño, quiero un tablero con los pedidos por etapa y los detenidos más tiempo del esperado, para detectar dónde se atasca el flujo.",Story,"Como dueño, quiero un tablero con los pedidos por etapa y los detenidos más tiempo del esperado, para detectar dónde se atasca el flujo.
+
+- CA-110.1: el panel del dueño (HU-91) suma un indicador con la cantidad de pedidos en cada etapa.
+- CA-110.2: un pedido se marca detenido cuando supera en una etapa el tiempo de referencia, configurable por etapa.
+- CA-110.3: desde el indicador se abre la lista de pedidos detenidos con su sección y su antigüedad.
+- CA-110.4: el indicador respeta los permisos: cada jefe de sección ve solo las etapas de su área.
+
+Incremento I16; RF-34, RF-10. Registrada el 20-11-2026.",should,3
+"HU-111 · Como dueño, quiero un caso de demostración y una prueba de punta a punta de un pedido de 100 correas que pase por todas las secciones, para mostrar que el sistema funciona integrado.",Story,"Como dueño, quiero un caso de demostración y una prueba de punta a punta de un pedido de 100 correas que pase por todas las secciones, para mostrar que el sistema funciona integrado.
+
+- CA-111.1: `preparar_demo` crea un pedido de 100 correas de un cliente empresa listo para recorrer el flujo, y los usuarios de demo de cada sección (HU-103).
+- CA-111.2: una prueba E2E en Playwright recorre las ocho etapas del flujo objetivo con un usuario distinto en cada una y comprueba la línea de tiempo al final.
+- CA-111.3: una segunda prueba recorre el mismo flujo con una sola persona que tiene varios roles, cambiando el rol activo (HU-89).
+- CA-111.4: `docs/DEMO_SERVIDOR.md` describe el guion de la demostración paso a paso, con el usuario de cada etapa.
+- CA-111.5: las pruebas usan el adaptador DTE falso y no llaman a OpenFactura. La demostración en el servidor usa el ambiente de prueba de OpenFactura y no emite documentos reales.
+
+Incremento I16; RF-34. Registrada el 20-11-2026.",must,3

@@ -1,0 +1,98 @@
+# Ambiente de desarrollo de Talabartería Chillán (Correas del Itata SpA).
+# Desde la raíz del repositorio:
+#   cp .env.example .env
+#   docker compose -f infra/docker-compose.yml up -d
+#   docker compose -f infra/docker-compose.yml exec web python manage.py migrate
+#   docker compose -f infra/docker-compose.yml exec web python manage.py cargar_caso
+name: correas-itata
+
+# Configuración común de web, worker y beat (misma imagen, distinto comando).
+x-base-django: &base_django
+  build:
+    context: ..
+    dockerfile: infra/backend.Dockerfile
+    target: desarrollo
+  image: correas-itata-backend:dev
+  env_file:
+    - ../.env
+  environment:
+    DATABASE_URL: postgres://correas:correas@postgres:5432/correas
+    REDIS_URL: redis://redis:6379/0
+  volumes:
+    - ../backend:/app
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: correas
+      POSTGRES_PASSWORD: correas
+      POSTGRES_DB: correas
+    # Solo en el equipo: sin esto, la base con clave de desarrollo queda abierta a la red local.
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres_datos:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U correas -d correas"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:8
+    # Solo cola de Celery: sin RDB ni AOF.
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  web:
+    <<: *base_django
+    command: ["python", "manage.py", "runserver", "0.0.0.0:8000"]
+    ports:
+      - "8000:8000"
+
+  worker:
+    <<: *base_django
+    command: ["celery", "-A", "config", "worker", "--loglevel=info"]
+
+  beat:
+    <<: *base_django
+    command:
+      - celery
+      - -A
+      - config
+      - beat
+      - --loglevel=info
+      - --scheduler
+      - django_celery_beat.schedulers:DatabaseScheduler
+    # Necesita las tablas de django_celery_beat: se reinicia hasta que se apliquen las migraciones.
+    restart: on-failure
+
+  vite:
+    image: node:26
+    working_dir: /app/frontend
+    command: ["sh", "-c", "npm ci && npm run dev -- --host"]
+    ports:
+      - "5173:5173"
+    volumes:
+      - ../frontend:/app/frontend
+      # node_modules propio del contenedor (no se mezcla con el del equipo Windows).
+      - modulos_node_vite:/app/frontend/node_modules
+      # Necesario: Tailwind (@source en src/comun/estilos.css) escanea ../backend/templates y
+      # ../backend/apps; sin este montaje, el CSS de desarrollo pierde las clases de las plantillas.
+      - ../backend:/app/backend
+
+volumes:
+  postgres_datos:
+  modulos_node_vite:

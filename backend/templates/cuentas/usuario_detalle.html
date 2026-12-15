@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block titulo %}{{ usuario.nombre|default:usuario.correo }}{% endblock %}
+
+{% block contenido %}
+  <p><a href="{% url 'usuarios:lista' %}" class="inline-flex min-h-11 items-center">Volver a usuarios</a></p>
+
+  <div class="mt-2 flex flex-wrap items-end justify-between gap-4">
+    <div class="min-w-0">
+      <h1 class="text-3xl sm:text-4xl">{{ usuario.nombre|default:usuario.correo }}</h1>
+      <p class="correo-fijo mt-1 text-tinta-suave">{{ usuario.correo }}</p>
+    </div>
+    {% if puede_gestionar %}<a href="{% url 'usuarios:editar' usuario.pk %}" class="boton boton-secundario">Editar datos y rol</a>{% endif %}
+  </div>
+
+  <section aria-labelledby="datos-titulo" class="panel mt-6 p-4 sm:p-5">
+    <h2 id="datos-titulo" class="text-xl">Datos</h2>
+    <dl class="ficha mt-3">
+      <div>
+        <dt>Rol activo</dt>
+        <dd>{{ usuario.get_rol_display }}</dd>
+      </div>
+      <div>
+        <dt>Cliente</dt>
+        <dd>{% if usuario.cliente %}{{ usuario.cliente }}{% else %}<span class="font-normal text-tinta-suave">Sin cliente</span>{% endif %}</dd>
+      </div>
+      <div>
+        <dt>Acceso</dt>
+        <dd>
+          <span class="insignias">
+            {% if usuario.is_active %}
+              <span class="estado estado-ok">Activo</span>
+            {% else %}
+              <span class="estado estado-peligro">Desactivado</span>
+            {% endif %}
+            {% if usuario.exige_segundo_factor %}
+              {% if segundo_factor_correo %}
+                <span class="estado estado-ok">Código por correo</span>
+              {% elif not usuario.tiene_segundo_factor %}
+                <span class="estado estado-alerta">Sin segundo factor</span>
+              {% endif %}
+            {% endif %}
+          </span>
+        </dd>
+      </div>
+      <div>
+        <dt>Último ingreso</dt>
+        <dd>{% if usuario.last_login %}{{ usuario.last_login|date:"d-m-Y H:i" }}{% else %}<span class="font-normal text-tinta-suave">Nunca</span>{% endif %}</dd>
+      </div>
+      <div>
+        <dt>Creado</dt>
+        <dd>{{ usuario.date_joined|date:"d-m-Y H:i" }}</dd>
+      </div>
+    </dl>
+  </section>
+
+  {% if puede_gestionar %}
+  <section id="acceso" aria-labelledby="acceso-titulo" class="mt-8" tabindex="-1">
+    <h2 id="acceso-titulo" class="text-2xl">Acceso</h2>
+    <p class="mt-1 max-w-prose text-sm text-tinta-suave">Cada acción pide un motivo y queda en la bitácora con tu nombre.</p>
+
+    {% if error_acceso %}
+      <div class="aviso mt-4 max-w-3xl bg-peligro-fondo text-peligro" role="alert">
+        <p class="font-semibold">No se pudo completar la acción:</p>
+        <p>{{ error_acceso }}</p>
+      </div>
+    {% endif %}
+
+    {% if usuario.es_trabajador %}
+      <section class="panel mt-4 p-4 sm:p-5" aria-labelledby="roles-titulo">
+        <h3 id="roles-titulo" class="text-lg">Roles asignados</h3>
+        <ul class="mt-2">
+          {% for valor, etiqueta in roles_vigentes %}
+            <li>{{ etiqueta }}{% if valor == usuario.rol %} (activo){% endif %}</li>
+          {% endfor %}
+        </ul>
+        {% if puede_editar_roles %}
+          <div class="mt-4 grid gap-4 sm:grid-cols-2">
+            {% if roles_disponibles %}
+              {% include "cuentas/_gestionar_rol.html" with accion="asignar" titulo="Asignar rol" opciones=roles_disponibles %}
+            {% endif %}
+            {% if puede_retirar_roles %}
+              {% include "cuentas/_gestionar_rol.html" with accion="retirar" titulo="Retirar rol" opciones=roles_vigentes %}
+            {% endif %}
+          </div>
+        {% endif %}
+      </section>
+    {% endif %}
+
+    {% if es_uno_mismo %}
+      <div class="aviso mt-4 max-w-3xl bg-info-fondo text-info" role="status">
+        <p>Esta es tu propia cuenta. El rol activo se cambia desde el encabezado y la cuenta sigue disponible para administrar.</p>
+      </div>
+    {% endif %}
+
+    <div class="mt-4 grid gap-4 sm:grid-cols-2">
+      {% if usuario.is_active %}
+        {% if not es_uno_mismo %}
+          <form method="post" action="{% url 'usuarios:desactivar' usuario.pk %}" class="formulario panel accion-acceso p-4 sm:p-5">
+            {% csrf_token %}
+            <h3 class="text-lg">Desactivar acceso</h3>
+            <p class="mt-1 text-sm text-tinta-suave">No podrá ingresar desde ningún equipo. Sus pedidos y registros se conservan, y puedes activarlo de nuevo.</p>
+            <label for="motivo-desactivar" class="mb-1 mt-3 block">Motivo</label>
+            <input type="text" name="motivo" id="motivo-desactivar" maxlength="200" required autocomplete="off">
+            <button type="submit" class="boton boton-peligro">Desactivar acceso</button>
+          </form>
+        {% endif %}
+      {% else %}
+        <form method="post" action="{% url 'usuarios:activar' usuario.pk %}" class="formulario panel accion-acceso p-4 sm:p-5">
+          {% csrf_token %}
+          <h3 class="text-lg">Activar acceso</h3>
+          <p class="mt-1 text-sm text-tinta-suave">Vuelve a ingresar con su clave y con el rol que tiene ahora. Si nunca creó su clave, la pide en “¿Olvidaste tu clave?”.</p>
+          <label for="motivo-activar" class="mb-1 mt-3 block">Motivo</label>
+          <input type="text" name="motivo" id="motivo-activar" maxlength="200" required autocomplete="off">
+          <button type="submit" class="boton boton-primario">Activar acceso</button>
+        </form>
+      {% endif %}
+
+      <form method="post" action="{% url 'usuarios:revocar' usuario.pk %}" class="formulario panel accion-acceso p-4 sm:p-5">
+        {% csrf_token %}
+        <h3 class="text-lg">Cerrar todas sus sesiones</h3>
+        <p class="mt-1 text-sm text-tinta-suave">Úsalo si se pierde una tablet: el usuario debe volver a ingresar.</p>
+        <label for="motivo-revocar" class="mb-1 mt-3 block">Motivo</label>
+        <input type="text" name="motivo" id="motivo-revocar" maxlength="200" required autocomplete="off">
+        <button type="submit" class="boton boton-secundario">Cerrar todas sus sesiones</button>
+      </form>
+    </div>
+  </section>
+  {% endif %}
+
+  <section aria-labelledby="bitacora-titulo" class="mt-10">
+    <h2 id="bitacora-titulo" class="text-2xl">Historial</h2>
+    <p class="mt-1 max-w-prose text-sm text-tinta-suave">Los 20 cambios más recientes sobre este usuario, del más nuevo al más antiguo.</p>
+
+    {% if bitacora %}
+      <ol class="panel historial mt-3">
+        {% for registro in bitacora %}
+          <li>
+            <p class="historial-cabeza">
+              <span class="estado estado-neutro">{{ registro.accion_legible }}</span>
+              <time datetime="{{ registro.creado_en|date:'c' }}" class="text-sm text-tinta-suave">{{ registro.creado_en|date:"d-m-Y H:i" }}</time>
+            </p>
+            <p class="mt-1 text-sm">Por {{ registro.usuario.nombre|default:registro.usuario.correo }}</p>
+            <p class="mt-1">{% if registro.motivo %}{{ registro.motivo }}{% else %}<span class="text-tinta-suave">Sin motivo registrado</span>{% endif %}</p>
+          </li>
+        {% endfor %}
+      </ol>
+    {% else %}
+      <div class="panel mt-3 px-5 py-8">
+        <p class="text-tinta-suave">Aún no hay cambios registrados para este usuario.</p>
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

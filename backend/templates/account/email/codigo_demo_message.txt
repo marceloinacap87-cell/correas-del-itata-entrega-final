@@ -1,0 +1,7 @@
+Código de acceso: {{ code }}
+
+Cuenta: {{ usuario_acceso.nombre }} ({{ usuario_acceso.correo }})
+Sitio: {{ nombre_sitio }} — demostración del servidor.
+
+Este código vence en 5 minutos y solo sirve para el inicio de sesión que lo solicitó.
+Si no solicitaste este acceso, ignora este mensaje.

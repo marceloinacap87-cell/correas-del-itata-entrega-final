@@ -1,0 +1,40 @@
+# Instalar una vez: cd backend && uv run pre-commit install --config ../.pre-commit-config.yaml
+# (o desde la raíz: backend/.venv/Scripts/pre-commit install)
+# Los hooks del frontend requieren haber ejecutado antes `npm ci` en frontend/.
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-yaml
+        args: [--allow-multiple-documents]
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+        args: [--markdown-linebreak-ext=md]
+      - id: detect-private-key
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: [--maxkb=1024]
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.4
+    hooks:
+      - id: ruff-check
+        args: [--fix]
+        files: ^backend/
+      - id: ruff-format
+        files: ^backend/
+
+  - repo: local
+    hooks:
+      - id: eslint
+        name: eslint (frontend)
+        entry: npm --prefix frontend run lint
+        language: system
+        files: ^frontend/.*\.(ts|tsx|js|jsx|mjs|cjs)$
+        pass_filenames: false
+      - id: prettier
+        name: prettier (frontend)
+        entry: node frontend/node_modules/prettier/bin/prettier.cjs --check --ignore-unknown
+        language: system
+        files: ^frontend/
+        exclude: ^frontend/(node_modules|dist|coverage)/

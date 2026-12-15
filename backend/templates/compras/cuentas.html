@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titulo %}Cuentas de proveedores{% endblock %}
+{% block contenido %}
+<a href="{% url 'ordenes_compra' %}">Volver a órdenes de compra</a>
+<h1 class="mt-3 text-3xl">Cuentas de proveedores</h1>
+<div class="mt-4 grid gap-4 lg:grid-cols-2">
+<form method="post" class="formulario panel space-y-3 p-4">{% csrf_token %}<h2 class="text-xl">Registrar factura recibida</h2>{{ factura.as_div }}<button class="boton boton-primario" name="accion" value="factura">Registrar factura</button></form>
+<form method="post" class="formulario panel space-y-3 p-4">{% csrf_token %}<h2 class="text-xl">Registrar pago al proveedor</h2>{{ pago.as_div }}<button class="boton boton-primario" name="accion" value="pago">Registrar pago</button></form>
+</div>
+<h2 class="mt-5 text-2xl">Facturas y vencimientos</h2>
+<div class="panel mt-3 overflow-x-auto"><table class="tabla"><thead><tr><th scope="col">Factura</th><th scope="col">Orden</th><th scope="col">Vence</th><th scope="col">Saldo neto</th><th scope="col">Días de atraso</th></tr></thead>
+<tbody>{% for fila,saldo,dias in filas %}<tr><td>{{ fila }}</td><td>{{ fila.orden }}</td><td>{{ fila.vence|date:"d-m-Y" }}</td><td>{{ saldo }}</td><td>{{ dias }}</td></tr>{% empty %}<tr><td colspan="5">Sin facturas registradas.</td></tr>{% endfor %}</tbody></table></div>
+<h2 class="mt-5 text-2xl">Crédito por proveedor</h2>
+<ul class="panel mt-3 space-y-2 p-4">{% for proveedor,disponible in proveedores %}<li>{{ proveedor }} · Deuda neta {{ proveedor.deuda_vigente|default_if_none:"por conciliar" }} · Cupo {{ proveedor.cupo_credito|default_if_none:"sin límite registrado" }} · Disponible {{ disponible|default_if_none:"—" }}</li>{% endfor %}</ul>
+{% endblock %}

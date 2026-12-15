@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% load sitio l10n %}
+
+{% block titulo %}{{ tarjeta.producto.nombre }}{% endblock %}
+{% block descripcion %}{% if tarjeta.producto.descripcion %}{{ tarjeta.producto.descripcion|striptags|truncatechars:155 }}{% else %}Conoce las medidas, colores y opciones de {{ tarjeta.producto.nombre }} en {{ nombre_sitio }}.{% endif %}{% endblock %}
+{% block og_imagen %}{% if tarjeta.foto %}{% url_absoluta tarjeta.foto.imagen.url as imagen_ficha %}<meta property="og:image" content="{{ imagen_ficha }}"><meta property="og:image:alt" content="{{ tarjeta.foto.texto_alternativo }}">{% endif %}{% endblock %}
+{% block robots %}index, follow{% endblock %}
+
+{% block pagina %}
+  <article class="seccion-publica" aria-labelledby="nombre-producto">
+    <p class="mb-4"><a class="inline-flex min-h-11 items-center" href="{% url 'sitio:catalogo' %}">Volver al catálogo</a></p>
+    <div class="grid items-start gap-6{% if tarjeta.fotos %} md:grid-cols-2{% endif %}">
+      {% if tarjeta.fotos %}
+        <ul class="grid gap-3" aria-label="Fotos del producto">
+          {% for foto in tarjeta.fotos %}
+            <li>
+              <img class="h-auto w-full rounded-control" src="{{ foto.imagen.url }}" alt="{{ foto.texto_alternativo }}" width="{{ foto.ancho|unlocalize }}" height="{{ foto.alto|unlocalize }}" decoding="async"{% if not forloop.first %} loading="lazy"{% endif %}>
+            </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+      <div class="min-w-0">
+        <h1 id="nombre-producto" class="titulo-seccion">{{ tarjeta.producto.nombre }}</h1>
+        {% if tarjeta.producto.descripcion %}<p class="mt-4">{{ tarjeta.producto.descripcion|linebreaksbr }}</p>{% endif %}
+        <p class="tarjeta-precio mt-4">{% if tarjeta.precio.desde is not None or tarjeta.precio.hasta is not None %}{{ tarjeta.precio.texto }}{% else %}A cotizar{% endif %}</p>
+        {% if tarjeta.producto.ancho_cm %}
+          <p class="mt-4">Ancho: {{ tarjeta.producto.ancho_cm }} cm</p>
+        {% endif %}
+        {% if variantes %}
+          <table class="tabla mt-4">
+            <caption class="text-left font-semibold">Variantes</caption>
+            <thead><tr><th scope="col">Color</th><th scope="col">Largos (cm)</th></tr></thead>
+            <tbody>
+              {% for color, largos in variantes %}
+                <tr><th scope="row">{{ color }}</th><td>{{ largos|join:", " }}</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% endif %}
+        <div class="mt-6 flex flex-wrap gap-3">
+          {% if tarjeta.en_linea %}
+            <a class="boton-oro" href="{% url 'tienda:inicio' %}?producto={{ tarjeta.producto.pk|unlocalize }}#catalogo-tienda">Ver en la tienda</a>
+          {% else %}
+            {% enlace_cotizar sitio.enlace_whatsapp tarjeta.producto.nombre as cotizar %}
+            {% if cotizar %}
+              <a class="boton-oro" href="{{ cotizar }}" target="_blank" rel="noopener noreferrer">Cotizar por WhatsApp <span class="sr-only">(se abre en una ventana nueva)</span></a>
+            {% else %}
+              <a class="boton-oro" href="{% url 'sitio:contacto' %}">Cotizar</a>
+            {% endif %}
+          {% endif %}
+          {% if url_mayorista %}<a class="boton boton-secundario" href="{{ url_mayorista }}">Mayorista</a>{% endif %}
+        </div>
+        {% if estado_mayorista %}<p class="mt-3 text-sm text-tinta-suave">{{ estado_mayorista }}</p>{% endif %}
+      </div>
+    </div>
+  </article>
+{% endblock pagina %}

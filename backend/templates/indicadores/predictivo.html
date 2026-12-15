@@ -1,0 +1,71 @@
+{% extends "base.html" %}{% load django_vite %}
+{% block titulo %}Motor predictivo{% endblock %}
+{% block cabeza %}{% vite_asset 'src/analitica/main.ts' nonce=request.csp_nonce %}{% endblock %}
+{% block contenido %}
+<div class="pronostico-dashboard">
+<header class="pronostico-cabecera">
+  <div>
+    <h1>Pronóstico y planificación</h1>
+    {% if corrida %}
+    <p>Escenario {{ corrida.pk }} · {{ corrida.creada_en|date:"d/m/Y" }}{% if corrida.parametros.motivo %} · {{ corrida.parametros.motivo }} ({{ corrida.parametros.ajuste }} %){% endif %}</p>
+    {% else %}<p>Consulta la demanda, la carga del taller y los materiales.</p>{% endif %}
+  </div>
+  {% if controles and corrida %}<a class="pronostico-accion" href="#nuevo-escenario">Nuevo escenario</a>{% endif %}
+</header>
+{% if controles %}<details id="nuevo-escenario" class="pronostico-plegable" {% if formulario.errors or not corrida %}open{% endif %}><summary>Configurar escenario</summary>
+<form method="post" action="{% url 'motor_predictivo' %}" class="formulario analisis-filtros mt-4">{% csrf_token %}{{ formulario.as_div }}<button class="boton boton-primario" type="submit">Calcular y conservar escenario</button></form></details>
+{% endif %}
+{% if corrida %}{% with r=corrida.resultado %}
+<div class="pronostico-kpis">
+  {% if ver_demanda %}
+  <a href="#demanda" class="pronostico-kpi">
+    <span>Demanda prevista</span><strong>{{ resumen.correas|floatformat:"0g" }}</strong>
+    <small>Correas en {{ resumen.meses }} {{ resumen.meses|pluralize:"mes,meses" }}</small>
+  </a>
+  {% endif %}
+  {% if ver_capacidad %}
+  <a href="#capacidad" class="pronostico-kpi">
+    <span>Carga del taller</span><strong{% if resumen.alertas %} class="pronostico-alerta"{% endif %}>{% if resumen.meses_evaluados %}{{ resumen.alertas|length }} <small>de {{ resumen.meses_evaluados }}</small>{% else %}—{% endif %}</strong>
+    <small>{% if resumen.meses_evaluados %}Meses sobre capacidad{% else %}Capacidad sin estimar{% endif %}</small>
+  </a>
+  {% endif %}
+  {% if ver_materiales %}
+  <a href="#materiales" class="pronostico-kpi">
+    <span>Materiales con faltante</span><strong{% if resumen.faltantes %} class="pronostico-alerta"{% endif %}>{% if r.plan %}{{ resumen.faltantes|length }}{% else %}—{% endif %}</strong>
+    <small>{% if r.plan %}Insumos por revisar{% else %}Sin plan para el período{% endif %}</small>
+  </a>
+  {% endif %}
+</div>
+{% if ver_demanda %}<section id="demanda" class="pronostico-panel"><h2>Demanda por mes</h2><div id="grafico-predictivo" class="analisis-grafico"></div><details class="pronostico-detalle"><summary>Ver cifras por mes</summary><div class="analisis-tabla"><table><caption>Rango orientativo ± máximo error histórico del horizonte con al menos tres ejemplos; no es probabilidad calibrada ni garantía.</caption><thead><tr><th>Mes</th><th>Pronóstico base</th><th>Ridge en evaluación</th><th>Escenario con Ridge</th><th>Rango inferior del base</th><th>Rango superior del base</th><th>Escenario del dueño</th></tr></thead><tbody>{% for f in r.pronostico %}<tr><th>{{ f.periodo }}</th><td>{{ f.cantidad|floatformat:0 }}</td><td>{{ f.corregido|floatformat:0|default:"—" }}</td><td>{{ f.escenario_ridge|floatformat:0|default:"—" }}</td><td>{% if f.inferior != None %}{{ f.inferior|floatformat:0 }}{% else %}Sin rango{% endif %}</td><td>{% if f.superior != None %}{{ f.superior|floatformat:0 }}{% else %}Sin rango{% endif %}</td><td>{{ f.escenario|floatformat:0 }}</td></tr>{% endfor %}</tbody></table></div></details></section>{% endif %}
+<div class="pronostico-operacion">
+{% if ver_capacidad %}<section id="capacidad" class="pronostico-panel"><h2>Pedidos y demanda adicional</h2>
+{% if resumen.alertas %}<ul class="pronostico-meses">{% for alerta in resumen.alertas %}<li>{{ alerta.periodo|slice:":7" }} · Supera capacidad</li>{% endfor %}</ul>{% endif %}<div id="grafico-carga" class="analisis-grafico"></div><details class="pronostico-detalle"><summary>Ver carga y capacidad por mes</summary><div class="analisis-tabla"><table><caption>Fotografía actual: no suma dos veces los pedidos al pronóstico</caption><thead><tr><th>Mes</th><th>Previsión total</th><th>Entregado</th><th>Firme pendiente</th><th>Adicional previsto</th><th>Total a considerar</th><th>Capacidad teórica</th>{% if r.regresion.cantidad != None and r.regresion.version %}<th>Carga con Ridge</th><th>Capacidad con Ridge</th>{% endif %}</tr></thead><tbody>{% for f in r.plan %}<tr><th>{{ f.periodo }}</th><td>{{ f.prevision|floatformat:0 }}</td><td>{{ f.entregado }}</td><td>{{ f.firme }}</td><td>{{ f.adicional|floatformat:0 }}</td><td>{{ f.total|floatformat:0 }}</td><td>{% if f.capacidad_excedida == None %}Sin tiempos suficientes{% elif f.capacidad_excedida %}<span class="estado estado-alerta">Supera capacidad</span>{% else %}Dentro del agregado{% endif %}</td>{% if r.regresion.cantidad != None and r.regresion.version %}<td>{{ f.total_ridge|floatformat:0 }}</td><td>{% if f.capacidad_ridge == None %}Sin tiempos suficientes{% elif f.capacidad_ridge %}Supera capacidad{% else %}Dentro del agregado{% endif %}</td>{% endif %}</tr>{% empty %}<tr><td colspan="7">Horizonte pasado: consulta la comparación histórica.</td></tr>{% endfor %}</tbody></table></div></details></section>{% endif %}
+{% if ver_materiales %}<section id="materiales" class="pronostico-panel"><h2>Materiales por revisar</h2>
+{% if resumen.faltantes %}
+<ul class="pronostico-insumos" aria-label="Faltantes de materiales">
+{% for material in resumen.faltantes|slice:":3" %}
+  <li><strong>{{ material.codigo }}</strong><span>Faltan {{ material.neto|floatformat:"-2g" }} {{ material.unidad }}</span></li>
+{% endfor %}
+</ul>
+{% elif r.plan %}<p>Sin faltantes previstos.</p>
+{% else %}<p>Sin estimación para este período.</p>{% endif %}
+<div id="grafico-faltantes" class="analisis-grafico"></div><details class="pronostico-detalle"><summary>Ver cantidades y compras</summary><div class="analisis-tabla"><table><thead><tr><th>Material / unidad</th><th>Libre neto</th><th>Necesidad actual sin reserva</th><th>Adicional prevista</th><th>Compras pendientes</th><th>Faltante neto</th>{% if r.regresion.cantidad != None and r.regresion.version %}<th>Faltante con Ridge</th><th>Cantidad por lote con Ridge</th>{% endif %}<th>Cantidad por lote del escenario base</th>{% if gestion %}<th>Proveedor de referencia</th><th>Costo neto orientativo</th>{% endif %}</tr></thead><tbody>{% for m in r.materiales %}<tr><th>{{ m.codigo }} / {{ m.unidad }}</th><td>{{ m.disponible|floatformat:2 }}</td><td>{{ m.operacion_actual|floatformat:2 }}</td><td>{{ m.adicional_previsto|floatformat:2 }}</td><td>{{ m.compras_pendientes|floatformat:2 }}</td><td>{{ m.neto|floatformat:2 }}</td>{% if r.regresion.cantidad != None and r.regresion.version %}<td>{{ m.neto_ridge|floatformat:2 }}</td><td>{% if m.sugerida_ridge != None %}{{ m.sugerida_ridge|floatformat:2 }}{% else %}Sin oferta{% endif %}</td>{% endif %}<td>{% if m.sugerida != None %}{{ m.sugerida|floatformat:2 }}{% else %}Sin oferta{% endif %}</td>{% if gestion %}<td>{{ m.proveedor }}</td><td>{% if m.costo != None %}${{ m.costo|floatformat:'0g' }}{% else %}Sin oferta{% endif %}</td>{% endif %}</tr>{% endfor %}</tbody></table></div></details>{% if controles %}<p class="mt-3"><a class="boton boton-secundario" href="{% url 'disponibilidad_materiales' %}">Revisar abastecimiento</a></p>{% endif %}</section>{% endif %}
+</div>
+{% if gestion %}<details class="pronostico-plegable"><summary>Método, precisión y supuestos</summary><p>No garantiza ventas ni fechas exactas.</p><p>{{ r.origen }}. Generada {{ corrida.creada_en|date:"d-m-Y H:i" }}. Versión {{ corrida.version }}.</p><p>{{ r.criterio }}</p><p>Entradas {{ corrida.parametros.desde }} a {{ corrida.parametros.hasta }}. Color supuesto: {{ corrida.parametros.color }}. Alfa: {{ corrida.parametros.alfa }}.</p>
+{% for aviso in r.advertencias %}<p class="aviso estado-alerta mt-3">{{ aviso }}</p>{% endfor %}
+<div class="analisis-tabla mt-4"><table><caption>Comparación fuera de muestra; todos los métodos elegibles usan los mismos cortes y horizontes. Sesgo positivo: sobreestimación.</caption><thead><tr><th>Método</th><th>Casos</th><th>MAE (correas)</th><th>RMSE</th><th>Sesgo</th><th>WAPE (%)</th><th>Condición</th></tr></thead><tbody>{% for m in r.metricas %}<tr><th>{{ m.nombre }}</th><td>{{ m.casos }}</td><td>{% if m.mae != None %}{{ m.mae|floatformat:2 }}{% else %}—{% endif %}</td><td>{% if m.rmse != None %}{{ m.rmse|floatformat:2 }}{% else %}—{% endif %}</td><td>{% if m.sesgo != None %}{{ m.sesgo|floatformat:2 }}{% else %}—{% endif %}</td><td>{% if m.wape != None %}{{ m.wape|floatformat:2 }}{% else %}—{% endif %}</td><td>{% if m.motivo %}No comparable: {{ m.motivo }}{% elif not m.casos %}Sin cortes completos{% elif m.metodo == r.metodo %}Elegido{% else %}Referencia comparada{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+<details class="mt-3"><summary>Evidencia de los cortes temporales</summary><div class="analisis-tabla"><table><thead><tr><th>Método</th><th>Último mes usado</th><th>Mes previsto</th><th>Horizonte</th><th>Observado</th><th>Estimado</th></tr></thead><tbody>{% for p in r.pruebas %}<tr><th>{{ p.metodo }}</th><td>{{ p.origen }}</td><td>{{ p.periodo }}</td><td>{{ p.horizonte }}</td><td>{{ p.real }}</td><td>{{ p.estimado|floatformat:2 }}</td></tr>{% endfor %}</tbody></table></div></details>
+{% if r.regresion.pruebas %}
+<p>MAE exploratorio ({{ r.regresion.pruebas|length }} cortes) · Motor {{ r.regresion.mae_base|floatformat:1 }} · Ridge directa {{ r.regresion.mae_directa|floatformat:1 }} · Motor con Ridge {{ r.regresion.mae_ridge|floatformat:1 }} correas.</p>
+{% elif r.regresion.version and r.regresion.cantidad == None %}
+<p>Ridge requiere {{ r.regresion.minimo }} ejemplos y encontró {{ r.regresion.muestras }}.</p>
+{% endif %}
+<ul>{% for aviso in r.avisos_plan %}<li>{{ aviso }}</li>{% endfor %}</ul>
+{% if controles %}<p><a href="{% url 'calidad_historicos' %}">Calidad de los datos</a></p>{% endif %}
+</details>{% endif %}
+
+{{ grafico|json_script:'datos-predictivo' }}
+{% endwith %}{% elif not controles %}<p class="mt-5">Todavía no hay escenarios guardados para consultar.</p>{% endif %}
+{% if gestion %}<details class="pronostico-plegable"><summary>Escenarios guardados</summary><ul>{% for c in historial %}<li><a href="{% url 'motor_predictivo_detalle' c.pk %}" {% if c.pk == corrida.pk %}aria-current="page"{% endif %}>Ejecución {{ c.pk }} · {{ c.creada_en|date:'d-m-Y H:i' }} · {{ c.resultado.nombre }}</a></li>{% empty %}<li>Todavía no hay ejecuciones.</li>{% endfor %}</ul></details>{% endif %}
+</div>
+{% endblock %}

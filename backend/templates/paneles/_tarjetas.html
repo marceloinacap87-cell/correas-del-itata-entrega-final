@@ -1,0 +1,32 @@
+{% comment %}
+Tarjetas de un panel (HU-76, HU-77, HU-86). Recibe `tarjetas` (apps/cuentas/paneles.Tarjeta).
+El estado va siempre en texto con un símbolo; el color de .estado-* solo lo refuerza.
+Las tareas sin pendientes (`not tarjeta.indicador and not tarjeta.pendiente`) usan estilo neutro
+para reservar los colores semánticos a los indicadores y pendientes reales.
+{% endcomment %}
+<ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" role="list">
+  {% for tarjeta in tarjetas %}
+    <li class="panel flex flex-col gap-3 p-5" data-tarjeta="{{ tarjeta.clave }}">
+      <h3 id="tarjeta-{{ tarjeta.clave }}" class="text-xl">{{ tarjeta.titulo }}</h3>
+      <p class="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <span class="font-titulo text-4xl font-semibold leading-none sm:text-5xl">{{ tarjeta.mostrado }}</span>
+        <span class="estado estado-{% if not tarjeta.indicador and not tarjeta.pendiente %}neutro{% else %}{{ tarjeta.estado|default:'neutro' }}{% endif %}">
+          <span aria-hidden="true">{% if tarjeta.estado == 'ok' %}✓{% elif tarjeta.estado == 'peligro' %}!{% elif tarjeta.estado == 'alerta' %}●{% else %}·{% endif %}</span>
+          {{ tarjeta.texto_estado }}
+        </span>
+      </p>
+      {% if tarjeta.detalle %}<p class="text-tinta-suave">{{ tarjeta.detalle }}</p>{% endif %}
+      {% if tarjeta.tendencia %}<p class="text-sm text-tinta-suave">{{ tarjeta.tendencia }}</p>{% endif %}
+      {% if tarjeta.filas %}
+        <ul class="space-y-1" aria-label="Primeros registros de {{ tarjeta.titulo|lower }}">
+          {% for fila in tarjeta.filas %}
+            <li><a href="{{ fila.url }}" class="inline-flex min-h-11 items-center">{{ fila.texto }}</a></li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+      <p class="mt-auto pt-1">
+        <a href="{{ tarjeta.enlace }}" class="boton {% if tarjeta.pendiente or tarjeta.indicador %}boton-primario{% else %}boton-secundario{% endif %} w-full sm:w-auto" aria-describedby="tarjeta-{{ tarjeta.clave }}">{{ tarjeta.texto_enlace }}</a>
+      </p>
+    </li>
+  {% endfor %}
+</ul>

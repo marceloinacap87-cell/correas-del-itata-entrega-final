@@ -1,0 +1,28 @@
+{
+  "backend": {
+    "tests": "1319",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "30",
+    "time": "117.726"
+  },
+  "postgresql": {
+    "tests": "22",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "18.792"
+  },
+  "navegador": {
+    "tests": "25",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "63.809"
+  },
+  "cobertura_global": 93.47396641738395,
+  "cobertura_hu87": 97.29729729729729,
+  "fecha": "2026-11-14",
+  "entrega": "local",
+  "postgresql_temporal_retirado": true
+}

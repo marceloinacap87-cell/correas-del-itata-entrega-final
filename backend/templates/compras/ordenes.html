@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% load l10n %}
+
+{% block titulo %}Órdenes de compra{% endblock %}
+
+{% block contenido %}
+  <h1 class="text-3xl sm:text-4xl">Órdenes de compra</h1>
+  <p class="mt-3"><a href="{% url 'disponibilidad_materiales' %}">Evaluar disponibilidad y preparar abastecimiento</a></p>
+  <p class="mt-2 text-tinta-suave">Revisa las órdenes aprobadas, registra su emisión y recibe materiales.</p>
+  <section class="mt-6" aria-labelledby="alertas-titulo">
+    <h2 id="alertas-titulo" class="text-2xl">Alertas de abastecimiento</h2>
+    {% if not mezcla %}
+      <p class="mt-2 text-tinta-suave">El dueño debe configurar la mezcla de colores para activar el cálculo diario.</p>
+    {% endif %}
+    <ul class="mt-3 space-y-2">
+      {% for alerta in alertas %}
+        <li class="panel p-4">
+          <p class="font-semibold">{{ alerta.material }}</p>
+          <p>Punto de reorden {{ alerta.punto_reorden }}{% if alerta.fecha_quiebre %} · Quiebre estimado {{ alerta.fecha_quiebre|date:"d-m-Y" }}{% endif %}.</p>
+        </li>
+      {% empty %}
+        <li class="text-tinta-suave">Aún no hay alertas abiertas.</li>
+      {% endfor %}
+    </ul>
+    <p class="mt-3"><a href="{% url 'proyeccion' %}">Revisar proyección y alternativas de compra</a></p>
+  </section>
+  {% if perms.compras.aprobar_orden %}
+    <details class="panel mt-5 max-w-xl p-4">
+      <summary class="font-semibold">Configurar mezcla de colores</summary>
+      <form method="post" action="{% url 'configurar_mezcla_compras' %}" class="formulario mt-3 space-y-3">
+        {% csrf_token %}
+        {{ formulario_mezcla.as_div }}
+        <button class="boton boton-secundario" type="submit">Guardar mezcla</button>
+      </form>
+    </details>
+    <details class="panel mt-3 max-w-xl p-4">
+      <summary class="font-semibold">Confirmar deuda de un proveedor</summary>
+      <form method="post" action="{% url 'confirmar_deuda_proveedor' %}" class="formulario mt-3 space-y-3">
+        {% csrf_token %}
+        {{ formulario_deuda.as_div }}
+        <button class="boton boton-secundario" type="submit">Confirmar deuda</button>
+      </form>
+    </details>
+    <form method="post" action="{% url 'aprobar_orden_compra' %}" class="formulario panel mt-6 max-w-xl space-y-4 p-4 sm:p-5">
+      {% csrf_token %}
+      <h2 class="text-xl">Aprobar una compra</h2>
+      {{ formulario.as_div }}
+      <button class="boton boton-primario" type="submit">Aprobar compra</button>
+    </form>
+  {% endif %}
+  <section class="mt-8" aria-labelledby="ordenes-titulo">
+    <h2 id="ordenes-titulo" class="text-2xl">Historial de compras</h2>
+    {% for orden, lineas in filas %}
+      <article class="panel mt-3 p-4 sm:p-5">
+        <h3 class="text-xl">OC {{ orden.pk }} · {{ orden.proveedor }}</h3>
+        <p class="mt-1 text-tinta-suave">{{ orden.get_estado_display }} · Llegada estimada {{ orden.fecha_estimada|date:"d-m-Y" }}</p>
+        {% if orden.estado == "aprobada" %}
+          <form method="post" action="{% url 'emitir_orden_compra' orden.pk %}" class="mt-3">
+            {% csrf_token %}
+            <button class="boton boton-secundario" type="submit">Registrar emisión de OC {{ orden.pk }}</button>
+          </form>
+        {% endif %}
+        {% for linea, clave in lineas %}
+          <div class="mt-4">
+            <h4 class="font-semibold">{{ linea.material }}</h4>
+            <p>Pedido {{ linea.cantidad }} · Aceptado {{ linea.recibida }} · Pendiente {{ linea.pendiente }}</p>
+            <p class="text-tinta-suave">Precio unitario neto ${{ linea.precio_neto|floatformat:"-2g" }}</p>
+            {% if linea.pendiente and orden.estado == "emitida" or linea.pendiente and orden.estado == "parcial" %}
+              <form method="post" action="{% url 'recibir_linea_compra' linea.pk %}" class="formulario mt-3 max-w-xl space-y-3">
+                {% csrf_token %}
+                <input type="hidden" name="clave" value="{{ clave }}">
+                <label for="aceptada-{{ linea.pk|unlocalize }}">Cantidad aceptada</label>
+                <input id="aceptada-{{ linea.pk|unlocalize }}" name="aceptada" type="number" min="0" step="0.01" value="0" required>
+                <label for="rechazada-{{ linea.pk|unlocalize }}">Cantidad rechazada</label>
+                <input id="rechazada-{{ linea.pk|unlocalize }}" name="rechazada" type="number" min="0" step="0.01" value="0" required>
+                <label for="motivo-{{ linea.pk|unlocalize }}">Motivo de una diferencia o rechazo</label>
+                <input id="motivo-{{ linea.pk|unlocalize }}" name="motivo" maxlength="200">
+                <button class="boton boton-primario" type="submit">Registrar recepción</button>
+              </form>
+            {% endif %}
+            {% if linea.recepciones.all %}
+              <ul class="mt-3 space-y-1">
+                {% for recepcion in linea.recepciones.all %}
+                  <li>{{ recepcion.creada_en|date:"d-m-Y H:i" }} · {{ recepcion.aceptada }} aceptadas · {{ recepcion.rechazada }} rechazadas{% if recepcion.motivo %} · {{ recepcion.motivo }}{% endif %}</li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </article>
+    {% empty %}
+      <p class="mt-3 text-tinta-suave">Aún no hay órdenes de compra.</p>
+    {% endfor %}
+    {% include "sitio/parciales/_paginacion.html" with pagina=pagina etiqueta="Páginas de compras" %}
+  </section>
+{% endblock %}

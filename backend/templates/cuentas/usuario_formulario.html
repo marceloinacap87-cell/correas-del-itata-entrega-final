@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block titulo %}{% if es_creacion %}Crear usuario{% else %}Editar a {{ usuario.nombre }}{% endif %}{% endblock %}
+
+{% block contenido %}
+  <p>
+    {% if usuario %}
+      <a href="{% url 'usuarios:detalle' usuario.pk %}" class="inline-flex min-h-11 items-center">Volver a {{ usuario.nombre|default:usuario.correo }}</a>
+    {% else %}
+      <a href="{% url 'usuarios:lista' %}" class="inline-flex min-h-11 items-center">Volver a usuarios</a>
+    {% endif %}
+  </p>
+
+  <h1 class="mt-2 text-3xl sm:text-4xl">{% if es_creacion %}Crear usuario{% else %}Editar a {{ usuario.nombre }}{% endif %}</h1>
+  {% if es_creacion %}
+    <p class="mt-2 max-w-prose text-tinta-suave">
+      Al crearlo, le llega un correo para que cree su propia clave. Nadie más la conoce, ni siquiera tú.
+    </p>
+  {% else %}
+    <p class="mt-2 max-w-prose text-tinta-suave">
+      Cada cambio queda en la bitácora con tu nombre y el motivo.
+    </p>
+  {% endif %}
+
+  <form method="post" class="formulario mt-6 max-w-3xl space-y-6">
+    {% csrf_token %}
+    {% if formulario.clave_operacion %}{{ formulario.clave_operacion }}{% endif %}
+
+    {% if formulario.non_field_errors or formulario.clave_operacion.errors %}
+      <div class="aviso errores-formulario bg-peligro-fondo text-peligro" role="alert">
+        <p class="font-semibold">{% if es_creacion %}No se pudo crear el usuario:{% else %}No se pudieron guardar los cambios:{% endif %}</p>
+        {{ formulario.non_field_errors }}
+        {{ formulario.clave_operacion.errors }}
+      </div>
+    {% elif formulario.errors %}
+      <div class="aviso bg-peligro-fondo text-peligro" role="alert">
+        <p class="font-semibold">Hay datos por corregir. Revisa los campos marcados.</p>
+      </div>
+    {% endif %}
+
+    <fieldset class="panel p-4 sm:p-5">
+      <legend class="px-1 font-titulo text-xl font-semibold">Persona</legend>
+      <div class="grid gap-4 sm:grid-cols-2">
+        {% if formulario.correo %}
+          <div>
+            <label for="{{ formulario.correo.id_for_label }}" class="mb-1 block">Correo</label>
+            {{ formulario.correo }}
+            {% if formulario.correo.help_text %}<p id="{{ formulario.correo.auto_id }}_helptext" class="ayuda mt-1">{{ formulario.correo.help_text }}</p>{% endif %}
+            {% if formulario.correo.errors %}<p id="{{ formulario.correo.auto_id }}_error" class="error-campo">{{ formulario.correo.errors|join:" " }}</p>{% endif %}
+          </div>
+        {% elif usuario %}
+          {# En la edición el correo no se cambia: es con lo que la persona ingresa #}
+          <div>
+            <p class="font-semibold">Correo</p>
+            <p class="correo-fijo flex min-h-11 items-center">{{ usuario.correo }}</p>
+            <p class="ayuda">No se cambia: es con lo que ingresa.</p>
+          </div>
+        {% endif %}
+        <div>
+          <label for="{{ formulario.nombre.id_for_label }}" class="mb-1 block">Nombre</label>
+          {{ formulario.nombre }}
+          {% if formulario.nombre.help_text %}<p id="{{ formulario.nombre.auto_id }}_helptext" class="ayuda mt-1">{{ formulario.nombre.help_text }}</p>{% endif %}
+          {% if formulario.nombre.errors %}<p id="{{ formulario.nombre.auto_id }}_error" class="error-campo">{{ formulario.nombre.errors|join:" " }}</p>{% endif %}
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset class="panel p-4 sm:p-5">
+      <legend class="px-1 font-titulo text-xl font-semibold">Rol</legend>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label for="{{ formulario.rol.id_for_label }}" class="mb-1 block">Rol</label>
+          {{ formulario.rol }}
+          {% if formulario.rol.help_text %}<p id="{{ formulario.rol.auto_id }}_helptext" class="ayuda mt-1">{{ formulario.rol.help_text }}</p>{% endif %}
+          {% if formulario.rol.errors %}<p id="{{ formulario.rol.auto_id }}_error" class="error-campo">{{ formulario.rol.errors|join:" " }}</p>{% endif %}
+        </div>
+        <div>
+          <label for="{{ formulario.cliente.id_for_label }}" class="mb-1 block">Cliente</label>
+          {{ formulario.cliente }}
+          {% if formulario.cliente.help_text %}<p id="{{ formulario.cliente.auto_id }}_helptext" class="ayuda mt-1">{{ formulario.cliente.help_text }}</p>{% endif %}
+          {% if formulario.cliente.errors %}<p id="{{ formulario.cliente.auto_id }}_error" class="error-campo">{{ formulario.cliente.errors|join:" " }}</p>{% endif %}
+        </div>
+      </div>
+
+      <h2 id="guia-roles-titulo" class="mt-5 font-sans text-base font-semibold">Qué ve cada rol</h2>
+      <dl class="guia-roles mt-2" aria-labelledby="guia-roles-titulo">
+        <div>
+          <dt>Dueño</dt>
+          <dd>Todo.</dd>
+        </div>
+        <div>
+          <dt>Administración</dt>
+          <dd>Pedidos, precios y materiales. No cambia usuarios ni listas de materiales.</dd>
+        </div>
+        <div>
+          <dt>Operario</dt>
+          <dd>Solo el taller.</dd>
+        </div>
+        <div>
+          <dt>Cliente empresa</dt>
+          <dd>Los pedidos de su empresa, sin precios ni costos internos.</dd>
+        </div>
+        <div>
+          <dt>Consumidor</dt>
+          <dd>Sus encargos.</dd>
+        </div>
+      </dl>
+    </fieldset>
+
+    <div>
+      <label for="{{ formulario.motivo.id_for_label }}" class="mb-1 block">Motivo</label>
+      {{ formulario.motivo }}
+      {% if formulario.motivo.help_text %}<p id="{{ formulario.motivo.auto_id }}_helptext" class="ayuda mt-1">{{ formulario.motivo.help_text }}</p>{% endif %}
+      {% if formulario.motivo.errors %}<p id="{{ formulario.motivo.auto_id }}_error" class="error-campo">{{ formulario.motivo.errors|join:" " }}</p>{% endif %}
+    </div>
+
+    <div class="flex flex-wrap items-center gap-4">
+      <button type="submit" class="boton boton-primario">{% if es_creacion %}Crear usuario{% else %}Guardar cambios{% endif %}</button>
+      <a href="{% if usuario %}{% url 'usuarios:detalle' usuario.pk %}{% else %}{% url 'usuarios:lista' %}{% endif %}" class="boton boton-secundario">Cancelar</a>
+    </div>
+  </form>
+{% endblock %}

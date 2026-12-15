@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block titulo %}{{ aviso.titulo }}{% endblock %}
+{% block contenido %}
+<p><a href="{% url 'notificaciones:centro' %}">← Centro de notificaciones</a></p>
+<article class="centro-tarjeta centro-{{ aviso.prioridad }} mt-3">
+  <p class="centro-prioridad">{% if aviso.prioridad == 'critica' %}⚠{% else %}ⓘ{% endif %} {{ aviso.get_prioridad_display }}</p>
+  <h1>{{ aviso.titulo }}</h1><p>{{ aviso.texto }}</p>
+  <p>Actualizada: {{ aviso.actualizado_en|date:"d/m/Y H:i" }} · Versión {{ aviso.version }} · Episodio {{ aviso.episodio }}.</p>
+  {% if aviso.requiere_atencion %}<p><strong>{{ aviso.get_estado_display }}</strong>{% if ver_responsable and aviso.responsable %} · Responsable: {{ aviso.responsable.nombre }}{% endif %}</p><p>Leer o archivar este aviso no resuelve el problema. Los cambios de negocio se realizan en el módulo correspondiente.</p>{% endif %}
+  {% if enlace %}<p><a class="centro-detalle" href="{{ enlace }}">Abrir recurso relacionado →</a></p>{% endif %}
+  <form action="{% url 'notificaciones:accion' aviso.pk %}" method="post" class="centro-acciones mt-3">{% csrf_token %}<input type="hidden" name="version" value="{{ aviso.version }}"><button class="boton boton-secundario" name="accion" value="leer">Marcar como leída</button><button class="boton boton-secundario" name="accion" value="archivar">Archivar aviso personal</button></form>
+</article>
+{% if puede_atender %}
+<section class="centro-seccion panel p-4 sm:p-5" aria-labelledby="titulo-atencion"><h2 id="titulo-atencion">Atender este problema</h2><p>La resolución comprueba que los bloqueos del módulo hayan terminado. En mermas, diferencias y conflictos se registra una revisión humana fundamentada, sin borrar el hecho original.</p>
+<form action="{% url 'notificaciones:accion' aviso.pk %}" method="post" class="formulario mt-3">{% csrf_token %}<input type="hidden" name="version" value="{{ aviso.version }}"><input type="hidden" name="clave" value="{{ clave }}"><label for="motivo-atencion">Motivo o evidencia de atención</label><textarea id="motivo-atencion" name="motivo" minlength="10" maxlength="200" required rows="3"></textarea><div class="centro-acciones mt-3"><button class="boton boton-secundario" name="accion" value="atender">Tomar atención</button><button class="boton boton-primario" name="accion" value="resolver">Resolver con evidencia</button></div></form></section>
+{% endif %}
+<section class="centro-seccion panel p-4 sm:p-5"><h2>Historial de actualizaciones</h2><ol>{% for evento in eventos %}<li><strong>{{ evento.titulo_evento }}</strong> · Evento confirmado: {{ evento.ocurrido_en|date:"d/m/Y H:i" }} · Distribuido: {{ evento.procesado_en|date:"d/m/Y H:i" }}</li>{% empty %}<li>No hay eventos adicionales.</li>{% endfor %}</ol></section>
+{% if seguimientos %}<section class="centro-seccion panel p-4 sm:p-5"><h2>Seguimiento de atención</h2><ol>{% for fila in seguimientos %}<li>{{ fila.creado_en|date:"d/m/Y H:i" }} · {{ fila.usuario.nombre }} · {{ fila.accion }}: {{ fila.motivo }}</li>{% endfor %}</ol></section>{% endif %}
+{% endblock %}

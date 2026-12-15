@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block titulo %}Solicitudes sobre datos personales{% endblock %}
+{% block contenido %}
+<a href="{% url 'ventas:bandeja' %}">Volver a pedidos</a>
+<h1 class="mt-3 text-3xl">Solicitudes sobre datos personales</h1>
+<section class="panel mt-4 p-4">
+<h2 class="text-xl">{{ cliente.razon_social }}</h2>
+<dl class="mt-3 grid gap-2 sm:grid-cols-2">
+<div><dt>RUT</dt><dd>{{ cliente.rut|default_if_none:"—" }}</dd></div>
+<div><dt>Giro</dt><dd>{{ cliente.giro|default:"—" }}</dd></div>
+<div><dt>Dirección</dt><dd>{{ cliente.direccion|default:"—" }} · {{ cliente.ciudad }}</dd></div>
+<div><dt>Correo de contacto</dt><dd>{{ cliente.correo_contacto|default:"—" }}</dd></div>
+<div><dt>Teléfono</dt><dd>{{ cliente.telefono|default:"—" }}</dd></div>
+</dl>
+</section>
+<form method="post" class="formulario panel mt-4 max-w-xl space-y-3 p-4">
+{% csrf_token %}<p>En una rectificación, completa los campos que deban cambiar. Conserva la referencia a la solicitud verificada.</p>
+{{ formulario.as_div }}<button type="submit" class="boton boton-primario">Registrar atención</button>
+</form>
+<h2 class="mt-5 text-xl">Historial de solicitudes atendidas</h2>
+<ul class="mt-3 space-y-2">{% for fila in filas %}<li>{{ fila.atendida_en|date:"d-m-Y H:i" }} · {{ fila.get_tipo_display }} · {{ fila.referencia }}{% if fila.campos %} · {{ fila.campos }}{% endif %}</li>{% empty %}<li>Sin solicitudes atendidas.</li>{% endfor %}</ul>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "account/base_entrance.html" %}
+{% block head_title %}Ingresar{% endblock head_title %}
+{% block content %}
+  <h1 class="text-3xl">Ingresar</h1>
+  <p class="mt-2 text-tinta-suave">Para clientes de {{ nombre_sitio }}: compras en la tienda y pedidos de empresas.</p>
+
+  {% include "account/_errores_formulario.html" %}
+
+  <form method="post" action="{% url 'ingreso_clientes' %}" class="formulario mt-5 space-y-4" novalidate>
+    {% csrf_token %}
+    {% include "account/_campos.html" %}
+    {{ redirect_field }}
+    <button type="submit" class="boton boton-primario w-full justify-center">Ingresar</button>
+  </form>
+
+  {% include "account/_boton_google.html" %}
+
+  <p class="mt-5 text-sm"><a href="{% url 'account_reset_password' %}">¿Olvidaste tu clave?</a></p>
+  <p class="mt-2 text-sm">¿No tienes cuenta? <a href="{{ url_crear_cuenta }}">Crea tu cuenta de cliente</a>, al por menor o para tu empresa.</p>
+{% endblock content %}

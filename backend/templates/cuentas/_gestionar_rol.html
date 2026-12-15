@@ -1,0 +1,14 @@
+<form method="post" action="{% url 'usuarios:gestionar_rol' usuario.pk %}" class="formulario">
+  {% csrf_token %}
+  <input type="hidden" name="accion" value="{{ accion }}">
+  <label for="rol-{{ accion }}">Rol</label>
+  <select name="rol" id="rol-{{ accion }}" required>
+    <option value="">Selecciona un rol</option>
+    {% for valor, etiqueta in opciones %}
+      <option value="{{ valor }}">{{ etiqueta }}</option>
+    {% endfor %}
+  </select>
+  <label for="motivo-{{ accion }}-rol">Motivo</label>
+  <input type="text" name="motivo" id="motivo-{{ accion }}-rol" maxlength="200" required>
+  <button type="submit" class="boton boton-secundario">{{ titulo }}</button>
+</form>
