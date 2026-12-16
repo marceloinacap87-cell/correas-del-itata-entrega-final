@@ -44,7 +44,7 @@ def corregir(
         [(x - media) / escala for x in col]
         for col, media, escala in zip(columnas, medias, escalas, strict=True)
     ]
-    media_y = sum(y for _, y in muestras) / n
+    media_y = sum((y for _, y in muestras), CERO) / n
     errores = [y - media_y for _, y in muestras]
     pesos = [CERO] * len(z)
     # Descenso por coordenadas con actualizaciones exactas para la pérdida cuadrática.

@@ -39,12 +39,8 @@ def _enviar_propuesta(pedido: Pedido) -> None:
     )
     if not destino:
         return
-    destinatarios = (
-        list(settings.DEFENSA_DESTINATARIOS_CORREO)
-        if destino.lower().endswith(".test")
-        and getattr(settings, "DEFENSA_DESTINATARIOS_CORREO", ())
-        else [destino]
-    )
+    desvio: tuple[str, ...] = tuple(getattr(settings, "DEFENSA_DESTINATARIOS_CORREO", ()))
+    destinatarios = list(desvio) if destino.lower().endswith(".test") and desvio else [destino]
     origen = getattr(settings, "DEFENSA_ORIGEN", f"https://{settings.DOMINIO_SITIO}")
     enlace = origen + reverse("portal:solicitud", args=[pedido.numero])
     vence = timezone.localtime(pedido.vence_propuesta)

@@ -132,7 +132,7 @@ def corte_orden(request: HttpRequest, numero: int) -> HttpResponse:
 @require_safe
 def corte_taller(request: HttpRequest, codigo: UUID) -> HttpResponse:
     primera = Estacion.objects.filter(activa=True).first()
-    if primera is None or not puede_operar_estacion(request.user, primera):
+    if primera is None or not puede_operar_estacion(cast(Usuario, request.user), primera):
         raise PermissionDenied
     lote = get_object_or_404(Lote.objects.select_related("orden"), codigo_qr=codigo)
     plan = lote.orden.planes_corte.prefetch_related("grupos__columnas").order_by("-pk").first()

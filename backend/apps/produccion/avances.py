@@ -168,14 +168,15 @@ def registrar_trabajo_realizado(
     *, usuario: Usuario, codigo: UUID, estacion_id: int, cantidad: int, clave: UUID
 ) -> None:
     """Guarda juntos los avances de un trabajo que aún no tiene inicio registrado."""
-    datos = {
-        "usuario": usuario,
-        "codigo": codigo,
-        "estacion_id": estacion_id,
-        "cantidad": cantidad,
-    }
-    registrar_avance(**datos, tipo=TipoAvance.INICIO, clave=uuid5(clave, "inicio"))
-    registrar_avance(**datos, tipo=TipoAvance.TERMINO, clave=uuid5(clave, "termino"))
+    for tipo in (TipoAvance.INICIO, TipoAvance.TERMINO):
+        registrar_avance(
+            usuario=usuario,
+            codigo=codigo,
+            estacion_id=estacion_id,
+            cantidad=cantidad,
+            tipo=tipo,
+            clave=uuid5(clave, "inicio" if tipo == TipoAvance.INICIO else "termino"),
+        )
 
 
 @transaction.atomic
@@ -196,10 +197,11 @@ def completar_orden(*, usuario: Usuario, codigo: UUID, clave: UUID) -> None:
         for posicion, estacion in enumerate(estaciones):
             saldo = saldos_lote(lote, estaciones)[posicion]
             clave_estacion = uuid5(clave, f"{lote.pk}/{estacion.pk}")
-            datos = {"usuario": usuario, "codigo": lote.codigo_qr, "estacion_id": estacion.pk}
             if saldo.pendientes_de_inicio:
                 registrar_avance(
-                    **datos,
+                    usuario=usuario,
+                    codigo=lote.codigo_qr,
+                    estacion_id=estacion.pk,
                     tipo=TipoAvance.INICIO,
                     cantidad=saldo.pendientes_de_inicio,
                     clave=uuid5(clave_estacion, "inicio"),
@@ -207,7 +209,9 @@ def completar_orden(*, usuario: Usuario, codigo: UUID, clave: UUID) -> None:
             cantidad = saldo.en_curso + saldo.pendientes_de_inicio
             if cantidad:
                 registrar_avance(
-                    **datos,
+                    usuario=usuario,
+                    codigo=lote.codigo_qr,
+                    estacion_id=estacion.pk,
                     tipo=TipoAvance.TERMINO,
                     cantidad=cantidad,
                     clave=uuid5(clave_estacion, "termino"),

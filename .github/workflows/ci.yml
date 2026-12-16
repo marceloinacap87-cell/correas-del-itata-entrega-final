@@ -95,7 +95,12 @@ jobs:
           DJANGO_SETTINGS_MODULE: config.settings.prod
           SECRET_KEY: ci-solo-para-revisar-la-configuracion-0123456789-abcdefghij
           ALLOWED_HOSTS: ejemplo.cl
-        run: uv run python manage.py check --deploy --fail-level WARNING
+          CORREO_BACKEND: django.core.mail.backends.smtp.EmailBackend
+        # El manifest vacío reemplaza la compilación de Vite, que se valida en el trabajo
+        # del frontend.
+        run: |
+          mkdir -p static/dist/.vite && echo '{}' > static/dist/.vite/manifest.json
+          uv run python manage.py check --deploy --fail-level WARNING
 
       - name: Pytest con cobertura (80 % general)
         run: uv run pytest --cov --cov-report=term-missing

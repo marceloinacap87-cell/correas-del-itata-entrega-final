@@ -99,7 +99,7 @@ def taller_lote(request: HttpRequest, codigo: UUID) -> HttpResponse:
         codigo_qr=codigo,
     )
     if request.method == "POST":
-        accion = request.POST.get("accion")
+        accion = request.POST.get("accion", "")
         formularios = {"defecto": DefectoForm, "completar_orden": CompletarOrdenForm}
         formulario = formularios.get(accion, AvanceForm)(request.POST)
         if formulario.is_valid():
