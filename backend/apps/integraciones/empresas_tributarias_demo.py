@@ -9,7 +9,13 @@ EMPRESAS = (
     ("Antofagasta", "Cueros Costa Norte Ltda.", "2023-05-18", False, "Ventas estacionales"),
     ("Copiapó", "Distribuidora Cuero Atacama SpA", "2019-07-22", False, "Endeudamiento moderado"),
     ("La Serena", "Cueros Valle del Elqui SpA", "2024-01-09", False, "Capital de trabajo ajustado"),
-    ("Valparaíso", "Mercantil Cueros del Puerto Ltda.", "2016-04-11", False, "Cartera con pagos atrasados"),
+    (
+        "Valparaíso",
+        "Mercantil Cueros del Puerto Ltda.",
+        "2016-04-11",
+        False,
+        "Cartera con pagos atrasados",
+    ),
     ("Rancagua", "Comercial Cueros Cachapoal SpA", "2022-09-05", False, "Inversión en expansión"),
     ("Talca", "Cueros del Maule SpA", "2017-02-20", True, "Operaciones cerradas"),
     ("Temuco", "Cueros Cautín SpA", None, False, "Preoperativa con capital inicial"),
@@ -18,7 +24,9 @@ EMPRESAS = (
 
 
 def ficha_tributaria_demo(rut: str) -> dict | None:
-    for numero, (ciudad, razon_social, inicio, termino, finanzas) in enumerate(EMPRESAS, 76_101_001):
+    for numero, (ciudad, razon_social, inicio, termino, finanzas) in enumerate(
+        EMPRESAS, 76_101_001
+    ):
         rut_demo = formatear_rut(numero)
         if rut != rut_demo:
             continue
@@ -42,15 +50,23 @@ def ficha_tributaria_demo(rut: str) -> dict | None:
                         "afecta": True,
                         "categoria": 1,
                     }
-                ] if inicio else [],
+                ]
+                if inicio
+                else [],
                 "documentos_timbrados": [],
                 "observaciones": dict.fromkeys(
                     (
-                        "inconcurrente", "suplantado", "no_ubicado", "domicilio_inexistente",
-                        "actividad_esporadica", "no_habido_domicilio", "termino_giro_obligatorio",
+                        "inconcurrente",
+                        "suplantado",
+                        "no_ubicado",
+                        "domicilio_inexistente",
+                        "actividad_esporadica",
+                        "no_habido_domicilio",
+                        "termino_giro_obligatorio",
                     ),
                     False,
-                ) | {"termino_giro": termino},
+                )
+                | {"termino_giro": termino},
             },
             "demo": {"ciudad": ciudad, "situacion_financiera": finanzas},
         }

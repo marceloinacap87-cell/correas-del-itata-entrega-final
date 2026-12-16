@@ -24,8 +24,8 @@ from django.db.models import QuerySet
 from django.urls import reverse
 from django.utils import timezone
 
-from apps.integraciones.tributario import ConsultaNoDisponible, obtener_verificador
 from apps.integraciones.empresas_tributarias_demo import ficha_tributaria_demo
+from apps.integraciones.tributario import ConsultaNoDisponible, obtener_verificador
 from apps.ventas.models import Categoria, Cliente, TipoCliente
 from apps.ventas.rut import normalizar_rut, rut_es_valido
 from motores.admision import SituacionTributaria, evaluar

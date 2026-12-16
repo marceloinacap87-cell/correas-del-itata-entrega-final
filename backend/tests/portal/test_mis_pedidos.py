@@ -141,7 +141,9 @@ def test_cliente_acepta_solo_una_propuesta_propia_vigente(
     propio = _pedido(jefe_comercial, empresa, variante, **campos)
     ajeno = _pedido(jefe_comercial, otra_empresa, variante, **campos)
     vencido = _pedido(
-        jefe_comercial, empresa, variante,
+        jefe_comercial,
+        empresa,
+        variante,
         **(campos | {"vence_propuesta": timezone.now() - timedelta(days=1)}),
     )
     portal = _contenido_principal(navegador.get(reverse("portal:solicitar")))
@@ -194,17 +196,25 @@ def test_rechazar_fecha_cierra_pedido_y_conserva_abono(
     pedido = _pedido(jefe_comercial, empresa, variante, **campos)
     ajeno = _pedido(jefe_comercial, otra_empresa, variante, **campos)
     vencido = _pedido(
-        jefe_comercial, empresa, variante,
+        jefe_comercial,
+        empresa,
+        variante,
         **(campos | {"vence_propuesta": timezone.now() - timedelta(days=1)}),
     )
     material = Material.objects.create(
-        codigo="CU-R", nombre="Cuero", tipo=TipoMaterial.CUERO, unidad=Unidad.PIEL,
-        stock_fisico=7, stock_reservado=2,
+        codigo="CU-R",
+        nombre="Cuero",
+        tipo=TipoMaterial.CUERO,
+        unidad=Unidad.PIEL,
+        stock_fisico=7,
+        stock_reservado=2,
     )
     reserva = Reserva.objects.create(pedido=pedido, material=material, cantidad=2)
     if con_abono:
         Pago.objects.create(
-            pedido=pedido, monto=5000, medio=MedioPago.TRANSFERENCIA,
+            pedido=pedido,
+            monto=5000,
+            medio=MedioPago.TRANSFERENCIA,
             estado=EstadoPago.AUTORIZADO,
         )
 

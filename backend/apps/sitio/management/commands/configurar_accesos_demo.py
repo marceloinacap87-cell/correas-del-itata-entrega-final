@@ -10,12 +10,15 @@ from django.db import transaction
 
 from apps.cuentas.models import Rol, Usuario
 from apps.cuentas.services import registrar
-from apps.sitio.historico_demo import exigir_base_demo
 from apps.sitio.clave_demo import CLAVE_DEMO
+from apps.sitio.historico_demo import exigir_base_demo
 
 
 class Command(BaseCommand):
-    help = "Fija la clave compartida (variable CLAVE_DEMO) en las cuentas de la base demo y marca sus correos verificados."
+    help = (
+        "Fija la clave compartida (variable CLAVE_DEMO) en las cuentas de la base demo "
+        "y marca sus correos verificados."
+    )
 
     def handle(self, *args, **options):
         try:

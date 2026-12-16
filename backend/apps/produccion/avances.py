@@ -199,14 +199,18 @@ def completar_orden(*, usuario: Usuario, codigo: UUID, clave: UUID) -> None:
             datos = {"usuario": usuario, "codigo": lote.codigo_qr, "estacion_id": estacion.pk}
             if saldo.pendientes_de_inicio:
                 registrar_avance(
-                    **datos, tipo=TipoAvance.INICIO,
-                    cantidad=saldo.pendientes_de_inicio, clave=uuid5(clave_estacion, "inicio"),
+                    **datos,
+                    tipo=TipoAvance.INICIO,
+                    cantidad=saldo.pendientes_de_inicio,
+                    clave=uuid5(clave_estacion, "inicio"),
                 )
             cantidad = saldo.en_curso + saldo.pendientes_de_inicio
             if cantidad:
                 registrar_avance(
-                    **datos, tipo=TipoAvance.TERMINO,
-                    cantidad=cantidad, clave=uuid5(clave_estacion, "termino"),
+                    **datos,
+                    tipo=TipoAvance.TERMINO,
+                    cantidad=cantidad,
+                    clave=uuid5(clave_estacion, "termino"),
                 )
 
 

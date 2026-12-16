@@ -13,7 +13,10 @@ pytestmark = pytest.mark.django_db
 
 
 def test_finanzas_busca_facturas_por_folio_cliente_y_fecha(
-    client, crear_usuario, con_totp, factura  # noqa: F811
+    client,
+    crear_usuario,
+    con_totp,
+    factura,  # noqa: F811
 ):
     usuario = con_totp(crear_usuario(rol=Rol.FINANZAS))
     client.force_login(usuario)

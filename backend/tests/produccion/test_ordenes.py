@@ -207,7 +207,9 @@ def test_operario_completa_la_orden_con_avance_parcial(client, dueno, pedido, cr
     assert pedido.estado == EstadoPedido.EN_PRODUCCION
 
 
-def test_taller_muestra_estaciones_y_registra_grupos_superpuestos(client, dueno, pedido, crear_usuario):
+def test_taller_muestra_estaciones_y_registra_grupos_superpuestos(
+    client, dueno, pedido, crear_usuario
+):
     operador = crear_usuario(rol=Rol.OPERARIO)
     otro = crear_usuario(rol=Rol.OPERARIO)
     corte = Estacion.objects.create(nombre="Corte", orden=1, responsable=operador)
@@ -216,7 +218,13 @@ def test_taller_muestra_estaciones_y_registra_grupos_superpuestos(client, dueno,
     lote = orden.lotes.first()
     url = reverse("produccion:taller_lote", args=[lote.codigo_qr])
     client.force_login(operador)
-    for texto in ("Corte", "Control", "Registrar inicio", "Registrar término", "Registrar trabajo ya realizado"):
+    for texto in (
+        "Corte",
+        "Control",
+        "Registrar inicio",
+        "Registrar término",
+        "Registrar trabajo ya realizado",
+    ):
         assert texto in client.get(url).content.decode()
     for tipo, cantidad in (("inicio", 4), ("inicio", 5), ("termino", 6), ("trabajo_realizado", 2)):
         datos = {"estacion": corte.pk, "tipo": tipo, "cantidad": cantidad, "clave": str(uuid4())}

@@ -26,7 +26,6 @@ from apps.sitio.historico_demo import configuracion, importar_legado_sintetico, 
 from apps.sitio.perfiles_defensa import DOMINIO, PERFILES, preparar_perfiles
 from apps.ventas.models import Canal, Cliente, Pedido, TipoCliente
 from apps.ventas.services import LineaSolicitada, registrar_pedido
-from apps.sitio.clave_demo import CLAVE_DEMO
 
 DATOS_FISCALES_SIMULADOS = {
     "rut": "66666666-6",
@@ -45,7 +44,10 @@ class Command(BaseCommand):
         parser.add_argument(
             "--clave-compartida",
             action="store_true",
-            help="Asigna la clave compartida (variable CLAVE_DEMO) únicamente a las cuentas de evaluación del cargador.",
+            help=(
+                "Asigna la clave compartida (variable CLAVE_DEMO) únicamente a las cuentas "
+                "de evaluación del cargador."
+            ),
         )
         parser.add_argument("--flujo", action="store_true")
         parser.add_argument("--stock-evaluacion", action="store_true")

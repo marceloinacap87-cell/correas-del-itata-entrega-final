@@ -151,9 +151,11 @@ def solicitudes_mayoristas(request: HttpRequest) -> HttpResponse:
             "decididas": decididas,
             "puede_decidir": puede_decidir,
             "no_admitidas": (
-                SolicitudMayorista.objects.filter(estado=EstadoSolicitud.NO_ADMITIDA)
-                .order_by("-creada_en", "-pk")[:DECIDIDAS_RECIENTES]
-                if puede_decidir else ()
+                SolicitudMayorista.objects.filter(estado=EstadoSolicitud.NO_ADMITIDA).order_by(
+                    "-creada_en", "-pk"
+                )[:DECIDIDAS_RECIENTES]
+                if puede_decidir
+                else ()
             ),
         },
     )

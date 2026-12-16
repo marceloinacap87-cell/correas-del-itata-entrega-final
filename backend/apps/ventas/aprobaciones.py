@@ -174,9 +174,7 @@ def rechazar_propuesta(*, usuario: Usuario, numero: int) -> None:
     if not usuario.has_perm("ventas.ver_mis_pedidos"):
         raise PermissionDenied
     pedido = (
-        Pedido.objects.for_user(usuario)
-        .select_for_update()
-        .get(numero=numero, canal=Canal.PORTAL)
+        Pedido.objects.for_user(usuario).select_for_update().get(numero=numero, canal=Canal.PORTAL)
     )
     if (
         pedido.estado != EstadoPedido.APROBADO
@@ -185,7 +183,10 @@ def rechazar_propuesta(*, usuario: Usuario, numero: int) -> None:
     ):
         raise ValidationError("Solo puedes rechazar una propuesta de entrega vigente.")
     _cerrar_propuesta(
-        pedido, usuario, EstadoPedido.RECHAZADO, "rechazar_propuesta",
+        pedido,
+        usuario,
+        EstadoPedido.RECHAZADO,
+        "rechazar_propuesta",
         "El cliente rechazó la fecha de entrega propuesta.",
     )
 

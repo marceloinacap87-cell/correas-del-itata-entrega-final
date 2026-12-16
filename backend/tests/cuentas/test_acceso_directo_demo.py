@@ -11,8 +11,8 @@ from django.urls import reverse
 
 from apps.cuentas.models import Rol
 from apps.cuentas.segundo_factor_correo import acceso_directo_demo, habilitado
-from apps.sitio.management.commands.configurar_accesos_demo import Command
 from apps.sitio.clave_demo import CLAVE_DEMO
+from apps.sitio.management.commands.configurar_accesos_demo import Command
 
 pytestmark = pytest.mark.django_db
 

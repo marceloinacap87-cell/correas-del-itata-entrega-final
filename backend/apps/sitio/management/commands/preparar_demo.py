@@ -145,7 +145,9 @@ class Command(BaseCommand):
                 dueno, administracion, Rol.JEFE_COMERCIAL, "Ejemplo de dos roles de la demo"
             )
         self.stdout.write(f"Clave inicial de los perfiles de prueba: {archivo}")
-        self.stdout.write("Demo de presentación: acceso directo con correo y la clave de la variable CLAVE_DEMO.")
+        self.stdout.write(
+            "Demo de presentación: acceso directo con correo y la clave de la variable CLAVE_DEMO."
+        )
 
     @transaction.atomic
     def _preparar_pedido_flujo(self):

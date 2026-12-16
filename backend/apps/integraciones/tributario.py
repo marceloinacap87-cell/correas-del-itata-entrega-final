@@ -41,7 +41,9 @@ class VerificadorSimulado:
             return SituacionTributaria(
                 datos["inicio_actividades"],
                 datos["inicio_actividades"] and not datos["observaciones"]["termino_giro"],
-                tuple((actividad["codigo"], actividad["glosa"]) for actividad in datos["actividades"]),
+                tuple(
+                    (actividad["codigo"], actividad["glosa"]) for actividad in datos["actividades"]
+                ),
             )
         ficha = self._casos.get(rut)
         if ficha is None:
