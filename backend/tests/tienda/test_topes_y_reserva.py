@@ -19,6 +19,7 @@ from apps.cuentas.models import Bitacora, Rol
 from apps.facturacion.models import EstadoPago, Pago
 from apps.inventario.models import EstadoReserva, Reserva
 from apps.inventario.reservas import reservar_materiales
+from apps.planificacion.models import ParametrosPlanificacion
 from apps.tienda import checkout
 from apps.tienda.models import EncargoTienda, ParametrosTienda
 from apps.tienda.tasks import conciliar_pagos_vencidos
@@ -28,6 +29,14 @@ from apps.ventas.models import EstadoPedido, Pedido
 from .conftest import con_sesion, nueva_cuenta
 
 pytestmark = pytest.mark.django_db
+
+
+@pytest.fixture(autouse=True)
+def _sin_temporada_alta(db):
+    """Los topes usan el cupo normal: en meses de temporada alta el cupo sube y la prueba
+    dependería de la fecha en que se ejecuta."""
+    ParametrosPlanificacion.objects.update_or_create(pk=1, defaults={"meses_peak": ""})
+
 
 DATOS = {
     "nombre": "Ana Compradora",
