@@ -45,8 +45,8 @@ class Command(BaseCommand):
             "--clave-compartida",
             action="store_true",
             help=(
-                "Asigna la clave compartida (variable CLAVE_DEMO) únicamente a las cuentas "
-                "de evaluación del cargador."
+                "Asigna la clave compartida (variable CLAVE_PERFILES_DEMO) únicamente a las "
+                "cuentas de evaluación del cargador."
             ),
         )
         parser.add_argument("--flujo", action="store_true")

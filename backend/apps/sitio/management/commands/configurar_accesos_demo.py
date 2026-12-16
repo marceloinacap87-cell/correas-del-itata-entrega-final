@@ -10,13 +10,13 @@ from django.db import transaction
 
 from apps.cuentas.models import Rol, Usuario
 from apps.cuentas.services import registrar
-from apps.sitio.clave_demo import CLAVE_DEMO
+from apps.sitio.clave_demo import CLAVE_PERFILES
 from apps.sitio.historico_demo import exigir_base_demo
 
 
 class Command(BaseCommand):
     help = (
-        "Fija la clave compartida (variable CLAVE_DEMO) en las cuentas de la base demo "
+        "Fija la clave compartida (variable CLAVE_PERFILES_DEMO) en las cuentas de la base demo "
         "y marca sus correos verificados."
     )
 
@@ -37,8 +37,8 @@ class Command(BaseCommand):
                 .first()
             )
             for usuario in usuarios:
-                if not usuario.check_password(CLAVE_DEMO):
-                    usuario.set_password(CLAVE_DEMO)
+                if not usuario.check_password(CLAVE_PERFILES):
+                    usuario.set_password(CLAVE_PERFILES)
                     usuario.save(update_fields=["password"])
                     registrar(
                         actor,
@@ -52,7 +52,7 @@ class Command(BaseCommand):
                     defaults={"verified": True, "primary": True},
                 )
         archivo = Path(settings.BASE_DIR) / "datos_demo" / "clave_perfiles.txt"
-        archivo.write_text(CLAVE_DEMO, encoding="utf-8")
+        archivo.write_text(CLAVE_PERFILES, encoding="utf-8")
         self.stdout.write(
             self.style.SUCCESS(
                 f"Acceso de presentación configurado: {len(usuarios)} cuentas de prueba."

@@ -442,7 +442,7 @@
     "perfiles": {
       "dominio": "defensa.correas-itata.test",
       "alias": ["dueno", "administracion", "operario", "operario2", "comercial", "bodega", "produccion", "finanzas", "cliente"],
-      "claves": "Con --clave-compartida, las nueve cuentas de evaluación usan la clave compartida de demostración (entregada al docente; variable CLAVE_DEMO), incluso si ya existían. Sin esa opción, definir una clave distinta en DEFENSA_CLAVE_<ALIAS_EN_MAYUSCULAS> para cada alta nueva; el cargador conserva las claves existentes.",
+      "claves": "Con --clave-compartida, las nueve cuentas de evaluación usan la clave compartida de demostración (entregada al docente; variable CLAVE_PERFILES_DEMO), incluso si ya existían. Sin esa opción, definir una clave distinta en DEFENSA_CLAVE_<ALIAS_EN_MAYUSCULAS> para cada alta nueva; el cargador conserva las claves existentes.",
       "equipo": "/equipo/ingresar/",
       "cliente": "/ingresar/",
       "segundo_factor": "Dueño, Administración y Finanzas deben completar la configuración normal de segundo factor."

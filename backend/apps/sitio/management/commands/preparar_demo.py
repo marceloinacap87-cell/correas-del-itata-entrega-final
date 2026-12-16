@@ -12,7 +12,7 @@ from django.utils import timezone
 
 from apps.catalogo.catalogo_web import productos_en_linea
 from apps.catalogo.models import Categoria, Color, Material, Producto, Variante
-from apps.sitio.clave_demo import CLAVE_DEMO
+from apps.sitio.clave_demo import CLAVE_PERFILES
 
 CLAVE_PEDIDO_DEMO_FLUJO = uuid.UUID("71d14b38-82b6-4d04-9c4f-2a58c8a2f111")
 CANTIDAD_PEDIDO_DEMO_FLUJO = 100
@@ -105,7 +105,7 @@ class Command(BaseCommand):
 
         archivo = directorio / "clave_perfiles.txt"
         if not archivo.exists():
-            archivo.write_text(CLAVE_DEMO, encoding="utf-8")
+            archivo.write_text(CLAVE_PERFILES, encoding="utf-8")
         clave = archivo.read_text(encoding="utf-8").strip()
         cliente_empresa = Cliente.objects.get(codigo="CL-01")
         if not cliente_empresa.direccion:
@@ -146,7 +146,8 @@ class Command(BaseCommand):
             )
         self.stdout.write(f"Clave inicial de los perfiles de prueba: {archivo}")
         self.stdout.write(
-            "Demo de presentación: acceso directo con correo y la clave de la variable CLAVE_DEMO."
+            "Demo de presentación: acceso directo con correo y la clave de la variable "
+            "CLAVE_PERFILES_DEMO."
         )
 
     @transaction.atomic

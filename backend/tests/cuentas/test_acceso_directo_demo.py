@@ -11,7 +11,7 @@ from django.urls import reverse
 
 from apps.cuentas.models import Rol
 from apps.cuentas.segundo_factor_correo import acceso_directo_demo, habilitado
-from apps.sitio.clave_demo import CLAVE_DEMO
+from apps.sitio.clave_demo import CLAVE_PERFILES
 from apps.sitio.management.commands.configurar_accesos_demo import Command
 
 pytestmark = pytest.mark.django_db
@@ -25,12 +25,12 @@ def test_ingreso_directo_para_cada_rol(client, crear_usuario, settings, rol, con
     settings.DEMO_SEGUNDO_FACTOR_CORREO = True
     settings.DEMO_DESTINATARIOS_ACCESO = ("prueba@example.test",)
     usuario = crear_usuario(rol=rol)
-    usuario.set_password(CLAVE_DEMO)
+    usuario.set_password(CLAVE_PERFILES)
     usuario.save(update_fields=["password"])
     con_totp(usuario)
     EmailAddress.objects.create(user=usuario, email=usuario.correo, verified=False, primary=True)
     ruta = "ingreso_trabajadores" if usuario.es_trabajador else "ingreso_clientes"
-    respuesta = client.post(reverse(ruta), {"login": usuario.correo, "password": CLAVE_DEMO})
+    respuesta = client.post(reverse(ruta), {"login": usuario.correo, "password": CLAVE_PERFILES})
     assert respuesta.status_code == 302
     assert client.session["_auth_user_id"] == str(usuario.pk)
     assert "confirm" not in respuesta.url and "2fa" not in respuesta.url
@@ -72,7 +72,7 @@ def test_comando_todas_las_cuentas_e_idempotencia(crear_usuario, settings, tmp_p
         hashes = list(Usuario.objects.values_list("pk", "password"))
         auditoria = Bitacora.objects.count()
         comando.handle()
-    assert all(u.check_password(CLAVE_DEMO) for u in Usuario.objects.all())
+    assert all(u.check_password(CLAVE_PERFILES) for u in Usuario.objects.all())
     assert not EmailAddress.objects.filter(verified=False).exists()
     assert hashes == list(Usuario.objects.values_list("pk", "password"))
     assert Bitacora.objects.count() == auditoria

@@ -26,7 +26,7 @@ Los productos para cotizar incluyen monturas, carteras y bolsos, maletines, acce
 La preparación se puede repetir: conserva los 15 artículos, 15 fotos y ocho categorías sin duplicarlos. No usar `--retirar` para reiniciar esta base, ya que todo su contenido es de prueba. El sitio muestra un aviso explícito de demostración.
 
 El catálogo es público. Desde el 13-11-2026 las siete cuentas de prueba usan la clave
-la clave compartida de demostración (entregada al docente; variable CLAVE_DEMO), sin código por correo ni TOTP, por autorización expresa del usuario.
+la clave compartida de demostración (entregada al docente; variable CLAVE_PERFILES_DEMO), sin código por correo ni TOTP, por autorización expresa del usuario.
 `preparar_demo` normaliza las claves; para repetir únicamente esta configuración:
 
 ```text

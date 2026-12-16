@@ -19,7 +19,7 @@ I9 añade [análisis visual y calidad de históricos](docs/ANALISIS_HISTORICOS.m
 I8 incorpora la [evaluación de materiales y propuestas de abastecimiento](docs/ABASTECIMIENTO_HU82.md), con saldos reales, reservas congeladas, compras pendientes y aprobación del dueño. La especificación HU-82 y la evidencia local se mantienen en la bitácora; la aceptación en terreno queda pendiente.
 
 Por instrucción del usuario del 13-11-2026, las demos local y HTTPS ingresan solo
-con correo y clave la clave compartida de demostración (entregada al docente; variable CLAVE_DEMO), sin validación de correo ni TOTP. Dueño, administración
+con correo y la clave compartida de demostración (entregada al docente; variable CLAVE_PERFILES_DEMO), sin validación de correo ni TOTP. Dueño, administración
 y operarios usan `/equipo/ingresar/`; los clientes, `/ingresar/`. La excepción no se
 activa en la configuración de producción habitual. Ver [acceso de presentación](docs/ACCESO_CORREO_DEMO.md).
 
@@ -69,7 +69,7 @@ Define una contraseña distinta para cada alta nueva en las variables
 `DEFENSA_CLAVE_PRODUCCION`, `DEFENSA_CLAVE_FINANZAS` y `DEFENSA_CLAVE_CLIENTE`.
 En PowerShell 7 puedes ingresarlas con `Read-Host -MaskInput` en la misma sesión.
 Para aplicar, agrega `--aplicar --base NOMBRE_EXACTO` al comando de vista previa.
-Si las nueve cuentas de evaluación deben usar la contraseña compartida la clave compartida de demostración (entregada al docente; variable CLAVE_DEMO),
+Si las nueve cuentas de evaluación deben usar la clave compartida de demostración (entregada al docente; variable CLAVE_PERFILES_DEMO),
 agrega `--clave-compartida`. Esta opción también actualiza las cuentas previamente
 creadas por el cargador y conserva el segundo factor.
 `--stock-evaluacion` registra entradas de prueba y `--asignar-estaciones`

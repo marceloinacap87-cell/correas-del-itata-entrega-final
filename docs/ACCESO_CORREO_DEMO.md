@@ -3,7 +3,7 @@
 ## Configuración vigente desde el 13-11-2026
 
 Por autorización expresa del usuario, todas las cuentas de prueba de la demo local (7)
-y del servidor (8) usan **la clave compartida de demostración (entregada al docente; variable CLAVE_DEMO)**. Se omiten los códigos por correo, la verificación de
+y del servidor (8) usan **la clave compartida de demostración (entregada al docente; variable CLAVE_PERFILES_DEMO)**. Se omiten los códigos por correo, la verificación de
 correo y TOTP en estos entornos. El usuario autorizó explícitamente la omisión de TOTP
 después del bloqueo inicial de la revisión automática. No se borran autenticadores.
 

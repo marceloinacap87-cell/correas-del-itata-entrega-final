@@ -8,7 +8,7 @@ from django.core.management import CommandError
 
 from apps.cuentas.models import Rol, Usuario
 from apps.cuentas.roles import roles_de
-from apps.sitio.clave_demo import CLAVE_DEMO
+from apps.sitio.clave_demo import CLAVE_PERFILES
 
 DOMINIO = "defensa.correas-itata.test"
 PERFILES = (
@@ -34,7 +34,7 @@ def preparar_perfiles(cliente, *, clave_compartida=False):
         usuario = Usuario.objects.filter(correo__iexact=correo).first()
         if usuario is None:
             variable = f"DEFENSA_CLAVE_{alias.upper()}"
-            clave = CLAVE_DEMO if clave_compartida else os.environ.get(variable)
+            clave = CLAVE_PERFILES if clave_compartida else os.environ.get(variable)
             if not clave_compartida:
                 if not clave or clave in claves_nuevas:
                     raise CommandError(f"Define una contraseña distinta en {variable}.")
@@ -54,8 +54,8 @@ def preparar_perfiles(cliente, *, clave_compartida=False):
             or (not clave_compartida and not usuario.has_usable_password())
         ):
             raise CommandError(f"La cuenta {correo} existe y no coincide con el perfil previsto.")
-        elif clave_compartida and not usuario.check_password(CLAVE_DEMO):
-            usuario.set_password(CLAVE_DEMO)
+        elif clave_compartida and not usuario.check_password(CLAVE_PERFILES):
+            usuario.set_password(CLAVE_PERFILES)
             usuario.save(update_fields=["password"])
         perfiles[alias] = usuario
     return perfiles

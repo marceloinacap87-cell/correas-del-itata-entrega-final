@@ -40,7 +40,7 @@ Actualización verificada el 13-11-2026: notificaciones, disponibilidad de mater
 
 ## Acceso vigente autorizado — 13-11-2026
 
-El usuario autorizó explícitamente ingresar solo con correo y clave compartida de demostración (entregada al docente; variable CLAVE_DEMO), incluida la omisión de TOTP. Se publicó la excepción de presentación y se verificaron los ocho usuarios sin correo ni segundo factor, además del ingreso público HTTPS del dueño y su panel privado (200). Roles, permisos, HTTPS y los 1.218 pedidos se conservan; web, worker y beat activos. La primera publicación se revirtió por una comprobación del buzón en memoria sin inicializar; corregido el verificador, la publicación final pasó. Respaldo final: /var/backups/correas-itata/acceso-directo-1794621634967233510. Esta sección sustituye las referencias anteriores a MFA obligatorio para esta demo. No se modifica la configuración de producción habitual.
+El usuario autorizó explícitamente ingresar solo con correo y clave compartida de demostración (entregada al docente; variable CLAVE_PERFILES_DEMO), incluida la omisión de TOTP. Se publicó la excepción de presentación y se verificaron los ocho usuarios sin correo ni segundo factor, además del ingreso público HTTPS del dueño y su panel privado (200). Roles, permisos, HTTPS y los 1.218 pedidos se conservan; web, worker y beat activos. La primera publicación se revirtió por una comprobación del buzón en memoria sin inicializar; corregido el verificador, la publicación final pasó. Respaldo final: /var/backups/correas-itata/acceso-directo-1794621634967233510. Esta sección sustituye las referencias anteriores a MFA obligatorio para esta demo. No se modifica la configuración de producción habitual.
 
 
 ## Actualización 16-11-2026
@@ -51,7 +51,7 @@ Publicados HU-87 (motor predictivo en `/analisis/motor/`) y HU-88 (enlace Intran
 ## Guion de demostración del flujo integrado entre áreas (HU-111)
 
 El comando `manage.py preparar_demo --settings=config.settings.demo` (o `config.settings.demo_servidor` sobre la base separada `backend/datos_demo/catalogo.sqlite3`) crea de forma idempotente:
-1. Los **9 perfiles de ejemplo** con la clave de presentación (la clave compartida de demostración (entregada al docente; variable CLAVE_DEMO)), incluyendo una cuenta con dos roles asignados (`carolina.riquelme@talabarteriachillan.test`, con `Administración` y `Jefe comercial`).
+1. Los **9 perfiles de ejemplo** con la clave de presentación (clave compartida de demostración (entregada al docente; variable CLAVE_PERFILES_DEMO)), incluyendo una cuenta con dos roles asignados (`carolina.riquelme@talabarteriachillan.test`, con `Administración` y `Jefe comercial`).
 2. El **pedido de demostración de 100 correas** (`C4-L`, color Negro, mezcla 15 / 35 / 30 / 20 por largos 90, 100, 110 y 120 cm) del cliente empresa `CL-01` (*Cadena de vestuario Concepción*), en estado `Evaluado` y con stock físico suficiente de materiales (`CUE-NEG`, `HEB-EST`, `REM-PAS`, `HIL-TIN`) para cubrir la reserva sin faltantes.
 
 Las pruebas automatizadas usan el adaptador DTE falso y nunca llaman a OpenFactura. En el servidor de demostración se utiliza el ambiente de prueba / simulación de OpenFactura sin emitir documentos tributarios reales ante el SII (CA-111.5).
